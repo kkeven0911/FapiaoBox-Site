@@ -15,6 +15,7 @@
     "check": "node scripts/check-release.mjs",
     "og": "node scripts/make-og.mjs",
     "upload:r2": "node scripts/upload-r2.mjs",
+    "submit:indexnow": "node scripts/submit-indexnow.mjs",
     "configure:cf": "node scripts/configure-cloudflare.mjs",
     "deploy:cf": "npm run build && wrangler pages deploy dist --project-name fapiaobox --branch main --commit-dirty=true"
   },

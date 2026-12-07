@@ -176,6 +176,13 @@ git push origin main
 - 当前用量：约 202 MB 存储、A 类 11 次、B 类 196 次
 - 提醒是邮件通知，不是硬性停机；Cloudflare 的「支出限额」Beta 可在 Billing → 支出限额里查看
 
+## 搜索收录
+
+- **百度**：站点 `https://www.fapiaobox.download` 已验证（HTML 标签）；8 个页面已通过 API 推送（`success:8`）。百度 sitemap 配额当前为 0，等配额开放后提交 `sitemap-0.xml`，不要提交 `sitemap-index.xml`（百度不支持索引型）。
+- **Google**：URL 前缀资源 `https://fapiaobox.download/` 已验证（HTML 标签）；`sitemap-index.xml` 已提交并成功读取。
+- **Bing / Yandex**：IndexNow，key 文件 `public/fapiaobox2026a1b2c3d4.txt`，`npm run submit:indexnow` 返回 202。
+- 百度 / Google 的验证 meta 在 `src/layouts/Base.astro`，不要删除。
+
 ## 文案与素材纪律
 
 - 所有数字只取自 `src/data/release.json` 和 `app/docs`；不写「免费」「数据加密」「识别率 99%」「后台自动收票」。
