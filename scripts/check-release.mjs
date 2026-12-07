@@ -24,6 +24,7 @@ const required = [
   'sizeBytes',
   'sha256',
   'sha512',
+  'directDownloadUrl',
   'githubDownloadUrl',
   'githubReleaseUrl',
   'gitcodeReleaseUrl',
@@ -45,6 +46,10 @@ if (!/^[a-f0-9]{64}$/i.test(release.sha256)) {
 
 if (!release.githubDownloadUrl.includes(`v${release.version}`)) {
   fail('githubDownloadUrl 与 version 不一致')
+}
+
+if (!release.directDownloadUrl.includes(release.version)) {
+  fail('directDownloadUrl 与 version 不一致')
 }
 
 if (!release.gitcodeReleaseUrl.includes(`v${release.version}`)) {

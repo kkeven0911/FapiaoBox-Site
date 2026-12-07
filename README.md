@@ -7,6 +7,7 @@
 - 主站：https://fapiaobox.download 已上线（Cloudflare Pages）
 - `www`：301 → `https://fapiaobox.download`
 - 证书：active
+- 官网直链：`https://dl.fapiaobox.download/FapiaoBox-Setup-<version>.exe`（Cloudflare R2，点击即下载）
 - GitCode 镜像：暂缓，等平台恢复后重新推送并开启 Pages
 
 ## 本地开发
@@ -145,17 +146,28 @@ Workers & Pages → Create → Pages → Connect to Git → 选 `kkeven0911/Fapi
 
 ```bash
 cd site
+npm run upload:r2   # 上传新安装包到 R2（需要 r2-credentials.json）
 npm run sync
 npm run build
 npm run preview
-# 检查 /download/ 的版本、大小、SHA-256 和两个下载链接
+# 检查 /download/ 的版本、大小、SHA-256 和官网直链
 git add -A
 git commit -m "release: vX.Y.Z"
 git push origin main
-git push gitcode main
 ```
 
-之后 Cloudflare 用 `deploy-cloudflare.cmd`，GitCode 会自动构建（或再跑 `deploy-gitcode.cmd`）。
+之后用 `deploy-cloudflare.cmd` 部署。GitCode 恢复后再 `git push gitcode main`。
+
+### 官网直链（R2）
+
+- 桶：`fapiaobox-downloads`
+- 自定义域：`dl.fapiaobox.download`
+- 对象：`FapiaoBox-Setup-<version>.exe`
+- 元数据：`Content-Disposition: attachment`、`Cache-Control: public, max-age=31536000, immutable`
+- 上传脚本：`npm run upload:r2`，读取本地 `r2-credentials.json`（已 `.gitignore`）
+- 首次配置：Cloudflare 控制台开通 R2 → 创建 R2 API 令牌（管理员读和写）→ 把 Access Key / Secret 写入 `r2-credentials.json` → `npx wrangler r2 bucket domain add fapiaobox-downloads --domain dl.fapiaobox.download --zone-id <zone> --min-tls 1.2`
+
+> 安装包约 202 MB，超过 Cloudflare Pages 单文件 25 MiB 限制，所以必须放 R2，不能放 Pages。
 
 ## 文案与素材纪律
 

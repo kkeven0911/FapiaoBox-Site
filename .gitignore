@@ -9,3 +9,6 @@ tmp/
 .env.*
 !.env.example
 cloudflare.env.cmd
+
+r2.env.cmd
+r2-credentials.json

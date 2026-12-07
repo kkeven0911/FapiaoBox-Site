@@ -317,16 +317,16 @@ const faqs = [
             Windows 10/11 x64 · v{release.version} · 下载约 {downloadMB} MB · 安装后约 {installedMB} MB。安装包自带运行环境，不需要另装 Python 或 Node。
           </p>
           <div class="download-actions">
-            <a class="button button-primary" href={release.gitcodeReleaseUrl} target="_blank" rel="noopener noreferrer">
+            <a class="button button-primary" href={release.directDownloadUrl}>
               <Icon name="download" size={18} />
-              GitCode 下载（国内推荐）
+              直接下载 Windows 版
             </a>
             <a class="button button-secondary" href={release.githubDownloadUrl} target="_blank" rel="noopener noreferrer">
               GitHub 下载
             </a>
           </div>
           <p class="download-note">
-            两个发布页由同一份安装包上传，只从这两处下载。<strong>安装包未做代码签名</strong>，Windows 可能提示「未知发布者」；请先核对 SHA-256。
+            官网直链由 Cloudflare R2 提供，点击即下载，不跳转；GitHub 为备用源。<strong>安装包未做代码签名</strong>，Windows 可能提示「未知发布者」；请先核对 SHA-256。
           </p>
           <p class="download-note">
             <strong>卸载会删除数据：</strong>默认数据在安装目录 data/，卸载会一并删除；请先备份，或把数据目录改到安装包外。

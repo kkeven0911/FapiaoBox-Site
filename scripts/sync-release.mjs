@@ -71,6 +71,7 @@ const data = {
   installedSizeBytes: previous.installedSizeBytes || 689963008,
   sha256,
   sha512,
+  directDownloadUrl: `https://dl.fapiaobox.download/FapiaoBox-Setup-${version}.exe`,
   githubDownloadUrl: `https://github.com/kkeven0911/Fapiaobox/releases/download/v${version}/FapiaoBox-Setup-${version}.exe`,
   githubReleaseUrl: `https://github.com/kkeven0911/Fapiaobox/releases/tag/v${version}`,
   gitcodeReleaseUrl: `https://gitcode.com/ssss33/FapiaoBox/releases/tag/v${version}`,
