@@ -1,0 +1,44 @@
+---
+import Logo from './Logo.astro'
+import Icon from './Icon.astro'
+import release from '../data/release.json'
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/" aria-label="发票匣子首页">
+      <span style="color:var(--primary)"><Logo size={24} /></span>
+      <span>发票匣子</span>
+      <small>v{release.version}</small>
+    </a>
+
+    <nav class="nav" aria-label="主导航">
+      <a href="/#features">功能</a>
+      <a href="/guide/">使用指南</a>
+      <a href="/changelog/">更新日志</a>
+    </nav>
+
+    <div class="header-actions">
+      <a class="button button-primary button-sm" href="/download/">
+        <Icon name="download" size={16} />
+        下载 v{release.version}
+      </a>
+
+      <details class="mobile-nav">
+        <summary aria-label="打开菜单">
+          <Icon name="menu" size={20} />
+        </summary>
+        <div class="mobile-menu">
+          <a href="/#features">功能</a>
+          <a href="/guide/">使用指南</a>
+          <a href="/changelog/">更新日志</a>
+          <a href="/about/">关于</a>
+          <a class="button button-primary button-sm" href="/download/">
+            <Icon name="download" size={16} />
+            下载 v{release.version}
+          </a>
+        </div>
+      </details>
+    </div>
+  </div>
+</header>

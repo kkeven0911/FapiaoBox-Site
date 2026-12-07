@@ -1,0 +1,24 @@
+---
+import { getEntry, render } from 'astro:content'
+import DocLayout from '../../layouts/DocLayout.astro'
+import release from '../../data/release.json'
+
+const entry = await getEntry('docs', 'changelog')
+if (!entry) throw new Error('缺少更新日志内容')
+const { Content, headings } = await render(entry)
+---
+
+<DocLayout
+  title={entry.data.title}
+  description={entry.data.description}
+  updatedAt={entry.data.updatedAt}
+  headings={headings}
+  section="更新日志"
+  showToc={false}
+>
+  <p style="margin:0 0 24px;padding:14px 16px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);color:var(--muted);font-size:13px">
+    当前版本 <strong style="color:var(--ink)">v{release.version}</strong> ·
+    <a href="/download/">下载 Windows 版</a>
+  </p>
+  <Content />
+</DocLayout>

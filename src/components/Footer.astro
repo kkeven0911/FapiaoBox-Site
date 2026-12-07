@@ -1,0 +1,53 @@
+---
+import Logo from './Logo.astro'
+import release from '../data/release.json'
+
+const year = new Date().getFullYear()
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="/" aria-label="发票匣子首页">
+          <span style="color:var(--primary)"><Logo size={24} /></span>
+          <span>发票匣子</span>
+        </a>
+        <p>
+          Windows 发票管理工具。收票、归集、合并打印，数据默认只存本机。
+        </p>
+        <p class="footer-contact">
+          运营者：发票匣子@Dengmeng<br />
+          <a href="mailto:dorothywild368@gmail.com">dorothywild368@gmail.com</a>
+        </p>
+      </div>
+
+      <div class="footer-col">
+        <h4>产品</h4>
+        <a href="/download/">下载</a>
+        <a href="/guide/">使用指南</a>
+        <a href="/changelog/">更新日志</a>
+        <a href="/about/">关于</a>
+      </div>
+
+      <div class="footer-col">
+        <h4>条款</h4>
+        <a href="/privacy/">隐私说明</a>
+        <a href="/terms/">用户协议</a>
+        <a href="/licenses/">第三方开源许可</a>
+      </div>
+
+      <div class="footer-col">
+        <h4>下载源</h4>
+        <a href={release.gitcodeReleaseUrl} target="_blank" rel="noopener noreferrer">GitCode</a>
+        <a href={release.githubReleaseUrl} target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/kkeven0911/Fapiaobox/releases" target="_blank" rel="noopener noreferrer">全部版本</a>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>© {year} 发票匣子 · Windows 10/11 x64 · v{release.version}</p>
+      <p>本站为产品介绍与下载页面，不收集发票数据。</p>
+    </div>
+  </div>
+</footer>

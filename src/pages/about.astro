@@ -1,0 +1,84 @@
+---
+import Base from '../layouts/Base.astro'
+import Icon from '../components/Icon.astro'
+import release from '../data/release.json'
+
+const downloadMB = Math.round(release.sizeBytes / 1024 / 1024)
+---
+
+<Base
+  title="关于发票匣子"
+  description="发票匣子是什么、谁在维护、如何联系，以及当前版本与数据位置。"
+>
+  <header class="doc-header">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑">
+        <a href="/">首页</a>
+        <span>/</span>
+        <span>关于</span>
+      </nav>
+      <h1>关于发票匣子</h1>
+      <p>
+        一个 Windows 本地的发票管理工具：从邮箱、文件、二维码、链接收票，核对后归集成报销单，最后合并成 A4 打印件。
+      </p>
+      <div class="hero-actions" style="margin-top:22px">
+        <a class="button button-primary" href="/download/">
+          <Icon name="download" size={18} />
+          下载 v{release.version}
+        </a>
+        <a class="button button-secondary" href="/guide/">查看使用指南</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="section section-tight">
+    <div class="container about-grid">
+      <div class="about-card">
+        <h2>为什么做这个</h2>
+        <p>
+          出差回来，票散在邮箱、相册和聊天里；财务要的行程单在另一封邮件里；月底还要把几十张票排到 A4 上裁剪粘贴。
+        </p>
+        <p>
+          发票匣子把收票、核对、归集、打印放进一个本地工具。没有账号体系，没有云同步，打开就是发票库。
+        </p>
+      </div>
+
+      <div class="about-card">
+        <h2>当前版本</h2>
+        <ul class="about-list">
+          <li><span>版本</span><strong>v{release.version}</strong></li>
+          <li><span>发布</span><strong>{release.releasedAt}</strong></li>
+          <li><span>系统</span><strong>Windows 10 / 11 x64</strong></li>
+          <li><span>安装包</span><strong>约 {downloadMB} MB</strong></li>
+          <li><span>运行环境</span><strong>安装包自带</strong></li>
+        </ul>
+      </div>
+
+      <div class="about-card">
+        <h2>运营者</h2>
+        <p>发票匣子@Dengmeng</p>
+        <p>
+          联系邮箱：<a href="mailto:dorothywild368@gmail.com" style="color:var(--primary)">dorothywild368@gmail.com</a>
+        </p>
+        <p>
+          安装问题、数据迁移、功能建议都可以发邮件；如果是 bug，附上版本号和复现步骤会更快。
+        </p>
+      </div>
+
+      <div class="about-card">
+        <h2>数据与条款</h2>
+        <p>
+          应用默认把发票、报销单、备份和配置放在安装目录的 data/、bak/、config/；本站不使用 Cookie，也不收集发票数据。
+        </p>
+        <p>
+          <a href="/privacy/" style="color:var(--primary)">隐私说明</a> ·
+          <a href="/terms/" style="color:var(--primary)">用户协议</a> ·
+          <a href="/licenses/" style="color:var(--primary)">第三方开源许可</a>
+        </p>
+        <p style="color:var(--faint);font-size:12px">
+          软件著作权登记信息取得后在此补充。
+        </p>
+      </div>
+    </div>
+  </section>
+</Base>

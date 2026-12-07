@@ -1,0 +1,125 @@
+# 发票匣子官网
+
+`fapiaobox.download` 的静态站点。Astro 构建，Cloudflare Pages 主站，GitCode Pages 国内镜像。
+
+## 本地开发
+
+```bash
+npm install
+npm run dev        # http://localhost:4321
+npm run build      # 产物在 dist/
+npm run preview    # 预览 dist
+```
+
+Node 20+。
+
+## 内容来源
+
+| 站点页面 | 来源 |
+|---|---|
+| `/guide/` | `../app/docs/操作手册.md` |
+| `/changelog/` | `../app/docs/更新日志.md` |
+| `/privacy/` | `../app/docs/隐私说明.md` + 本站小节 |
+| `/terms/` | `../app/docs/用户协议.md` |
+| `/licenses/` | `../app/docs/开源许可.md` |
+| `/download/`、首页版本信息 | `src/data/release.json` |
+
+这些文件由脚本从主仓库同步，**生成结果要提交到本仓库**；Cloudflare / GitCode 构建不依赖 `../app`。
+
+```bash
+npm run sync       # 同步文档 + 从 desk/release 生成 release.json
+npm run check      # 校验版本、SHA-256、下载 URL
+```
+
+发版后：先在 `desk` 完成 pack 和 GitHub / GitCode 发布，再在本目录跑 `npm run sync`，确认 `git diff` 后提交。
+
+## 首次部署
+
+### 1. 初始化仓库
+
+```bash
+git init
+git add .
+git commit -m "site: initial"
+```
+
+GitHub（源码/备份）：
+
+```bash
+gh repo create kkeven0911/FapiaoBox-Site --public --source=. --remote=origin --push
+```
+
+GitCode（国内镜像）：
+
+```bash
+# 先在 GitCode 新建公开仓库 ssssss33/FapiaoBox-Site
+git remote add gitcode https://gitcode.com/ssssss33/FapiaoBox-Site.git
+git push gitcode main
+```
+
+### 2. Cloudflare Pages
+
+```bash
+# 第一次：浏览器授权
+login-cloudflare.cmd
+
+# 之后每次：构建 + 部署
+deploy-cloudflare.cmd
+```
+
+首次部署后，在 Cloudflare 控制台 → Workers & Pages → `fapiaobox` → Custom domains：
+
+- 添加 `fapiaobox.download`
+- 添加 `www.fapiaobox.download`
+- 给 `www` 加一条 Redirect Rule：`https://www.fapiaobox.download/*` → `https://fapiaobox.download/$1`，301
+- SSL/TLS 设为 Full (strict)，开 Always Use HTTPS
+
+### 3. GitCode Pages
+
+仓库推上去后，在 GitCode 项目页 → **Pages**：
+
+- 分支：`main`
+- 构建命令：`npm run build`
+- 输出目录：`dist`
+- Node：20
+
+保存后等待 1–2 分钟，访问 `https://gitcode.host/ssssss33/FapiaoBox-Site`。如果平台只支持 HTML 模板，改用 `pages` 分支放 `dist` 内容、html 路径填 `/`。
+
+## 发版后更新官网
+
+```bash
+cd site
+npm run sync
+npm run build
+npm run preview
+# 检查 /download/ 的版本、大小、SHA-256 和两个下载链接
+git add -A
+git commit -m "release: vX.Y.Z"
+git push origin main
+git push gitcode main
+```
+
+之后 Cloudflare 用 `deploy-cloudflare.cmd`，GitCode 会自动构建（或再跑 `deploy-gitcode.cmd`）。
+
+## 文案与素材纪律
+
+- 所有数字只取自 `src/data/release.json` 和 `app/docs`；不写「免费」「数据加密」「识别率 99%」「后台自动收票」。
+- 必须保留：未签名提示、锁屏只保护入口、卸载会删除 data/bak/config。
+- 截图只用打码后的演示数据；不要用带真实公司名、税号、邮箱、票号的截图。
+- 首屏截图来源：`desk --spike` + `promo/redact-prelude.js` 同款规则；换 UI 后重新截，替换 `src/assets/hero-library.png`。
+- 修改首页/下载页文案时，先读 `../app/docs/DESIGN-PRINCIPLES.md`：不写复述标题的副标题。
+
+## 目录
+
+```
+src/
+  assets/           首屏截图
+  components/       Header / Footer / Logo / Icon
+  content/docs/     同步生成的公开文档
+  data/release.json 版本、大小、校验值、下载 URL
+  layouts/          Base / DocLayout
+  pages/            首页、下载、指南、日志、法务、关于、404
+  styles/           设计令牌与全局样式
+scripts/            sync / check / OG 生成
+public/             favicon、OG、robots、_headers
+```

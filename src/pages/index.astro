@@ -1,0 +1,484 @@
+---
+import { Image } from 'astro:assets'
+import Base from '../layouts/Base.astro'
+import Icon from '../components/Icon.astro'
+import heroLibrary from '../assets/hero-library.png'
+import release from '../data/release.json'
+
+const downloadMB = Math.round(release.sizeBytes / 1024 / 1024)
+const installedMB = Math.round(release.installedSizeBytes / 1024 / 1024)
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: '发票匣子',
+  applicationCategory: 'BusinessApplication',
+  operatingSystem: 'Windows 10, Windows 11',
+  softwareVersion: release.version,
+  inLanguage: 'zh-CN',
+  description:
+    'Windows 本地发票管理工具：从邮箱、文件、二维码、链接收票，自动解析 PDF、OFD、XML、图片，勾选成单，A4 三等分合并打印。数据默认只存本机。',
+  downloadUrl: release.githubDownloadUrl,
+  fileSize: String(release.sizeBytes),
+  datePublished: release.releasedAt,
+}
+
+const faqs = [
+  {
+    q: '需要注册或登录吗？',
+    a: '不需要。打开就是发票库，没有账号体系，也没有云端同步。',
+  },
+  {
+    q: '需要自己安装 Python 或 Node 吗？',
+    a: '不需要。安装包自带运行环境，下载后按向导安装即可。',
+  },
+  {
+    q: '发票会被上传吗？',
+    a: '不会上传到开发者服务器。识别和存储都在本机；只有你主动收票、取票、检查更新或查看天气时，应用才直连对应服务。',
+  },
+  {
+    q: '启动密码能加密发票文件吗？',
+    a: '不能。它只保护应用入口；磁盘上的发票文件仍依赖 Windows 账户权限与磁盘加密。',
+  },
+  {
+    q: '卸载会删除数据吗？',
+    a: '会。默认数据在安装目录的 data/，卸载会一并删除；请先备份，或把数据目录改到安装包外。',
+  },
+  {
+    q: '支持 OFD 和 XML 吗？',
+    a: '支持。OFD 可预览和合并打印；只有 OFD 的发票在导出时会附一份 PDF。数电票 XML 按字段解析，不走 OCR。',
+  },
+]
+---
+
+<Base
+  title="发票匣子 — Windows 发票管理、报销归集与合并打印"
+  description="发票匣子是一款 Windows 本地发票管理工具：从邮箱、文件、二维码、链接收票，自动解析 PDF、OFD、XML、图片，勾选成单，A4 三等分合并打印。数据默认只存本机。"
+  jsonLd={jsonLd}
+>
+  <section class="hero">
+    <div class="container">
+      <h1>把散在各处的发票，<br /><em>收进一个匣子。</em></h1>
+      <p class="hero-lead">
+        邮箱、文件、二维码、链接都能收；核对后勾选成单，A4 三等分合并打印。识别与存储都在本机。
+      </p>
+      <div class="hero-actions">
+        <a class="button button-primary" href="/download/">
+          <Icon name="download" size={18} />
+          下载 Windows 版
+        </a>
+        <a class="button button-secondary" href="/changelog/">查看更新日志</a>
+      </div>
+      <p class="hero-meta">
+        Windows 10/11 x64 · v{release.version} · 下载约 {downloadMB} MB · 安装后约 {installedMB} MB
+      </p>
+
+      <figure class="hero-visual">
+        <Image
+          src={heroLibrary}
+          alt="发票匣子发票库：列表展示金额、日期、消费类别与待复核状态，敏感信息已打码"
+          widths={[720, 1080, 1440, 1920]}
+          sizes="(max-width: 900px) 100vw, 1200px"
+          loading="eager"
+          fetchpriority="high"
+          quality={84}
+        />
+      </figure>
+    </div>
+  </section>
+
+  <section class="trust" aria-label="产品特点">
+    <div class="container trust-list">
+      <span>无需注册</span>
+      <span>数据默认只存本机</span>
+      <span>票面不上传</span>
+      <span>安装包自带运行环境</span>
+    </div>
+  </section>
+
+  <section class="section" id="how-it-works">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">四步</span>
+        <h2>一张票，从进来到交出去</h2>
+        <p class="section-lead">
+          不用在邮箱、相册、网盘和打印店之间来回倒。收票、核对、归集、打印都在一个窗口里完成。
+        </p>
+      </div>
+
+      <div class="steps">
+        <article class="step">
+          <span class="step-num">01</span>
+          <h3>收票</h3>
+          <p>邮箱一键提取；文件、二维码、链接也能导入。</p>
+          <div class="step-visual" aria-hidden="true">
+            <div class="step-ui">
+              <div class="step-ui-row"><span>从邮箱提取</span><span class="step-ui-pill">手动触发</span></div>
+              <div class="step-ui-row"><strong>3 个发票附件</strong><span>PDF · OFD · ZIP</span></div>
+              <div class="step-ui-row"><strong>2 张入库</strong><span>已去重</span></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="step">
+          <span class="step-num">02</span>
+          <h3>核对</h3>
+          <p>悬浮看票面；缺日期、金额或类别的票集中到「待复核」。</p>
+          <div class="step-visual" aria-hidden="true">
+            <div class="step-ui">
+              <div class="step-ui-row"><span>价税合计</span><strong>¥168.51</strong></div>
+              <div class="step-ui-row"><span>开票日期</span><strong>10 月 26 日</strong></div>
+              <div class="step-ui-row"><span>消费类别</span><span class="step-ui-pill">待复核</span></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="step">
+          <span class="step-num">03</span>
+          <h3>归集</h3>
+          <p>勾选成单，自动合计；一张票只进一张报销单。</p>
+          <div class="step-visual" aria-hidden="true">
+            <div class="step-ui">
+              <div class="step-ui-row"><span>2026-09 报销单</span><span class="step-ui-pill">21 张</span></div>
+              <div class="step-ui-row"><strong>¥1,762.31</strong><span>2 类费用</span></div>
+              <div class="step-ui-row"><span>状态</span><strong>待打印</strong></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="step">
+          <span class="step-num">04</span>
+          <h3>打印</h3>
+          <p>A4 三等分合并，带裁剪线；行程单可框选裁剪。</p>
+          <div class="step-visual" aria-hidden="true">
+            <div class="print-sheet">
+              <div></div>
+              <div></div>
+              <div></div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-tight" id="features" style="padding-top:0">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">功能</span>
+        <h2>从收票到交单，只用一个工具</h2>
+        <p class="section-lead">
+          四个收票入口、一个发票库、一条报销单流程。没有账号，没有菜单框架，打开就是发票。
+        </p>
+      </div>
+
+      <div class="features">
+        <article class="feature">
+          <div class="feature-icon"><Icon name="mail" /></div>
+          <h3>邮箱收票</h3>
+          <p>支持 QQ、163、126、Sina、阿里、139、Outlook、Gmail 与企业邮箱；手动触发，增量扫描。</p>
+        </article>
+
+        <article class="feature">
+          <div class="feature-icon"><Icon name="file" /></div>
+          <h3>多种格式</h3>
+          <p>PDF、OFD、XML、图片都能导入，ZIP 自动解包；数电票 XML 按字段解析，不走 OCR。</p>
+        </article>
+
+        <article class="feature">
+          <div class="feature-icon"><Icon name="eye" /></div>
+          <h3>票面预览</h3>
+          <p>列表悬浮即看，点击看大图；报销前当场核对，不用先下载再打开。</p>
+        </article>
+
+        <article class="feature">
+          <div class="feature-icon"><Icon name="building" /></div>
+          <h3>发票抬头</h3>
+          <p>登记一次本公司抬头与税号；非本公司的票在列表里直接标出。</p>
+        </article>
+
+        <article class="feature">
+          <div class="feature-icon"><Icon name="folder" /></div>
+          <h3>报销单</h3>
+          <p>草稿、待打印、已打印、已归档；备注会打印在合并件上。</p>
+        </article>
+
+        <article class="feature">
+          <div class="feature-icon"><Icon name="printer" /></div>
+          <h3>合并打印</h3>
+          <p>每页 1 / 2 / 3 张，虚线裁剪；空位可加报销底单水印。</p>
+        </article>
+      </div>
+
+      <div class="mini-features">
+        <article class="mini-feature">
+          <h3>回收站</h3>
+          <p>删除的发票默认保留 30 天，可恢复或彻底删除。</p>
+        </article>
+        <article class="mini-feature">
+          <h3>出差计划</h3>
+          <p>按开票日期圈票，一键生成报销单。</p>
+        </article>
+        <article class="mini-feature">
+          <h3>启动密码</h3>
+          <p>数字密码或手势，离开自动上锁。</p>
+        </article>
+        <article class="mini-feature">
+          <h3>应用内更新</h3>
+          <p>检查、下载、校验、安装一条链路。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="security" id="security">
+    <div class="container security-grid">
+      <div>
+        <span class="eyebrow">数据</span>
+        <h2>票面不上传，识别也在本机</h2>
+        <p class="section-lead">
+          发票原件、识别结果、报销单和备份默认都在安装目录的 data/。只有你主动操作时，应用才直连对应服务。
+        </p>
+
+        <ul class="security-list">
+          <li>邮箱授权码 AES-256-GCM 加密存储；密钥与数据同目录，整包拷走可迁移。</li>
+          <li>启动密码只保护应用入口，不加密磁盘上的发票文件；磁盘安全依赖 Windows 账户与 BitLocker。</li>
+          <li>自动检查更新与出差天气可在「配置」里关闭；关闭后不会主动联网。</li>
+        </ul>
+
+        <p class="security-note">
+          没有开发者服务器中转，也没有云端 OCR。收票、取票、检查更新和天气都是你的电脑直连对应服务。
+        </p>
+      </div>
+
+      <div class="flow" aria-label="数据流向示意">
+        <div class="flow-label">数据流向</div>
+        <div class="flow-node"><span>你的电脑</span><span>发票 / 报销单 / 备份</span></div>
+        <div class="flow-branches">
+          <div class="flow-node"><span>你的邮箱服务器</span><span>收票时</span></div>
+          <div class="flow-node"><span>发票交付平台</span><span>扫码 / 链接取票</span></div>
+          <div class="flow-node"><span>GitCode / GitHub</span><span>检查更新</span></div>
+          <div class="flow-node"><span>7timer.info</span><span>出差天气，可关</span></div>
+        </div>
+        <p class="flow-caption">以上均为你的电脑直连，不经过开发者服务器。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container split">
+      <div>
+        <span class="eyebrow">出差计划</span>
+        <h2>按开票日期圈票，生成一张报销单</h2>
+        <p class="section-lead">
+          选好起止日期，发票自动进计划；行程和未来天气放在同一页。补票、排除、重新同步都手动可控。
+        </p>
+        <ul class="check-list">
+          <li>按开票日期闭区间筛票，不用逐张勾选。</li>
+          <li>从发票库补票；不需要的票可以排除。</li>
+          <li>天气可在配置里关闭，关闭后不请求 7timer.info。</li>
+        </ul>
+        <div class="section-actions">
+          <a class="button button-secondary" href="/guide/">
+            查看使用指南
+            <Icon name="arrow" size={16} />
+          </a>
+        </div>
+      </div>
+
+      <div class="trip-card" aria-label="出差计划界面示意">
+        <div class="trip-card-head">
+          <span>出差计划</span>
+          <span class="trip-status">进行中</span>
+        </div>
+        <div class="trip-dates">2026-09-22 → 2026-09-25</div>
+        <div class="trip-city">上海 · 3 天</div>
+        <div class="trip-rows">
+          <div><span>机票</span><strong>¥1,280</strong></div>
+          <div><span>酒店</span><strong>¥1,560</strong></div>
+          <div><span>网约车</span><strong>¥186</strong></div>
+        </div>
+        <div class="trip-total">
+          <span>合计</span>
+          <strong>¥3,026 · 12 张</strong>
+        </div>
+        <p class="trip-foot">示意数据，仅用于说明界面结构</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="download-band" id="download">
+    <div class="container">
+      <div class="download-card">
+        <div class="download-info">
+          <span class="eyebrow">下载</span>
+          <h2>下载发票匣子</h2>
+          <p class="download-note" style="margin-top:14px">
+            Windows 10/11 x64 · v{release.version} · 下载约 {downloadMB} MB · 安装后约 {installedMB} MB。安装包自带运行环境，不需要另装 Python 或 Node。
+          </p>
+          <div class="download-actions">
+            <a class="button button-primary" href={release.gitcodeReleaseUrl} target="_blank" rel="noopener noreferrer">
+              <Icon name="download" size={18} />
+              GitCode 下载（国内推荐）
+            </a>
+            <a class="button button-secondary" href={release.githubDownloadUrl} target="_blank" rel="noopener noreferrer">
+              GitHub 下载
+            </a>
+          </div>
+          <p class="download-note">
+            两个发布页由同一份安装包上传，只从这两处下载。<strong>安装包未做代码签名</strong>，Windows 可能提示「未知发布者」；请先核对 SHA-256。
+          </p>
+          <p class="download-note">
+            <strong>卸载会删除数据：</strong>默认数据在安装目录 data/，卸载会一并删除；请先备份，或把数据目录改到安装包外。
+          </p>
+        </div>
+
+        <div class="download-side">
+          <h3>校验</h3>
+          <div class="checksum">SHA-256<br />{release.sha256}</div>
+          <p>
+            下载后可在命令行核对：
+            <span class="inline-code">certutil -hashfile FapiaoBox-Setup-{release.version}.exe SHA256</span>
+          </p>
+          <p>
+            安装步骤、系统要求与 SmartScreen 说明见
+            <a href="/download/" style="color:var(--primary)">下载页</a>。
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">常见问题</span>
+        <h2>下载前先看这几条</h2>
+      </div>
+
+      <div class="faq">
+        {faqs.map((item) => (
+          <details>
+            <summary>{item.q}</summary>
+            <div class="faq-answer">{item.a}</div>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .print-sheet {
+    display: grid;
+    grid-template-rows: repeat(3, 1fr);
+    width: min(100%, 150px);
+    aspect-ratio: 210 / 297;
+    margin: 6px auto;
+    border: 1px solid var(--border-strong);
+    border-radius: 2px;
+    background: #fff;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .print-sheet div {
+    border-bottom: 1px dashed #94a3b8;
+    background:
+      linear-gradient(var(--surface-hover), var(--surface-hover)) 10% 30% / 80% 6% no-repeat,
+      linear-gradient(var(--surface-hover), var(--surface-hover)) 10% 46% / 55% 6% no-repeat,
+      linear-gradient(var(--surface-hover), var(--surface-hover)) 10% 62% / 70% 6% no-repeat;
+  }
+
+  .print-sheet div:last-child {
+    border-bottom: 0;
+  }
+
+  .trip-card {
+    padding: 24px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .trip-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--faint);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .trip-status {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--success-soft);
+    color: var(--success);
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .trip-dates {
+    margin-top: 18px;
+    color: var(--primary);
+    font-size: 13px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .trip-city {
+    margin-top: 4px;
+    font-size: 24px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+
+  .trip-rows {
+    display: grid;
+    gap: 0;
+    margin-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  .trip-rows div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .trip-rows strong {
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .trip-total {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding-top: 16px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .trip-total strong {
+    color: var(--ink);
+    font-size: 20px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .trip-foot {
+    margin-top: 18px;
+    color: var(--faint);
+    font-size: 11px;
+  }
+</style>

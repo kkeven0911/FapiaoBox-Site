@@ -1,0 +1,145 @@
+---
+import Base from '../layouts/Base.astro'
+import Icon from '../components/Icon.astro'
+import release from '../data/release.json'
+
+const downloadMB = Math.round(release.sizeBytes / 1024 / 1024)
+const installedMB = Math.round(release.installedSizeBytes / 1024 / 1024)
+const releasedAt = new Date(release.releasedAt).toLocaleDateString('zh-CN', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+})
+---
+
+<Base
+  title="下载发票匣子"
+  description={`下载发票匣子 v${release.version}：Windows 10/11 x64 安装包，约 ${downloadMB} MB，自带运行环境。提供 GitCode 与 GitHub 两个下载源，附 SHA-256 校验值。`}
+>
+  <section class="download-page">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">下载</span>
+        <h1 style="font-size:clamp(34px,5vw,56px);line-height:1.08;letter-spacing:-.03em;font-weight:700">
+          下载发票匣子
+        </h1>
+        <p class="section-lead">
+          Windows 10/11 x64。安装包自带运行环境，不需要另装 Python 或 Node。
+        </p>
+        <p class="doc-header-meta">
+          v{release.version} · {releasedAt} 发布 · 下载约 {downloadMB} MB · 安装后约 {installedMB} MB
+        </p>
+      </div>
+
+      <div class="download-page-grid">
+        <div class="download-panel">
+          <h2>GitCode（国内推荐）</h2>
+          <div class="version-line">
+            <span>v{release.version}</span>
+            <span>国内访问更快</span>
+          </div>
+          <a class="button button-primary" href={release.gitcodeReleaseUrl} target="_blank" rel="noopener noreferrer">
+            <Icon name="download" size={18} />
+            打开 GitCode 发行版
+          </a>
+          <p class="panel-note">
+            在发行版页面下载 <span class="inline-code">FapiaoBox-Setup-{release.version}.exe</span>。GitCode 与 GitHub 上传的是同一份安装包。
+          </p>
+        </div>
+
+        <div class="download-panel">
+          <h2>GitHub（备用）</h2>
+          <div class="version-line">
+            <span>v{release.version}</span>
+            <span>直链下载</span>
+          </div>
+          <a class="button button-secondary" href={release.githubDownloadUrl} target="_blank" rel="noopener noreferrer">
+            <Icon name="download" size={18} />
+            下载安装包
+          </a>
+          <p class="panel-note">
+            直链指向 GitHub Releases 的 <span class="inline-code">FapiaoBox-Setup-{release.version}.exe</span>；如果直链无法访问，可打开 <a href={release.githubReleaseUrl} target="_blank" rel="noopener noreferrer" style="color:var(--primary)">发行版页面</a>。
+          </p>
+        </div>
+      </div>
+
+      <div class="warning">
+        <strong>安装包未做代码签名。</strong>Windows 可能提示「未知发布者」。请先核对下面的 SHA-256；确认一致后，选择「更多信息 → 仍要运行」。只从 GitCode / GitHub 这两个发布页下载。
+      </div>
+
+      <div class="download-page-grid" style="margin-top:24px">
+        <div class="download-panel">
+          <h2>安装</h2>
+          <ol class="steps-list">
+            <li>
+              <strong>下载安装包。</strong>文件名是 <span class="inline-code">FapiaoBox-Setup-{release.version}.exe</span>，约 {downloadMB} MB。
+            </li>
+            <li>
+              <strong>双击运行。</strong>如果出现 SmartScreen，先核对 SHA-256，再选择「更多信息 → 仍要运行」。
+            </li>
+            <li>
+              <strong>按向导安装。</strong>默认装到当前用户目录，不需要管理员权限；升级会保留发票、备份和设置。
+            </li>
+            <li>
+              <strong>打开即用。</strong>没有登录页，打开就是发票库；收票邮箱在「配置」里添加。
+            </li>
+          </ol>
+        </div>
+
+        <div class="download-panel">
+          <h2>校验</h2>
+          <p class="panel-note" style="margin-top:10px">
+            下载完成后，在命令行运行：
+          </p>
+          <div class="checksum" style="margin-top:10px">
+            certutil -hashfile FapiaoBox-Setup-{release.version}.exe SHA256
+          </div>
+          <p class="panel-note">SHA-256：</p>
+          <div class="checksum">{release.sha256}</div>
+          <details style="margin-top:14px">
+            <summary style="cursor:pointer;color:var(--faint);font-size:12px">SHA-512（electron-updater 使用）</summary>
+            <div class="checksum" style="margin-top:8px">{release.sha512}</div>
+          </details>
+          <p class="panel-note">
+            校验值应与 GitHub Release 的资产摘要一致；不一致就不要安装。
+          </p>
+        </div>
+      </div>
+
+      <div class="warning" style="background:var(--danger-soft);border-color:#fecaca;border-left-color:var(--danger);color:#7f1d1d">
+        <strong>卸载会删除数据。</strong>默认数据、备份和配置都在安装目录的 <span class="inline-code">data/</span>、<span class="inline-code">bak/</span>、<span class="inline-code">config/</span>。卸载会一并删除；请先备份，或在「配置 → 数据目录」把数据目录改到安装包外。
+      </div>
+
+      <div class="download-page-grid" style="margin-top:24px">
+        <div class="download-panel">
+          <h2>系统要求</h2>
+          <ul class="about-list" style="margin-top:14px">
+            <li><span>系统</span><strong>Windows 10 / 11 x64</strong></li>
+            <li><span>下载大小</span><strong>约 {downloadMB} MB</strong></li>
+            <li><span>安装后占用</span><strong>约 {installedMB} MB</strong></li>
+            <li><span>运行环境</span><strong>安装包自带，不需要 Python / Node</strong></li>
+            <li><span>管理员权限</span><strong>不需要，默认当前用户安装</strong></li>
+          </ul>
+        </div>
+
+        <div class="download-panel">
+          <h2>更新</h2>
+          <p class="panel-note" style="margin-top:10px">
+            应用启动后会检查更新，也可以在「配置」里手动检查。下载、校验和安装都在应用内完成；更新安装静默执行，首次安装仍走安装向导。
+          </p>
+          <p class="panel-note">
+            不想自动检查，可在「配置 → 通用」关闭；关闭后不会主动访问 GitCode / GitHub。
+          </p>
+          <p class="panel-note">
+            这是 Windows 桌面应用。如果你在手机上打开本页，请把链接发到电脑再下载。
+          </p>
+        </div>
+      </div>
+
+      <p style="margin-top:32px;color:var(--faint);font-size:12px">
+        安装即表示接受 <a href="/terms/" style="color:var(--primary)">《用户协议》</a> 与
+        <a href="/privacy/" style="color:var(--primary)">《隐私说明》</a>。
+      </p>
+    </div>
+  </section>
+</Base>

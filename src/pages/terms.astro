@@ -1,0 +1,21 @@
+---
+import { getEntry, render } from 'astro:content'
+import DocLayout from '../layouts/DocLayout.astro'
+
+const entry = await getEntry('docs', 'terms')
+if (!entry) throw new Error('缺少用户协议内容')
+const { Content, headings } = await render(entry)
+---
+
+<DocLayout
+  title={entry.data.title}
+  description={entry.data.description}
+  updatedAt={entry.data.updatedAt}
+  headings={headings}
+  section="用户协议"
+>
+  <blockquote>
+    <strong>重点条款：</strong>第 10、11、13 条涉及免责、责任限制和争议解决。安装或使用前请完整阅读。
+  </blockquote>
+  <Content />
+</DocLayout>
