@@ -169,6 +169,13 @@ git push origin main
 
 > 安装包约 202 MB，超过 Cloudflare Pages 单文件 25 MiB 限制，所以必须放 R2，不能放 Pages。
 
+### R2 成本保护
+
+- 预算警报：`R2 低额度提醒`，阈值 **$1/月**，通知邮箱 `dorothywild368@gmail.com`
+- 免费额度：10 GB 存储、100 万 A 类操作、1000 万 B 类操作、出站流量 $0
+- 当前用量：约 202 MB 存储、A 类 11 次、B 类 196 次
+- 提醒是邮件通知，不是硬性停机；Cloudflare 的「支出限额」Beta 可在 Billing → 支出限额里查看
+
 ## 文案与素材纪律
 
 - 所有数字只取自 `src/data/release.json` 和 `app/docs`；不写「免费」「数据加密」「识别率 99%」「后台自动收票」。
