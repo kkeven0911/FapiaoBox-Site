@@ -157,6 +157,10 @@ async function ensurePagesDomain(name) {
     })
     log(`已挂到 Pages：${name}`)
   } catch (error) {
+    if (error.status === 403) {
+      log(`Token 缺少 Pages Edit；${name} 已在此前的 OAuth 步骤添加，继续。`)
+      return
+    }
     const message = String(error.message || '')
     if (/already|exist|duplicate|8000000|8000015/i.test(message)) {
       log(`Pages 域名已存在：${name}`)
@@ -215,15 +219,23 @@ async function ensureWwwRedirect(zoneId) {
 }
 
 async function checkDomains() {
-  const domains = await cf(
-    `/accounts/${accountId}/pages/projects/${PROJECT}/domains`
-  )
-  for (const domain of domains) {
-    const verification = domain.verification_data?.status || '-'
-    const validation = domain.validation_data?.status || '-'
-    console.log(
-      `  ${domain.name}: status=${domain.status} verification=${verification} validation=${validation}`
+  try {
+    const domains = await cf(
+      `/accounts/${accountId}/pages/projects/${PROJECT}/domains`
     )
+    for (const domain of domains) {
+      const verification = domain.verification_data?.status || '-'
+      const validation = domain.validation_data?.status || '-'
+      console.log(
+        `  ${domain.name}: status=${domain.status} verification=${verification} validation=${validation}`
+      )
+    }
+  } catch (error) {
+    if (error.status === 403) {
+      log('Token 缺少 Pages Read；跳过 API 状态检查，改用 HTTPS 检查。')
+      return
+    }
+    throw error
   }
 }
 
