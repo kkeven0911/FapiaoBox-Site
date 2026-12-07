@@ -59,15 +59,37 @@ git push gitcode main
 
 ### 2. Cloudflare Pages
 
-```bash
-# 第一次：浏览器授权
-login-cloudflare.cmd
+**方式 A：浏览器 OAuth（需要能直连 dash.cloudflare.com）**
 
-# 之后每次：构建 + 部署
+```bash
+login-cloudflare.cmd
 deploy-cloudflare.cmd
 ```
 
-首次部署后，在 Cloudflare 控制台 → Workers & Pages → `fapiaobox` → Custom domains：
+**方式 B：API Token（推荐，dash 访问不稳定时）**
+
+1. Cloudflare Dashboard → My Profile → API Tokens → Create Token
+2. 权限：
+   - Account → Cloudflare Pages → Edit
+   - Zone → Zone → Read
+3. 复制 `cloudflare.env.example.cmd` 为 `cloudflare.env.cmd`，填入 Token 和 Account ID
+4. 运行：
+
+```bash
+deploy-cloudflare.cmd
+```
+
+`cloudflare.env.cmd` 已在 `.gitignore` 里，不会提交。
+
+**方式 C：Cloudflare 控制台 Git 集成**
+
+Workers & Pages → Create → Pages → Connect to Git → 选 `kkeven0911/FapiaoBox-Site`：
+
+- Build command：`npm run build`
+- Output directory：`dist`
+- Node：20 或 22
+
+首次部署后，在 Pages 项目 → Custom domains：
 
 - 添加 `fapiaobox.download`
 - 添加 `www.fapiaobox.download`
