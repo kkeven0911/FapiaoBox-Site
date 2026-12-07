@@ -96,6 +96,20 @@ Workers & Pages → Create → Pages → Connect to Git → 选 `kkeven0911/Fapi
 - 给 `www` 加一条 Redirect Rule：`https://www.fapiaobox.download/*` → `https://fapiaobox.download/$1`，301
 - SSL/TLS 设为 Full (strict)，开 Always Use HTTPS
 
+**自定义域的 DNS 记录**（Cloudflare 控制台 → `fapiaobox.download` → DNS → Records）：
+
+| 类型 | 名称 | 目标 | 代理 |
+|---|---|---|---|
+| CNAME | `@` | `fapiaobox.pages.dev` | Proxied（橙色云） |
+| CNAME | `www` | `fapiaobox.pages.dev` | Proxied（橙色云） |
+
+两条记录加完后，Pages 的 Custom domains 状态会从 pending 变成 Active，证书自动签发。
+
+`www` 跳 apex 用 Redirect Rule：
+
+- 匹配：Hostname equals `www.fapiaobox.download`
+- 动作：Static redirect 到 `https://fapiaobox.download`，301，保留 path 和 query
+
 ### 3. GitCode Pages
 
 仓库推上去后，在 GitCode 项目页 → **Pages**：
