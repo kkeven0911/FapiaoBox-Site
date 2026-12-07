@@ -7,9 +7,9 @@ call deploy-cloudflare.cmd
 if errorlevel 1 exit /b 1
 
 echo.
-call deploy-gitcode.cmd
-if errorlevel 1 exit /b 1
+echo GitCode 镜像暂缓（新仓库被平台判定 404）。恢复后取消下面一行注释：
+REM call deploy-gitcode.cmd
 
 echo.
-echo 两个目标都已处理。
+echo Cloudflare 已处理。
 endlocal

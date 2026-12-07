@@ -1,6 +1,13 @@
 # 发票匣子官网
 
-`fapiaobox.download` 的静态站点。Astro 构建，Cloudflare Pages 主站，GitCode Pages 国内镜像。
+`fapiaobox.download` 的静态站点。Astro 构建，Cloudflare Pages 主站；GitCode Pages 暂缓（新建仓库被平台判定 404，待恢复后重试）。
+
+## 当前状态
+
+- 主站：https://fapiaobox.download 已上线（Cloudflare Pages）
+- `www`：301 → `https://fapiaobox.download`
+- 证书：active
+- GitCode 镜像：暂缓，等平台恢复后重新推送并开启 Pages
 
 ## 本地开发
 
@@ -121,7 +128,9 @@ Workers & Pages → Create → Pages → Connect to Git → 选 `kkeven0911/Fapi
 - 匹配：Hostname equals `www.fapiaobox.download`
 - 动作：Static redirect 到 `https://fapiaobox.download`，301，保留 path 和 query
 
-### 3. GitCode Pages
+### 3. GitCode Pages（当前暂缓）
+
+> 2026-12-07：GitCode 新建仓库在创建几分钟后会变成 404（API / 网页 / git 都是），旧仓库 `sssss33/FapiaoBox` 正常。等平台恢复后，用可访问的站点仓库重新推送，再按下面配置。
 
 仓库推上去后，在 GitCode 项目页 → **Pages**：
 
