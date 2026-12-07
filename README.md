@@ -71,15 +71,26 @@ deploy-cloudflare.cmd
 1. Cloudflare Dashboard → My Profile → API Tokens → Create Token
 2. 权限：
    - Account → Cloudflare Pages → Edit
+   - Zone → DNS → Edit
    - Zone → Zone → Read
+   - 可选：Zone → Single Redirect → Edit（自动配 www 跳转）
 3. 复制 `cloudflare.env.example.cmd` 为 `cloudflare.env.cmd`，填入 Token 和 Account ID
 4. 运行：
 
 ```bash
-deploy-cloudflare.cmd
+configure-cloudflare.cmd   # 建 CNAME、挂 Pages 域名、配 www 301
+deploy-cloudflare.cmd      # 构建并上传
 ```
 
 `cloudflare.env.cmd` 已在 `.gitignore` 里，不会提交。
+
+**预填权限的 Token 创建链接**（把 URL 复制到浏览器）：
+
+```
+https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=%5B%7B%22key%22%3A%22dns%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22pages%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22zone%22%2C%22type%22%3A%22read%22%7D%5D&accountId=ae0ab0f1a64208fdb481415b2e075dbb&zoneId=b06c138685b33c0158e3126d5789d57a&name=FapiaoBox%20Site
+```
+
+创建后把 Token 填进 `cloudflare.env.cmd`，Account ID 是 `ae0ab0f1a64208fdb481415b2e075dbb`。
 
 **方式 C：Cloudflare 控制台 Git 集成**
 

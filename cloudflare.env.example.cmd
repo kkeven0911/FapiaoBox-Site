@@ -12,3 +12,5 @@ REM Account ID 在 Dashboard 右侧栏或域名 Overview 页面可以看到。
 
 set CLOUDFLARE_API_TOKEN=cf_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 set CLOUDFLARE_ACCOUNT_ID=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+REM 可选；不填则按域名自动查
+REM set CLOUDFLARE_ZONE_ID=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
