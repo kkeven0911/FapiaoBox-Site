@@ -13,8 +13,8 @@ import {
   S3Client,
   HeadBucketCommand,
   CreateBucketCommand,
-  PutObjectCommand,
 } from '@aws-sdk/client-s3'
+import { Upload } from '@aws-sdk/lib-storage'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const siteRoot = path.resolve(__dirname, '..')
@@ -66,8 +66,9 @@ try {
 }
 
 console.log(`[upload-r2] 上传 ${fileName}（${(stat.size / 1024 / 1024).toFixed(1)} MB）...`)
-await client.send(
-  new PutObjectCommand({
+const upload = new Upload({
+  client,
+  params: {
     Bucket: bucket,
     Key: fileName,
     Body: fs.createReadStream(filePath),
@@ -75,8 +76,16 @@ await client.send(
     ContentType: 'application/x-msdownload',
     ContentDisposition: `attachment; filename="${fileName}"`,
     CacheControl: 'public, max-age=31536000, immutable',
-  })
-)
+  },
+})
+
+upload.on('httpUploadProgress', (progress) => {
+  if (!progress.loaded) return
+  const percent = Math.min(100, Math.round((progress.loaded / stat.size) * 100))
+  console.log(`[upload-r2] ${percent}% (${(progress.loaded / 1024 / 1024).toFixed(1)} MB)`)
+})
+
+await upload.done()
 
 const directDownloadUrl = `https://dl.fapiaobox.download/${fileName}`
 console.log(`[upload-r2] 完成：${directDownloadUrl}`)

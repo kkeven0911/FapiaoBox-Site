@@ -1,10 +1,10 @@
 {
   "version": "2.21.18",
   "releasedAt": "2026-12-07",
-  "sizeBytes": 211660520,
+  "sizeBytes": 211660444,
   "installedSizeBytes": 689963008,
-  "sha256": "ab7a0f4d9f785e8f6a981b449d1acd2e6fd44498abf942d9d024d46539807470",
-  "sha512": "SeXZj3ppVIph6/HIzztvAAEkqNjnGteB2/HUqTPYXchxyYzPh25ocHnHq0ZH3/OschOcqVPJPox1blGEmcCn7Q==",
+  "sha256": "7a8bcb5678b577163bedaf7a0ba8f9cf0a3763a972e8e91d5f23df36d25865d0",
+  "sha512": "R0zyFb6WfUzsObS+bt5yj7caUJwgh6qkDceNuHIkXsIEamJ7gN3maLgYbmu1I7H5bHQ1mOHUpBjuQ/EVAsAJnA==",
   "directDownloadUrl": "https://dl.fapiaobox.download/FapiaoBox-Setup-2.21.18.exe",
   "githubDownloadUrl": "https://github.com/kkeven0911/Fapiaobox/releases/download/v2.21.18/FapiaoBox-Setup-2.21.18.exe",
   "githubReleaseUrl": "https://github.com/kkeven0911/Fapiaobox/releases/tag/v2.21.18",
