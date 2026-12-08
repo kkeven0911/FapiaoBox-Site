@@ -85,6 +85,14 @@ import Icon from '../components/Icon.astro'
               <span>显示序号</span>
               <input type="checkbox" id="serial" />
             </label>
+            <label class="cfg-row">
+              <span>首页显示发票汇总清单</span>
+              <input type="checkbox" id="summary" />
+            </label>
+            <div class="cfg-row cfg-row-stack" id="summaryTitleRow" hidden>
+              <span>清单标题</span>
+              <input type="text" id="summaryTitle" value="发票汇总清单" maxlength="40" aria-label="清单标题" />
+            </div>
             <div class="cfg-row">
               <span>页面边距</span>
               <div class="stepper">
@@ -124,7 +132,9 @@ import Icon from '../components/Icon.astro'
             <p class="empty-app">如果您想自动归集管理个人电子发票，欢迎下载<a href="/download/">发票匣子桌面版应用</a>。</p>
           </div>
 
-          <div class="busy" id="busy" hidden><span class="spinner" aria-hidden="true"></span>正在排版…</div>
+          <div class="preview-stack" id="previewStack" hidden></div>
+
+          <div class="busy" id="busy" hidden><span class="spinner" aria-hidden="true"></span><span id="busyText">正在排版…</span></div>
         </div>
 
         <button type="button" class="page-arrow page-arrow-prev" id="prevPage" aria-label="上一页" hidden>‹</button>
@@ -166,6 +176,12 @@ import Icon from '../components/Icon.astro'
   <div class="per-tip" id="perTip" hidden aria-hidden="true">
     <div class="per-tip-sheet" id="perTipSheet" data-per="3"><i></i><i></i><i></i><i></i></div>
   </div>
+
+  <dialog class="dup-dialog" id="dupDialog">
+    <h2>已跳过重复发票</h2>
+    <ul id="dupList"></ul>
+    <form method="dialog"><button type="submit">知道了</button></form>
+  </dialog>
 </Base>
 
 <script>
@@ -200,6 +216,19 @@ import Icon from '../components/Icon.astro'
   const useCountNum = document.getElementById('useCountNum')
   const emptyEl = document.getElementById('empty')
   const busyEl = document.getElementById('busy')
+  const busyText = document.getElementById('busyText')
+  let busyDepth = 0
+
+  function pushBusy(text) {
+    busyDepth += 1
+    busyEl.hidden = false
+    busyText.textContent = text
+  }
+
+  function popBusy() {
+    busyDepth = Math.max(0, busyDepth - 1)
+    if (!busyDepth) busyEl.hidden = true
+  }
   const noticeEl = document.getElementById('notice')
   const pager = document.getElementById('pager')
   const pageNo = document.getElementById('pageNo')
@@ -214,9 +243,12 @@ import Icon from '../components/Icon.astro'
   const downloadBtn = document.getElementById('download')
   const fileList = document.getElementById('fileList')
   const listEmpty = document.getElementById('listEmpty')
+  const previewStack = document.getElementById('previewStack')
+  const dupDialog = document.getElementById('dupDialog')
+  const dupList = document.getElementById('dupList')
   const listHint = document.getElementById('listHint')
 
-  /** @type {{id:number,file:File,name:string,kind:'pdf'|'ofd'|'image',pages:number,hash?:string,invoiceKey?:string}[]} */
+  /** @type {{id:number,file:File,name:string,kind:'pdf'|'ofd'|'image',pages:number,hash?:string,invoiceKey?:string,invoices?:{number:string,goods:string,buyer:string,seller:string,amount:string,date:string}[]}[]} */
   let items = []
   let seq = 0
   let marginMm = 10
@@ -230,6 +262,10 @@ import Icon from '../components/Icon.astro'
   let timer = 0
   let generation = 0
   let dragId = null
+  let previewCards = []
+  let previewObserver = null
+  let stackEpoch = 0
+  let scrollFrame = 0
 
   const thumbCache = new Map()
   const imageUrls = new Map()
@@ -439,7 +475,100 @@ import Icon from '../components/Icon.astro'
     return tokens.size === 1 ? [...tokens][0] : ''
   }
 
-  async function pdfInvoiceKey(bytes) {
+  function lineValue(entries, label) {
+    const inline = label.str.match(/[:：]\s*(.+)$/)
+    if (inline && inline[1].trim()) return inline[1].trim()
+    const right = entries
+      .filter((entry) => entry !== label && entry.x > label.x - 2 && Math.abs(entry.y - label.y) <= 3)
+      .sort((a, b) => a.x - b.x)
+    let value = ''
+    let end = label.x + label.w
+    for (const entry of right) {
+      const text = entry.str.trim()
+      if (!text) continue
+      if (/名称|统一社会信用代码|购买方|销售方|发票号码|开票日期|填开单位/.test(text)) break
+      if (value && entry.x - end > 10) break
+      end = entry.x + entry.w
+      if (/^[:：]+$/.test(text)) continue
+      value += text
+    }
+    return value.trim()
+  }
+
+  function amountNear(entries, label) {
+    const right = entries
+      .filter((entry) => entry !== label && entry.x > label.x - 2 && Math.abs(entry.y - label.y) <= 4)
+      .sort((a, b) => a.x - b.x)
+      .map((entry) => entry.str)
+      .join('')
+      .replace(/\s+/g, '')
+    const match = right.match(/[¥￥]?\s*([\d,]+\.\d{2})/)
+    return match ? match[1] : ''
+  }
+
+  function amountFromText(text) {
+    const compact = text.replace(/\s+/g, '')
+    let match
+    if ((match = compact.match(/[（(]小写[）)]\s*[¥￥]?\s*([\d,]+\.\d{2})/))) return match[1]
+    if ((match = compact.match(/票价[:：]?\s*[¥￥]\s*([\d,]+\.\d{2})/))) return match[1]
+    const cny = [...compact.matchAll(/CNY([\d,]+\.\d{2})/g)]
+    if (cny.length) return cny[cny.length - 1][1]
+    if ((match = compact.match(/合计([\d,]+\.\d{2})元/))) return match[1]
+    if ((match = compact.match(/合计[\s\S]{0,40}?[¥￥]([\d,]+\.\d{2})/))) return match[1]
+    return ''
+  }
+
+  /**
+   * 按坐标读字段：名称、发票号码的值经常是独立的文字块（甚至排在文档末尾），
+   * 不能只靠字符串顺序。购买方在左、销售方在右，按标签的 x 坐标分列。
+   */
+  function pageInvoice(entries, pageWidth) {
+    const info = { number: '', goods: '', buyer: '', seller: '', amount: '', date: '' }
+    const goods = new Set()
+    for (const entry of entries) {
+      const text = entry.str.trim()
+      if (!text) continue
+      // 数电/增值税发票的项目行形如「*运输服务*客运服务费」
+      if (/^\*[^*]+\*/.test(text)) goods.add(text)
+      if (/^发\s*票\s*号\s*码/.test(text)) {
+        const value = lineValue(entries, entry)
+        const match = value.match(/(?:^|[^\d])(\d{20})(?!\d)/) || value.match(/(?:^|[^\d])(\d{8})(?!\d)/)
+        if (match) info.number = match[1]
+      } else if (/购买方名称|销售方名称|^名\s*称/.test(text)) {
+        const value = lineValue(entries, entry)
+        if (!value) continue
+        if (/购买方/.test(text) || (!/销售方/.test(text) && entry.x < pageWidth / 2)) {
+          if (!info.buyer) info.buyer = value
+        } else if (!info.seller) {
+          info.seller = value
+        }
+      } else if (/[（(]\s*小\s*写\s*[）)]/.test(text)) {
+        const value = amountNear(entries, entry)
+        if (value) info.amount = value
+      } else if (/^票\s*价/.test(text) && !info.amount) {
+        const value = amountNear(entries, entry)
+        if (value) info.amount = value
+      } else if (/填开单位/.test(text) && !info.seller) {
+        info.seller = lineValue(entries, entry)
+      } else if (/开票日期|填开日期/.test(text) && !info.date) {
+        const value = lineValue(entries, entry)
+        const match = value.match(/20\d{2}年\d{1,2}月\d{1,2}日/) || value.match(/20\d{2}-\d{1,2}-\d{1,2}/)
+        if (match) info.date = match[0]
+      }
+    }
+    const text = entries.map((entry) => entry.str).join(' ')
+    if (!info.amount) info.amount = amountFromText(text)
+    if (!info.date) {
+      const match = text.match(/20\d{2}年\d{1,2}月\d{1,2}日/)
+      if (match) info.date = match[0]
+    }
+    info.goods = [...goods]
+      .map((item, index) => (index === 0 ? item : item.replace(/^\*[^*]+\*/, '')))
+      .join('、')
+    return info
+  }
+
+  async function pdfMeta(bytes) {
     let task
     try {
       const pdfjs = await getPdfjs()
@@ -450,25 +579,35 @@ import Icon from '../components/Icon.astro'
         standardFontDataUrl: '/pdfjs/standard_fonts/',
       })
       const doc = await task.promise
+      const invoices = []
       let text = ''
-      for (let index = 1; index <= Math.min(3, doc.numPages); index += 1) {
+      const limit = Math.min(doc.numPages, 20)
+      for (let index = 1; index <= limit; index += 1) {
         const page = await doc.getPage(index)
         const content = await page.getTextContent()
-        text += ` ${content.items.map((item) => item.str || '').join(' ')}`
+        const entries = content.items
+          .filter((item) => typeof item.str === 'string' && item.str.trim())
+          .map((item) => ({ x: item.transform[4], y: item.transform[5], w: item.width || 0, str: item.str }))
+        text += ` ${entries.map((entry) => entry.str).join(' ')}`
+        const info = pageInvoice(entries, page.getViewport({ scale: 1 }).width)
+        if (info.number || info.goods || info.buyer || info.seller || info.amount) invoices.push(info)
       }
-      return invoiceKeyFromText(text)
+      const numbers = [...new Set(invoices.map((invoice) => invoice.number).filter((number) => number.length === 20))]
+      let invoiceKey = numbers.length === 1 ? numbers[0] : ''
+      if (!invoiceKey && invoices.length <= 1) invoiceKey = invoiceKeyFromText(text)
+      return { invoiceKey, invoices }
     } catch {
-      return ''
+      return { invoiceKey: '', invoices: [] }
     } finally {
       task?.destroy()
     }
   }
 
-  async function ofdInvoiceKey(item) {
+  async function ofdMeta(item) {
     try {
-      return await pdfInvoiceKey(await ofdPdf(item))
+      return await pdfMeta(await ofdPdf(item))
     } catch {
-      return ''
+      return { invoiceKey: '', invoices: [] }
     }
   }
 
@@ -476,6 +615,19 @@ import Icon from '../components/Icon.astro'
     return items.find((other) =>
       (item.hash && other.hash === item.hash) ||
       (item.invoiceKey && other.invoiceKey === item.invoiceKey))
+  }
+
+  function showDuplicates(messages) {
+    dupList.replaceChildren(...messages.map((text) => {
+      const li = document.createElement('li')
+      li.textContent = text
+      return li
+    }))
+    if (typeof dupDialog.showModal === 'function') {
+      if (!dupDialog.open) dupDialog.showModal()
+    } else {
+      notice(messages.join('；'))
+    }
   }
 
   let flashTimer = 0
@@ -490,6 +642,190 @@ import Icon from '../components/Icon.astro'
     flashTimer = setTimeout(() => {
       for (const row of fileList.querySelectorAll('.is-dup')) row.classList.remove('is-dup')
     }, 2000)
+  }
+
+  /* ---------- 发票汇总清单 ---------- */
+
+  function summaryRows() {
+    const rows = []
+    for (const item of items) {
+      const invoices = item.invoices?.length ? item.invoices : [{}]
+      for (const invoice of invoices) rows.push(invoice)
+    }
+    return rows
+  }
+
+  const money = (value) => Number(String(value ?? '').replace(/,/g, ''))
+
+  function formatMoney(value) {
+    const number = money(value)
+    return Number.isFinite(number)
+      ? number.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+      : '—'
+  }
+
+  function formatDate(value) {
+    const match = String(value || '').match(/(20\d{2})年(\d{1,2})月(\d{1,2})日/) ||
+      String(value || '').match(/(20\d{2})-(\d{1,2})-(\d{1,2})/)
+    return match ? `${match[1]}-${match[2].padStart(2, '0')}-${match[3].padStart(2, '0')}` : '—'
+  }
+
+  function fitText(ctx, text, maxWidth) {
+    let value = String(text || '')
+    if (ctx.measureText(value).width <= maxWidth) return value
+    while (value.length > 1 && ctx.measureText(`${value}…`).width > maxWidth) value = value.slice(0, -1)
+    return `${value}…`
+  }
+
+  function wrapLines(ctx, text, maxWidth, maxLines) {
+    const value = String(text || '')
+    if (!value) return ['—']
+    const lines = []
+    let rest = value
+    while (rest && lines.length < maxLines) {
+      if (lines.length === maxLines - 1) {
+        lines.push(fitText(ctx, rest, maxWidth))
+        break
+      }
+      let fit = rest
+      while (fit.length > 1 && ctx.measureText(fit).width > maxWidth) fit = fit.slice(0, -1)
+      lines.push(fit)
+      rest = rest.slice(fit.length)
+    }
+    return lines
+  }
+
+  function drawParagraph(ctx, lines, x, mid, lineHeight) {
+    const start = mid - ((lines.length - 1) * lineHeight) / 2
+    lines.forEach((line, index) => ctx.fillText(line, x, start + index * lineHeight))
+  }
+
+  /** 汇总表用 canvas 画成图再嵌入，避免为中文表格额外下载/嵌入字体。 */
+  async function summaryBytes(per) {
+    const rows = summaryRows()
+    const landscape = per === 4
+    const width = landscape ? A4[1] : A4[0]
+    const height = landscape ? A4[0] : A4[1]
+    const scale = 2
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.round(width * scale)
+    canvas.height = Math.round(height * scale)
+    const ctx = canvas.getContext('2d')
+    ctx.scale(scale, scale)
+    ctx.fillStyle = '#ffffff'
+    ctx.fillRect(0, 0, width, height)
+
+    const total = rows.reduce((sum, row) => {
+      const value = money(row.amount)
+      return Number.isFinite(value) ? sum + value : sum
+    }, 0)
+
+    const font = (size, weight = 400) => `${weight} ${size}px "Noto Sans SC", "Microsoft YaHei", sans-serif`
+    const marginX = 32
+    const innerW = width - marginX * 2
+    const title = (document.getElementById('summaryTitle').value || '').trim() || '发票汇总清单'
+
+    // 居中大标题，独占一行
+    ctx.textBaseline = 'middle'
+    ctx.textAlign = 'center'
+    let titleSize = 20
+    ctx.font = font(titleSize, 700)
+    while (titleSize > 12 && ctx.measureText(title).width > innerW) {
+      titleSize -= 1
+      ctx.font = font(titleSize, 700)
+    }
+    ctx.fillStyle = '#111827'
+    ctx.fillText(fitText(ctx, title, innerW), width / 2, 58)
+    ctx.textAlign = 'left'
+
+    const top = 94
+    const headerH = 34
+    const footerH = 40
+    const bodyBottom = height - 36
+    const available = bodyBottom - top - headerH - footerH
+    const maxRows = Math.max(1, Math.floor(available / 16))
+    const shown = rows.slice(0, maxRows)
+    const rowH = shown.length ? Math.max(16, Math.min(34, available / shown.length)) : 24
+    const fontSize = Math.max(8, Math.min(11, rowH * 0.42))
+
+    const weights = [0.06, 0.3, 0.3, 0.17, 0.17]
+    const cols = []
+    let x = marginX
+    for (const weight of weights) {
+      cols.push({ x, w: innerW * weight })
+      x += innerW * weight
+    }
+
+    ctx.fillStyle = '#f5f6f8'
+    ctx.fillRect(marginX, top, innerW, headerH)
+    ctx.fillStyle = '#111827'
+    ctx.font = font(10, 600)
+    const headers = ['序号', '购买货物名称', '购买方', '金额', '开票日期']
+    headers.forEach((label, index) => {
+      const col = cols[index]
+      if (index === 0 || index === 4) {
+        ctx.textAlign = 'center'
+        ctx.fillText(label, col.x + col.w / 2, top + headerH / 2)
+      } else {
+        ctx.textAlign = 'left'
+        ctx.fillText(label, col.x + 8, top + headerH / 2)
+      }
+    })
+    ctx.textAlign = 'left'
+
+    let y = top + headerH
+    shown.forEach((row, index) => {
+      ctx.fillStyle = '#111827'
+      const mid = y + rowH / 2
+      ctx.textAlign = 'center'
+      ctx.font = font(fontSize)
+      ctx.fillText(String(index + 1).padStart(2, '0'), cols[0].x + cols[0].w / 2, mid)
+      ctx.textAlign = 'left'
+      const nameLines = rowH >= 26 ? 2 : 1
+      const lineHeight = Math.max(9, fontSize * 1.2)
+      drawParagraph(ctx, wrapLines(ctx, row.goods, cols[1].w - 16, nameLines), cols[1].x + 8, mid, lineHeight)
+      drawParagraph(ctx, wrapLines(ctx, row.buyer, cols[2].w - 16, nameLines), cols[2].x + 8, mid, lineHeight)
+      ctx.fillText(row.amount ? `￥ ${formatMoney(row.amount)}` : '—', cols[3].x + 8, mid)
+      ctx.textAlign = 'center'
+      ctx.fillText(formatDate(row.date), cols[4].x + cols[4].w / 2, mid)
+      ctx.strokeStyle = '#e5e7eb'
+      ctx.lineWidth = 0.6
+      ctx.beginPath()
+      ctx.moveTo(marginX, y + rowH)
+      ctx.lineTo(marginX + innerW, y + rowH)
+      ctx.stroke()
+      y += rowH
+    })
+
+    ctx.fillStyle = '#ffffff'
+    ctx.fillRect(marginX, y, innerW, footerH)
+    ctx.strokeStyle = '#e5e7eb'
+    ctx.lineWidth = 0.8
+    ctx.beginPath()
+    ctx.moveTo(marginX, y)
+    ctx.lineTo(marginX + innerW, y)
+    ctx.stroke()
+
+    ctx.fillStyle = '#6b7280'
+    ctx.font = font(9.5)
+    ctx.textAlign = 'left'
+    const note = shown.length < rows.length
+      ? `共 ${rows.length} 张，另有 ${rows.length - shown.length} 张未列出`
+      : `共 ${rows.length} 张`
+    ctx.fillText(note, cols[0].x + 8, y + footerH / 2)
+    ctx.textAlign = 'right'
+    ctx.fillStyle = '#111827'
+    ctx.font = font(13, 700)
+    ctx.fillText(`合计金额  ￥ ${formatMoney(total)}`, cols[4].x + cols[4].w - 8, y + footerH / 2)
+    ctx.textAlign = 'left'
+
+    ctx.strokeStyle = '#e5e7eb'
+    ctx.lineWidth = 0.8
+    ctx.strokeRect(marginX, top, innerW, y + footerH - top)
+
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'))
+    if (!blob) throw new Error('汇总清单生成失败')
+    return new Uint8Array(await blob.arrayBuffer())
   }
 
   /* ---------- 匿名使用计数 ---------- */
@@ -758,37 +1094,43 @@ import Icon from '../components/Icon.astro'
     const problems = []
     const skipped = []
     const duplicateIds = []
+    pushBusy('正在解析发票…')
 
-    for (const file of incoming) {
-      if (items.length >= MAX_FILES) {
-        problems.push(`最多 ${MAX_FILES} 个文件`)
-        break
-      }
-      if (file.size > MAX_BYTES) {
-        problems.push(`${file.name} 超过 30 MB`)
-        continue
-      }
-      try {
-        const item = await inspect(file)
-        const same = findDuplicate(item)
-        if (same) {
-          skipped.push(item.hash && same.hash === item.hash
-            ? `「${file.name}」已经在列表里，已跳过`
-            : `「${file.name}」和「${same.name}」是同一张发票（${item.invoiceKey}），已跳过`)
-          duplicateIds.push(same.id)
+    try {
+      for (const file of incoming) {
+        if (items.length >= MAX_FILES) {
+          problems.push(`最多 ${MAX_FILES} 个文件`)
+          break
+        }
+        if (file.size > MAX_BYTES) {
+          problems.push(`${file.name} 超过 30 MB`)
           continue
         }
-        items.push(item)
-        added += 1
-      } catch (error) {
-        problems.push(`${file.name}：${error.message}`)
+        try {
+          const item = await inspect(file)
+          const same = findDuplicate(item)
+          if (same) {
+            skipped.push(item.hash && same.hash === item.hash
+              ? `「${file.name}」已经在列表里，已跳过`
+              : `「${file.name}」和「${same.name}」是同一张发票（${item.invoiceKey}），已跳过`)
+            duplicateIds.push(same.id)
+            continue
+          }
+          items.push(item)
+          added += 1
+        } catch (error) {
+          problems.push(`${file.name}：${error.message}`)
+        }
       }
-    }
 
-    renderList()
-    if (duplicateIds.length) flashItems([...new Set(duplicateIds)])
-    notice([...skipped, ...problems].join('；'))
-    if (added) schedule()
+      renderList()
+      if (duplicateIds.length) flashItems([...new Set(duplicateIds)])
+      if (skipped.length) showDuplicates(skipped)
+      notice(problems.join('；'))
+      if (added) schedule()
+    } finally {
+      popBusy()
+    }
   }
 
   async function inspect(file) {
@@ -802,6 +1144,7 @@ import Icon from '../components/Icon.astro'
         throw new Error('PDF 打不开，可能加了密码')
       }
       if (!doc.getPageCount()) throw new Error('PDF 没有页面')
+      const meta = await pdfMeta(bytes)
       return {
         id: ++seq,
         file,
@@ -809,7 +1152,8 @@ import Icon from '../components/Icon.astro'
         kind: 'pdf',
         pages: doc.getPageCount(),
         hash: await fileHash(bytes),
-        invoiceKey: await pdfInvoiceKey(bytes),
+        invoiceKey: meta.invoiceKey,
+        invoices: meta.invoices,
       }
     }
     if (/\.ofd$/i.test(name)) {
@@ -823,14 +1167,16 @@ import Icon from '../components/Icon.astro'
       if (!info.pages?.length) throw new Error('OFD 没有页面')
       const item = { id: ++seq, file, name, kind: 'ofd', pages: info.pages.length }
       item.hash = await fileHash(await file.arrayBuffer())
-      item.invoiceKey = await ofdInvoiceKey(item)
+      const meta = await ofdMeta(item)
+      item.invoiceKey = meta.invoiceKey
+      item.invoices = meta.invoices
       return item
     }
     if (file.type.startsWith('image/')) {
       const bytes = await file.arrayBuffer()
       const bitmap = await decodeImage(file)
       bitmap.close?.()
-      return { id: ++seq, file, name, kind: 'image', pages: 1, hash: await fileHash(bytes) }
+      return { id: ++seq, file, name, kind: 'image', pages: 1, hash: await fileHash(bytes), invoices: [] }
     }
     throw new Error('只支持 PDF、OFD 和图片')
   }
@@ -956,6 +1302,12 @@ import Icon from '../components/Icon.astro'
     const strokeColor = rgb(0.85, 0.86, 0.88)
     const font = serial ? await out.embedFont(StandardFonts.Helvetica) : null
 
+    if (options.summary) {
+      const image = await out.embedPng(await summaryBytes(per))
+      const summaryPage = out.addPage([pageW, pageH])
+      summaryPage.drawImage(image, { x: 0, y: 0, width: pageW, height: pageH })
+    }
+
     let slot = 0
     let page = null
 
@@ -1030,6 +1382,19 @@ import Icon from '../components/Icon.astro'
 
   /* ---------- 预览 ---------- */
 
+  function clearStack() {
+    stackEpoch += 1
+    if (previewObserver) {
+      previewObserver.disconnect()
+      previewObserver = null
+    }
+    previewCards = []
+    previewStack.replaceChildren()
+    previewStack.hidden = true
+    stageBody.scrollTop = 0
+    stageBody.scrollLeft = 0
+  }
+
   function clearPreview() {
     if (previewUrl) {
       URL.revokeObjectURL(previewUrl)
@@ -1040,7 +1405,7 @@ import Icon from '../components/Icon.astro'
       previewLoading = null
     }
     previewDoc = null
-    stageBody.querySelector('canvas')?.remove()
+    clearStack()
     emptyEl.hidden = false
     pager.hidden = true
     prevPage.hidden = true
@@ -1049,43 +1414,116 @@ import Icon from '../components/Icon.astro'
     updateStats(0)
   }
 
-  async function drawPreviewPage(number, token = generation) {
+  function setCurrentPage(number) {
     if (!previewDoc) return
-    currentPage = Math.min(Math.max(1, number), previewDoc.numPages)
-    pageNo.textContent = `${currentPage} / ${previewDoc.numPages}`
-    const many = previewDoc.numPages > 1
+    const pages = previewDoc.numPages
+    currentPage = Math.min(Math.max(1, number), pages)
+    pageNo.textContent = `${currentPage} / ${pages}`
+    const many = pages > 1
+    pager.hidden = !many
     prevPage.hidden = !many
     nextPage.hidden = !many
     prevPage.disabled = currentPage === 1
-    nextPage.disabled = currentPage === previewDoc.numPages
+    nextPage.disabled = currentPage === pages
+  }
 
-    const page = await previewDoc.getPage(currentPage)
-    if (token !== generation) return
+  function scrollToPage(number, behavior = 'smooth') {
+    const entry = previewCards[number - 1]
+    if (!entry) return
+    const top = entry.card.getBoundingClientRect().top - stageBody.getBoundingClientRect().top + stageBody.scrollTop
+    stageBody.scrollTo({ top: Math.max(0, top - 16), behavior })
+  }
+
+  function trackScroll() {
+    if (scrollFrame) return
+    scrollFrame = requestAnimationFrame(() => {
+      scrollFrame = 0
+      if (!previewCards.length) return
+      const box = stageBody.getBoundingClientRect()
+      const mid = box.top + box.height / 2
+      let best = 1
+      let bestDistance = Infinity
+      for (const entry of previewCards) {
+        const rect = entry.card.getBoundingClientRect()
+        const distance = Math.abs((rect.top + rect.bottom) / 2 - mid)
+        if (distance < bestDistance) {
+          bestDistance = distance
+          best = entry.index
+        }
+      }
+      if (best !== currentPage) setCurrentPage(best)
+    })
+  }
+
+  async function renderCard(entry, token) {
+    if (entry.rendered) return
+    entry.rendered = true
+    try {
+      const page = await previewDoc.getPage(entry.index)
+      if (token !== stackEpoch) return
+      const viewport = page.getViewport({ scale: entry.scale })
+      const canvas = document.createElement('canvas')
+      canvas.width = Math.max(1, Math.floor(viewport.width * entry.dpr))
+      canvas.height = Math.max(1, Math.floor(viewport.height * entry.dpr))
+      await page.render({
+        canvasContext: canvas.getContext('2d'),
+        viewport,
+        transform: entry.dpr === 1 ? undefined : [entry.dpr, 0, 0, entry.dpr, 0, 0],
+      }).promise
+      if (token !== stackEpoch) return
+      entry.card.append(canvas)
+      entry.card.classList.add('is-ready')
+    } catch {
+      entry.rendered = false
+    }
+  }
+
+  /** 连续滚动预览：页面卡片按比例占位，滚动到附近才渲染，避免一次画几十张。 */
+  async function buildStack() {
+    const token = ++stackEpoch
+    if (previewObserver) {
+      previewObserver.disconnect()
+      previewObserver = null
+    }
+    previewCards = []
+    previewStack.replaceChildren()
+    if (!previewDoc) {
+      previewStack.hidden = true
+      return
+    }
     const availableW = Math.max(240, stageBody.clientWidth - 48)
-    const availableH = Math.max(240, stageBody.clientHeight - 48)
-    const base = page.getViewport({ scale: 1 })
-    const fit = Math.min(availableW / base.width, availableH / base.height)
-    const viewport = page.getViewport({ scale: fit * ZOOMS[zoomIndex] })
-    const dpr = Math.min(2, window.devicePixelRatio || 1)
-
-    const canvas = document.createElement('canvas')
-    canvas.width = Math.floor(viewport.width * dpr)
-    canvas.height = Math.floor(viewport.height * dpr)
-    canvas.style.width = `${Math.floor(viewport.width)}px`
-    canvas.style.height = `${Math.floor(viewport.height)}px`
-    await page.render({
-      canvasContext: canvas.getContext('2d'),
-      viewport,
-      transform: dpr === 1 ? undefined : [dpr, 0, 0, dpr, 0, 0],
-    }).promise
-    if (token !== generation) return
-
-    stageBody.querySelector('canvas')?.remove()
+    const dpr = Math.min(1.75, window.devicePixelRatio || 1)
+    const pages = previewDoc.numPages
+    const target = Math.min(Math.max(1, currentPage), pages)
+    for (let index = 1; index <= pages; index += 1) {
+      const page = await previewDoc.getPage(index)
+      if (token !== stackEpoch) return
+      const base = page.getViewport({ scale: 1 })
+      const scale = (availableW / base.width) * ZOOMS[zoomIndex]
+      const card = document.createElement('div')
+      card.className = 'preview-page'
+      card.dataset.page = String(index)
+      card.style.width = `${Math.round(base.width * scale)}px`
+      card.style.height = `${Math.round(base.height * scale)}px`
+      previewCards.push({ card, index, scale, dpr, rendered: false })
+      previewStack.append(card)
+    }
+    previewStack.hidden = false
     emptyEl.hidden = true
-    stageBody.prepend(canvas)
-    stageBody.scrollTop = 0
-    stageBody.scrollLeft = 0
-    zoomValue.textContent = zoomIndex === 1 ? '适合' : `${Math.round(ZOOMS[zoomIndex] * 100)}%`
+    setCurrentPage(target)
+    previewObserver = new IntersectionObserver((entries) => {
+      for (const item of entries) {
+        if (!item.isIntersecting) continue
+        const entry = previewCards.find((candidate) => candidate.card === item.target)
+        if (entry) renderCard(entry, token)
+      }
+    }, { root: stageBody, rootMargin: '700px 0px' })
+    for (const entry of previewCards) previewObserver.observe(entry.card)
+    requestAnimationFrame(() => {
+      if (token !== stackEpoch) return
+      scrollToPage(target, 'auto')
+      trackScroll()
+    })
   }
 
   function schedule() {
@@ -1105,9 +1543,10 @@ import Icon from '../components/Icon.astro'
       cuts: document.getElementById('cut').checked,
       stroke: document.getElementById('stroke').checked,
       serial: document.getElementById('serial').checked,
+      summary: document.getElementById('summary').checked,
       margin: marginMm,
     }
-    busyEl.hidden = false
+    pushBusy('正在排版…')
 
     try {
       const result = await merge(options)
@@ -1131,13 +1570,12 @@ import Icon from '../components/Icon.astro'
       })
       previewDoc = await previewLoading.promise
       if (token !== generation) return
-      pager.hidden = previewDoc.numPages <= 1
       if (currentPage > previewDoc.numPages) currentPage = previewDoc.numPages
-      await drawPreviewPage(currentPage, token)
+      await buildStack()
     } catch (error) {
       if (token === generation) notice(error.message || '合并失败，换几个文件试试')
     } finally {
-      if (token === generation) busyEl.hidden = true
+      popBusy()
     }
   }
 
@@ -1167,13 +1605,14 @@ import Icon from '../components/Icon.astro'
     for (const item of [...items]) remove(items.indexOf(item))
   })
 
-  prevPage.addEventListener('click', () => drawPreviewPage(currentPage - 1))
-  nextPage.addEventListener('click', () => drawPreviewPage(currentPage + 1))
+  prevPage.addEventListener('click', () => scrollToPage(currentPage - 1))
+  nextPage.addEventListener('click', () => scrollToPage(currentPage + 1))
+  stageBody.addEventListener('scroll', trackScroll, { passive: true })
 
   const setZoom = (index) => {
     zoomIndex = Math.min(ZOOMS.length - 1, Math.max(0, index))
     zoomValue.textContent = zoomIndex === 1 ? '适合' : `${Math.round(ZOOMS[zoomIndex] * 100)}%`
-    if (previewDoc) drawPreviewPage(currentPage)
+    if (previewDoc) buildStack()
   }
   document.getElementById('zoomOut').addEventListener('click', () => setZoom(zoomIndex - 1))
   document.getElementById('zoomIn').addEventListener('click', () => setZoom(zoomIndex + 1))
@@ -1186,12 +1625,22 @@ import Icon from '../components/Icon.astro'
   document.getElementById('marginMinus').addEventListener('click', () => setMargin(marginMm - 1))
   document.getElementById('marginPlus').addEventListener('click', () => setMargin(marginMm + 1))
 
-  document.querySelectorAll('input[name="per"], #cut, #stroke, #serial').forEach((el) => {
+  document.querySelectorAll('input[name="per"], #cut, #stroke, #serial, #summary').forEach((el) => {
     el.addEventListener('change', () => {
       updateStats()
       schedule()
     })
   })
+
+  const summarySwitch = document.getElementById('summary')
+  const summaryTitleRow = document.getElementById('summaryTitleRow')
+  const summaryTitleInput = document.getElementById('summaryTitle')
+  const syncSummaryTitle = () => {
+    summaryTitleRow.hidden = !summarySwitch.checked
+  }
+  summarySwitch.addEventListener('change', syncSummaryTitle)
+  summaryTitleInput.addEventListener('input', schedule)
+  syncSummaryTitle()
 
   /* 悬浮在张数选项上，显示一张 A4 的排法示例 */
   const perTip = document.getElementById('perTip')
@@ -1329,7 +1778,7 @@ import Icon from '../components/Icon.astro'
   window.addEventListener('resize', () => {
     clearTimeout(resizeTimer)
     resizeTimer = setTimeout(() => {
-      if (previewDoc) drawPreviewPage(currentPage)
+      if (previewDoc) buildStack()
     }, 180)
   })
 
@@ -1696,6 +2145,33 @@ import Icon from '../components/Icon.astro'
     outline: 2px solid var(--primary);
     outline-offset: 2px;
   }
+  .cfg-row-stack {
+    display: block;
+    cursor: default;
+    padding: 2px 0 9px;
+  }
+  .cfg-row-stack[hidden] {
+    display: none;
+  }
+  .cfg-row-stack span {
+    display: block;
+    margin-bottom: 6px;
+  }
+  .cfg-row-stack input {
+    width: 100%;
+    height: 32px;
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--text);
+    font: inherit;
+  }
+  .cfg-row-stack input:focus {
+    border-color: transparent;
+    outline: 2px solid var(--primary);
+    outline-offset: 1px;
+  }
 
   .stepper {
     display: inline-flex;
@@ -1919,12 +2395,80 @@ import Icon from '../components/Icon.astro'
     background-image: radial-gradient(rgba(16, 24, 40, 0.055) 1px, transparent 1px);
     background-size: 16px 16px;
   }
-  .stage-body :global(canvas) {
-    display: block;
-    height: auto;
-    margin: auto;
+  .stage-body :global(.preview-stack) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    align-self: flex-start;
+    gap: 18px;
+    margin: 0 auto;
+    padding: 2px 0 6px;
+  }
+  .stage-body :global(.preview-stack[hidden]) {
+    display: none;
+  }
+  .stage-body :global(.preview-page) {
+    position: relative;
+    flex: none;
+    overflow: hidden;
     background: #fff;
     box-shadow: 0 8px 26px rgba(16, 24, 40, 0.14);
+  }
+  .stage-body :global(.preview-page:not(.is-ready)) {
+    background: linear-gradient(100deg, #f7f9fc 30%, #edf1f7 50%, #f7f9fc 70%);
+    background-size: 200% 100%;
+    animation: page-loading 1.3s linear infinite;
+  }
+  .stage-body :global(.preview-page canvas) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  @keyframes page-loading {
+    to {
+      background-position: -200% 0;
+    }
+  }
+
+  .dup-dialog {
+    width: min(460px, calc(100vw - 32px));
+    padding: 22px 22px 18px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    color: var(--text);
+    box-shadow: 0 24px 64px rgba(16, 24, 40, 0.24);
+  }
+  .dup-dialog::backdrop {
+    background: rgba(16, 24, 40, 0.36);
+  }
+  .dup-dialog h2 {
+    margin: 0 0 12px;
+    font-size: 16px;
+  }
+  .dup-dialog ul {
+    max-height: 260px;
+    margin: 0 0 18px;
+    padding-left: 18px;
+    overflow: auto;
+    color: var(--muted);
+    font-size: 12.5px;
+    line-height: 1.65;
+  }
+  .dup-dialog button {
+    display: block;
+    width: 100%;
+    height: 38px;
+    border: 0;
+    border-radius: 9px;
+    background: var(--primary);
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .dup-dialog button:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
   }
 
   .empty {
