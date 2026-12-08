@@ -117,10 +117,16 @@ import Icon from '../components/Icon.astro'
             <span id="stageHint">添加后自动生成合并预览</span>
             <span class="paper-tag" id="paperTag" hidden>A4 横向</span>
           </div>
-          <div class="zoom">
-            <button type="button" id="zoomOut" aria-label="缩小预览">−</button>
-            <output id="zoomValue">适合</output>
-            <button type="button" id="zoomIn" aria-label="放大预览">+</button>
+          <div class="stage-tools">
+            <div class="view-mode" role="group" aria-label="预览方式">
+              <button type="button" id="modeScroll" aria-pressed="false">连续</button>
+              <button type="button" id="modePage" aria-pressed="true">按页</button>
+            </div>
+            <div class="zoom">
+              <button type="button" id="zoomOut" aria-label="缩小预览">−</button>
+              <output id="zoomValue">适合</output>
+              <button type="button" id="zoomIn" aria-label="放大预览">+</button>
+            </div>
           </div>
         </div>
 
@@ -235,6 +241,8 @@ import Icon from '../components/Icon.astro'
   const prevPage = document.getElementById('prevPage')
   const nextPage = document.getElementById('nextPage')
   const zoomValue = document.getElementById('zoomValue')
+  const modeScroll = document.getElementById('modeScroll')
+  const modePage = document.getElementById('modePage')
   const marginValue = document.getElementById('marginValue')
   const statFiles = document.getElementById('statFiles')
   const statPages = document.getElementById('statPages')
@@ -266,6 +274,7 @@ import Icon from '../components/Icon.astro'
   let previewObserver = null
   let stackEpoch = 0
   let scrollFrame = 0
+  let previewMode = 'page'
 
   const thumbCache = new Map()
   const imageUrls = new Map()
@@ -1435,6 +1444,7 @@ import Icon from '../components/Icon.astro'
   }
 
   function trackScroll() {
+    if (previewMode !== 'scroll') return
     if (scrollFrame) return
     scrollFrame = requestAnimationFrame(() => {
       scrollFrame = 0
@@ -1526,6 +1536,47 @@ import Icon from '../components/Icon.astro'
     })
   }
 
+  async function renderSinglePage(number = currentPage) {
+    const token = ++stackEpoch
+    if (previewObserver) {
+      previewObserver.disconnect()
+      previewObserver = null
+    }
+    previewCards = []
+    previewStack.replaceChildren()
+    if (!previewDoc) {
+      previewStack.hidden = true
+      return
+    }
+    const pages = previewDoc.numPages
+    const target = Math.min(Math.max(1, number), pages)
+    const availableW = Math.max(240, stageBody.clientWidth - 48)
+    const availableH = Math.max(240, stageBody.clientHeight - 48)
+    const page = await previewDoc.getPage(target)
+    if (token !== stackEpoch) return
+    const base = page.getViewport({ scale: 1 })
+    const scale = Math.min(availableW / base.width, availableH / base.height) * ZOOMS[zoomIndex]
+    const card = document.createElement('div')
+    card.className = 'preview-page'
+    card.dataset.page = String(target)
+    card.style.width = `${Math.round(base.width * scale)}px`
+    card.style.height = `${Math.round(base.height * scale)}px`
+    const entry = { card, index: target, scale, dpr: Math.min(1.75, window.devicePixelRatio || 1), rendered: false }
+    previewCards.push(entry)
+    previewStack.append(card)
+    previewStack.hidden = false
+    emptyEl.hidden = true
+    setCurrentPage(target)
+    await renderCard(entry, token)
+    if (token === stackEpoch) stageBody.scrollTo({ top: 0, left: 0 })
+  }
+
+  function buildPreview() {
+    if (!previewDoc) return
+    if (previewMode === 'page') renderSinglePage(currentPage)
+    else buildStack()
+  }
+
   function schedule() {
     clearTimeout(timer)
     timer = setTimeout(build, 260)
@@ -1571,7 +1622,7 @@ import Icon from '../components/Icon.astro'
       previewDoc = await previewLoading.promise
       if (token !== generation) return
       if (currentPage > previewDoc.numPages) currentPage = previewDoc.numPages
-      await buildStack()
+      await buildPreview()
     } catch (error) {
       if (token === generation) notice(error.message || '合并失败，换几个文件试试')
     } finally {
@@ -1605,14 +1656,30 @@ import Icon from '../components/Icon.astro'
     for (const item of [...items]) remove(items.indexOf(item))
   })
 
-  prevPage.addEventListener('click', () => scrollToPage(currentPage - 1))
-  nextPage.addEventListener('click', () => scrollToPage(currentPage + 1))
+  const goPage = (delta) => {
+    if (!previewDoc) return
+    const target = Math.min(Math.max(1, currentPage + delta), previewDoc.numPages)
+    if (previewMode === 'page') renderSinglePage(target)
+    else scrollToPage(target)
+  }
+  prevPage.addEventListener('click', () => goPage(-1))
+  nextPage.addEventListener('click', () => goPage(1))
   stageBody.addEventListener('scroll', trackScroll, { passive: true })
+
+  const setPreviewMode = (mode) => {
+    if (mode === previewMode) return
+    previewMode = mode
+    modeScroll.setAttribute('aria-pressed', String(mode === 'scroll'))
+    modePage.setAttribute('aria-pressed', String(mode === 'page'))
+    buildPreview()
+  }
+  modeScroll.addEventListener('click', () => setPreviewMode('scroll'))
+  modePage.addEventListener('click', () => setPreviewMode('page'))
 
   const setZoom = (index) => {
     zoomIndex = Math.min(ZOOMS.length - 1, Math.max(0, index))
     zoomValue.textContent = zoomIndex === 1 ? '适合' : `${Math.round(ZOOMS[zoomIndex] * 100)}%`
-    if (previewDoc) buildStack()
+    if (previewDoc) buildPreview()
   }
   document.getElementById('zoomOut').addEventListener('click', () => setZoom(zoomIndex - 1))
   document.getElementById('zoomIn').addEventListener('click', () => setZoom(zoomIndex + 1))
@@ -1778,7 +1845,7 @@ import Icon from '../components/Icon.astro'
   window.addEventListener('resize', () => {
     clearTimeout(resizeTimer)
     resizeTimer = setTimeout(() => {
-      if (previewDoc) buildStack()
+      if (previewDoc) buildPreview()
     }, 180)
   })
 
@@ -2355,6 +2422,34 @@ import Icon from '../components/Icon.astro'
   }
   .stage-title .paper-tag[hidden] {
     display: none;
+  }
+  .stage-tools {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .view-mode {
+    display: inline-flex;
+    padding: 2px;
+    border-radius: var(--radius-sm);
+    background: #eef1f5;
+  }
+  .view-mode button {
+    height: 26px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .view-mode button[aria-pressed='true'] {
+    background: #fff;
+    color: var(--primary);
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.12);
   }
   .zoom {
     display: inline-flex;
