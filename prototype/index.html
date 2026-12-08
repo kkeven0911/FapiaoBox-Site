@@ -1,0 +1,1568 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <title>发票匣子 · 改版原型</title>
+  <style>
+    :root {
+      --blue: #0958d9;
+      --blue-hover: #003eb3;
+      --blue-soft: #e6f4ff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --faint: #5b6673;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --bg: #fafbfc;
+      --bg-soft: #f4f7fb;
+      --dark: #0b1120;
+      --dark-muted: #94a3b8;
+      --dark-border: rgba(255, 255, 255, 0.12);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font);
+      font-size: 16px;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+    p, h1, h2, h3 { margin: 0; }
+    :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; border-radius: 4px; }
+    .container { width: min(1240px, calc(100% - 48px)); margin-inline: auto; }
+    section { scroll-margin-top: 80px; }
+
+    /* header */
+    .site-header {
+      position: fixed;
+      inset: 0 0 auto 0;
+      z-index: 60;
+      border-bottom: 1px solid transparent;
+      transition: background 0.25s ease, border-color 0.25s ease, backdrop-filter 0.25s ease;
+    }
+    .site-header.scrolled {
+      background: rgba(250, 251, 252, 0.86);
+      border-bottom-color: var(--border);
+      backdrop-filter: blur(16px) saturate(140%);
+      -webkit-backdrop-filter: blur(16px) saturate(140%);
+    }
+    .header-inner {
+      height: 68px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--ink);
+      font-weight: 650;
+      letter-spacing: -0.01em;
+    }
+    .brand svg { width: 26px; height: 26px; flex: none; }
+    .proto {
+      padding: 2px 8px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      color: var(--faint);
+      font-size: 10px;
+      font-weight: 500;
+    }
+    .nav {
+      display: flex;
+      gap: 28px;
+      margin-left: auto;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .nav a { transition: color 0.18s ease; }
+    .nav a:hover { color: var(--ink); }
+    .header-cta {
+      display: inline-flex;
+      align-items: center;
+      height: 38px;
+      padding: 0 16px;
+      border-radius: 6px;
+      background: var(--blue);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+
+    /* buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 48px;
+      padding: 0 22px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      font-size: 15px;
+      font-weight: 650;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-primary:hover { background: var(--blue-hover); }
+    .btn-ghost {
+      background: #fff;
+      border-color: var(--border-strong);
+      color: var(--ink);
+    }
+    .btn-ghost:hover { background: var(--bg-soft); }
+
+    /* carousel */
+    .hero-carousel {
+      position: relative;
+      height: 100svh;
+      min-height: 660px;
+      overflow: hidden;
+      background: var(--bg);
+    }
+    .hero-carousel::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(760px 500px at 80% 16%, rgba(9, 88, 217, 0.12), transparent 66%),
+        radial-gradient(620px 440px at 6% 82%, rgba(9, 88, 217, 0.06), transparent 70%);
+    }
+    .hero-carousel::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(15, 23, 42, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(15, 23, 42, 0.035) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: radial-gradient(70% 62% at 55% 28%, #000 18%, transparent 100%);
+    }
+    .slides { position: relative; z-index: 1; height: 100%; }
+    .slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(10px);
+      transition: opacity 0.55s ease, transform 0.55s ease, visibility 0.55s ease;
+    }
+    .slide.is-active {
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+    }
+    .slide-inner {
+      height: 100%;
+      display: grid;
+      grid-template-columns: 0.76fr 1.24fr;
+      gap: 44px;
+      align-items: center;
+      padding-top: 88px;
+      padding-bottom: 96px;
+    }
+    .slide-copy { max-width: 560px; }
+    .slide-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--blue);
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .slide-kicker::before {
+      content: "";
+      width: 18px;
+      height: 1px;
+      background: currentColor;
+    }
+    .slide-copy h1 {
+      margin-top: 18px;
+      font-size: clamp(38px, 4.3vw, 60px);
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .slide-copy h1 em { font-style: normal; color: var(--blue); }
+    .slide-copy p {
+      max-width: 500px;
+      margin-top: 20px;
+      color: var(--muted);
+      font-size: 17px;
+      line-height: 1.7;
+      text-wrap: pretty;
+    }
+    .slide-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+
+    .slide-text {
+      max-width: 480px;
+      margin: 22px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.75;
+      text-wrap: pretty;
+    }
+
+    .slide-visual {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .app-frame {
+      position: relative;
+      width: 100%;
+      padding: 10px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.68);
+      border: 1px solid var(--border);
+      box-shadow: 0 30px 70px -30px rgba(15, 23, 42, 0.24);
+      backdrop-filter: blur(16px) saturate(140%);
+      -webkit-backdrop-filter: blur(16px) saturate(140%);
+    }
+    .app-window {
+      overflow: hidden;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+    .app-window img { width: 100%; }
+    .float-chip {
+      position: absolute;
+      left: 26px;
+      bottom: -14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 11px;
+      box-shadow: 0 12px 28px -14px rgba(15, 23, 42, 0.24);
+    }
+    .float-chip::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--blue);
+    }
+
+    /* scripted product demo */
+    .demo { position: relative; overflow: hidden; background: #fff; }
+    .demo > img { width: 100%; height: auto; }
+    .demo-layer { position: absolute; inset: 0; pointer-events: none; }
+    .demo-cursor {
+      position: absolute;
+      z-index: 7;
+      width: 18px;
+      height: 24px;
+      opacity: 0;
+      filter: drop-shadow(0 2px 3px rgba(15, 23, 42, 0.26));
+    }
+    .demo-ripple {
+      position: absolute;
+      z-index: 6;
+      width: 34px;
+      height: 34px;
+      margin: -17px 0 0 -17px;
+      border-radius: 50%;
+      border: 1.5px solid var(--blue);
+      background: rgba(9, 88, 217, 0.12);
+      opacity: 0;
+      transform: scale(0.2);
+    }
+    .demo-ring {
+      position: absolute;
+      z-index: 4;
+      border: 2px solid var(--blue);
+      border-radius: 9px;
+      box-shadow: 0 0 0 5px rgba(9, 88, 217, 0.11);
+      opacity: 0;
+    }
+    .demo-veil {
+      position: absolute;
+      inset: 12px;
+      z-index: 3;
+      display: grid;
+      place-content: center;
+      gap: 5px;
+      border: 1px dashed rgba(9, 88, 217, 0.45);
+      border-radius: 9px;
+      background: rgba(244, 249, 255, 0.6);
+      text-align: center;
+      opacity: 0;
+      backdrop-filter: blur(0.5px);
+    }
+    .demo-veil b { color: var(--blue); font-size: 13px; font-weight: 650; }
+    .demo-veil small { color: var(--muted); font-size: 10px; letter-spacing: 0.02em; }
+    .demo-file {
+      position: absolute;
+      z-index: 4;
+      left: 7%;
+      bottom: 9%;
+      width: 52px;
+      height: 64px;
+      display: grid;
+      align-content: center;
+      justify-items: center;
+      gap: 2px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      box-shadow: 0 12px 26px -14px rgba(15, 23, 42, 0.3);
+      color: var(--blue);
+      font-size: 9px;
+      font-weight: 750;
+      letter-spacing: 0.04em;
+      opacity: 0;
+    }
+    .demo-file span { color: var(--faint); font-size: 8px; font-weight: 500; letter-spacing: 0; }
+    .demo-file::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      border: 7px solid #eef2f7;
+      border-left-color: transparent;
+      border-bottom-color: transparent;
+    }
+    .demo-toast {
+      position: absolute;
+      z-index: 6;
+      right: 16px;
+      top: 62px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      box-shadow: 0 14px 30px -16px rgba(15, 23, 42, 0.32);
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 600;
+      opacity: 0;
+    }
+    .demo-toast::before {
+      content: "✓";
+      display: grid;
+      place-items: center;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--blue);
+      color: #fff;
+      font-size: 9px;
+    }
+    .demo-scan { position: absolute; z-index: 3; overflow: hidden; opacity: 0; }
+    .demo-scan::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 38%;
+      background: linear-gradient(90deg, transparent, rgba(9, 88, 217, 0.16), transparent);
+      transform: translateX(-110%);
+    }
+    .demo-formula {
+      position: absolute;
+      z-index: 6;
+      left: 50%;
+      top: 17.5%;
+      transform: translateX(-50%);
+      padding: 7px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.97);
+      box-shadow: 0 12px 26px -14px rgba(15, 23, 42, 0.28);
+      color: var(--muted);
+      font-size: 10px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      opacity: 0;
+    }
+    .demo-formula b { color: var(--ink); font-weight: 650; }
+    .demo-row {
+      position: absolute;
+      z-index: 3;
+      border-radius: 5px;
+      border: 0;
+      border-left: 3px solid rgba(9, 88, 217, 0.55);
+      border-radius: 0 4px 4px 0;
+      background: rgba(9, 88, 217, 0.1);
+      opacity: 0;
+    }
+
+    /* print scene: A4 backdrop + crop dialog */
+    .print-scene {
+      position: relative;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .paper-frame.print-backdrop {
+      transform: rotate(-2deg) scale(0.96);
+      opacity: 0.55;
+    }
+    .crop-dialog {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      z-index: 6;
+      width: min(100%, 660px);
+      transform: translate(-50%, -50%);
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 34px 80px -32px rgba(15, 23, 42, 0.42);
+      overflow: hidden;
+    }
+    .crop-head {
+      height: 46px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .crop-head strong { color: var(--ink); font-size: 15px; font-weight: 650; }
+    .crop-head span { color: var(--faint); font-size: 10px; }
+    .crop-head .crop-close { margin-left: auto; font-size: 16px; line-height: 1; }
+    .crop-tools {
+      height: 38px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 16px;
+    }
+    .crop-detect {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 24px;
+      padding: 0 8px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      color: var(--blue);
+      font-size: 10px;
+      font-weight: 650;
+    }
+    .crop-tools small { color: var(--faint); font-size: 10px; }
+    .crop-stage {
+      position: relative;
+      margin: 0 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #fff;
+      line-height: 0;
+      cursor: crosshair;
+    }
+    .crop-stage img { width: 100%; height: auto; display: block; }
+    .crop-box {
+      position: absolute;
+      left: 3.2%;
+      top: 43.5%;
+      width: 93.6%;
+      height: 45%;
+      z-index: 2;
+      border: 2px solid var(--blue);
+      box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.38);
+      opacity: 0;
+    }
+    .crop-box i {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border: 1.5px solid var(--blue);
+      border-radius: 2px;
+      background: #fff;
+    }
+    .crop-box .hnw { left: -5px; top: -5px; }
+    .crop-box .hn { left: calc(50% - 4px); top: -5px; }
+    .crop-box .hne { right: -5px; top: -5px; }
+    .crop-box .hw { left: -5px; top: calc(50% - 4px); }
+    .crop-box .he { right: -5px; top: calc(50% - 4px); }
+    .crop-box .hsw { left: -5px; bottom: -5px; }
+    .crop-box .hs { left: calc(50% - 4px); bottom: -5px; }
+    .crop-box .hse { right: -5px; bottom: -5px; }
+    .crop-toast {
+      position: absolute;
+      right: 8px;
+      top: 8px;
+      z-index: 3;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(9, 88, 217, 0.94);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 650;
+      line-height: 1.4;
+      opacity: 0;
+    }
+    .crop-foot {
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 16px;
+      border-top: 1px solid var(--border);
+      color: var(--faint);
+      font-size: 10px;
+    }
+    .crop-actions { display: flex; gap: 8px; }
+    .crop-btn {
+      display: inline-flex;
+      align-items: center;
+      height: 28px;
+      padding: 0 11px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: #fff;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 650;
+    }
+    .crop-btn.primary { border-color: var(--blue); background: var(--blue); color: #fff; }
+
+    .print-chip {
+      position: absolute;
+      left: 50%;
+      bottom: -38px;
+      z-index: 6;
+      transform: translateX(-50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.94);
+      box-shadow: 0 12px 28px -14px rgba(15, 23, 42, 0.24);
+      color: var(--muted);
+      font-size: 11px;
+      white-space: nowrap;
+    }
+    .print-chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--blue); }
+
+    /* demo keyframes — only the active slide runs */
+    .slide.is-active .s1-veil { animation: s1Veil 6s ease-in-out infinite; }
+    .slide.is-active .s1-cursor { animation: s1Cursor 6s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+    .slide.is-active .s1-ripple { animation: s1Ripple 6s ease-out infinite; }
+    .slide.is-active .s1-file { animation: s1File 6s cubic-bezier(0.2, 0.7, 0.3, 1) infinite; }
+    .slide.is-active .s1-file:nth-of-type(2) { animation-delay: 0.12s; }
+    .slide.is-active .s1-file:nth-of-type(3) { animation-delay: 0.24s; }
+    .slide.is-active .s1-toast { animation: s1Toast 6s ease-in-out infinite; }
+
+    @keyframes s1Veil {
+      0%, 3% { opacity: 0; }
+      9%, 28% { opacity: 1; }
+      36%, 100% { opacity: 0; }
+    }
+    @keyframes s1Cursor {
+      0%, 7% { left: 84%; top: 86%; opacity: 0; }
+      13% { opacity: 1; }
+      36%, 47% { left: 19.2%; top: 9.2%; opacity: 1; }
+      54%, 100% { left: 19.2%; top: 9.2%; opacity: 0; }
+    }
+    @keyframes s1Ripple {
+      0%, 36% { opacity: 0; transform: scale(0.2); }
+      39% { opacity: 0.9; transform: scale(0.35); }
+      47% { opacity: 0; transform: scale(1); }
+      100% { opacity: 0; transform: scale(1); }
+    }
+    @keyframes s1File {
+      0%, 6% { opacity: 0; transform: translate(-14px, 34px) rotate(-7deg); }
+      13% { opacity: 1; }
+      27% { opacity: 1; transform: translate(0, 0) rotate(0deg); }
+      34%, 100% { opacity: 0; transform: translate(18px, -34px) rotate(4deg); }
+    }
+    @keyframes s1Toast {
+      0%, 64% { opacity: 0; transform: translateY(6px); }
+      70%, 90% { opacity: 1; transform: none; }
+      96%, 100% { opacity: 0; transform: translateY(-4px); }
+    }
+
+    .slide.is-active .s2-ring { animation: s2Ring 6s ease-in-out infinite; }
+    .slide.is-active .s2-cursor { animation: s2Cursor 6s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+    .slide.is-active .s2-scan { animation: s2Scan 6s ease-in-out infinite; }
+    .slide.is-active .s2-scan::before { animation: s2Sweep 2.6s ease-in-out infinite; }
+
+    @keyframes s2Cursor {
+      0%, 6% { left: 84%; top: 84%; opacity: 0; }
+      12% { opacity: 1; }
+      32%, 66% { left: 58.4%; top: 23.4%; opacity: 1; }
+      74%, 100% { left: 58.4%; top: 23.4%; opacity: 0; }
+    }
+    @keyframes s2Ring {
+      0%, 26% { opacity: 0; transform: scale(0.98); }
+      33%, 86% { opacity: 1; transform: none; }
+      94%, 100% { opacity: 0; }
+    }
+    @keyframes s2Scan {
+      0%, 24% { opacity: 0; }
+      30%, 72% { opacity: 1; }
+      80%, 100% { opacity: 0; }
+    }
+    @keyframes s2Sweep {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(290%); }
+    }
+
+    .slide.is-active .s3-rows { animation: s3Rows 6s ease-in-out infinite; }
+    .slide.is-active .s3-formula { animation: s3Formula 6s ease-in-out infinite; }
+    .slide.is-active .s3-cursor { animation: s3Cursor 6s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+    .slide.is-active .s3-ripple { animation: s3Ripple 6s ease-out infinite; }
+
+    @keyframes s3Rows {
+      0%, 12% { opacity: 0; }
+      20%, 70% { opacity: 1; }
+      78%, 100% { opacity: 0; }
+    }
+    @keyframes s3Formula {
+      0%, 42% { opacity: 0; transform: translate(-50%, 5px); }
+      49%, 76% { opacity: 1; transform: translate(-50%, 0); }
+      84%, 100% { opacity: 0; transform: translate(-50%, -4px); }
+    }
+    @keyframes s3Cursor {
+      0%, 6% { left: 60%; top: 44%; opacity: 0; }
+      12% { opacity: 1; }
+      52%, 62% { left: 75%; top: 29.6%; opacity: 1; }
+      70%, 100% { left: 75%; top: 29.6%; opacity: 0; }
+    }
+    @keyframes s3Ripple {
+      0%, 62% { opacity: 0; transform: scale(0.2); }
+      65% { opacity: 0.9; transform: scale(0.35); }
+      73% { opacity: 0; transform: scale(1); }
+      100% { opacity: 0; transform: scale(1); }
+    }
+
+    .slide.is-active .crop-dialog { animation: cropDialog 6s ease-in-out infinite; }
+    .slide.is-active .crop-box { animation: cropSelect 6s ease-in-out infinite; }
+    .slide.is-active .crop-toast { animation: cropToast 6s ease-in-out infinite; }
+    .slide.is-active .crop-btn.primary { animation: cropSave 6s ease-in-out infinite; }
+    .slide.is-active .s4-tag { animation: s4Tag 6s ease-in-out infinite; }
+
+    @keyframes cropDialog {
+      0%, 5% { opacity: 0; transform: translate(-46%, -50%) scale(0.985); }
+      13%, 92% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(1); }
+    }
+    @keyframes cropSelect {
+      0%, 20% { opacity: 0; top: 8%; height: 84%; }
+      28% { opacity: 1; top: 8%; height: 84%; }
+      42%, 90% { opacity: 1; top: 43.5%; height: 45%; }
+      96%, 100% { opacity: 0; top: 43.5%; height: 45%; }
+    }
+    @keyframes cropToast {
+      0%, 30% { opacity: 0; transform: translateY(4px); }
+      38%, 68% { opacity: 1; transform: none; }
+      76%, 100% { opacity: 0; transform: translateY(-3px); }
+    }
+    @keyframes cropSave {
+      0%, 54% { box-shadow: none; }
+      62%, 72% { box-shadow: 0 0 0 4px rgba(9, 88, 217, 0.16); }
+      80%, 100% { box-shadow: none; }
+    }
+    @keyframes s4Tag {
+      0%, 10% { opacity: 0; transform: translate(-50%, 5px); }
+      18%, 70% { opacity: 1; transform: translate(-50%, 0); }
+      78%, 100% { opacity: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .demo-cursor, .demo-ripple, .demo-veil, .demo-file, .demo-toast,
+      .demo-scan, .demo-formula, .demo-row, .demo-ring,
+      .crop-toast { display: none; }
+      .demo-scan::before { animation: none; }
+      .crop-dialog { animation: none !important; opacity: 1 !important; transform: translate(-50%, -50%) !important; }
+      .crop-box { animation: none !important; opacity: 1 !important; transform: none !important; }
+      .crop-btn.primary { animation: none !important; }
+    }
+
+    .zoom-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+    .zoom-frame img {
+      width: 100%;
+      height: auto;
+      transform-origin: top left;
+      transform: scale(1.5) translate(-8%, -12%);
+    }
+    .preview-card {
+      position: absolute;
+      right: -18px;
+      top: 54px;
+      width: 210px;
+      padding: 8px;
+      border-radius: 8px;
+      background: #fff;
+      border: 1px solid var(--border);
+      box-shadow: 0 16px 36px -18px rgba(15, 23, 42, 0.3);
+      z-index: 3;
+    }
+    .preview-card img {
+      width: 100%;
+      border: 1px solid #eef2f7;
+    }
+    .preview-card span {
+      display: block;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .paper-frame {
+      position: relative;
+      width: min(100%, 440px);
+      max-height: 66vh;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      background: #fff;
+      border: 1px solid var(--border);
+      box-shadow: 0 36px 80px -30px rgba(15, 23, 42, 0.3);
+      transform: rotate(-1.2deg);
+    }
+    .paper-frame img {
+      max-height: 66vh;
+      width: auto;
+      max-width: 100%;
+    }
+
+    .carousel-arrow {
+      position: absolute;
+      top: 50%;
+      z-index: 5;
+      width: 42px;
+      height: 42px;
+      margin-top: -21px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.86);
+      color: var(--muted);
+      box-shadow: 0 10px 24px -12px rgba(15, 23, 42, 0.22);
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+    .carousel-arrow:hover { background: #fff; color: var(--ink); }
+    .carousel-arrow.prev { left: 22px; }
+    .carousel-arrow.next { right: 22px; }
+    .carousel-arrow svg { width: 18px; height: 18px; }
+
+    .carousel-dots {
+      position: absolute;
+      left: 50%;
+      bottom: 21px;
+      z-index: 6;
+      display: flex;
+      gap: 0;
+      transform: translateX(-50%);
+    }
+    .dot {
+      position: relative;
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+    .dot::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #c3cedd;
+      transform: translate(-50%, -50%);
+      transition: width 0.2s ease, background 0.2s ease;
+    }
+    .dot.is-active::after { width: 20px; background: var(--blue); }
+    .carousel-toggle {
+      position: absolute;
+      left: 50%;
+      bottom: 18px;
+      z-index: 6;
+      width: 30px;
+      height: 30px;
+      margin-left: 62px;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.86);
+      color: var(--faint);
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+    .carousel-toggle:hover { background: #fff; color: var(--ink); }
+    .carousel-toggle[hidden] { display: none; }
+    .carousel-toggle svg { width: 12px; height: 12px; }
+
+    .scroll-hint {
+      position: absolute;
+      left: 50%;
+      bottom: 66px;
+      z-index: 6;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--faint);
+      font-size: 11px;
+      transform: translateX(-50%);
+    }
+    .scroll-hint span {
+      display: inline-block;
+      animation: nudge 1.8s ease-in-out infinite;
+    }
+    @keyframes nudge {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(4px); }
+    }
+
+    /* data */
+    .data {
+      padding: 100px 0;
+      background: var(--dark);
+      color: #e2e8f0;
+    }
+    .data-grid {
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: 56px;
+      align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--blue);
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before {
+      content: "";
+      width: 18px;
+      height: 1px;
+      background: currentColor;
+    }
+    .data .eyebrow { color: #69b1ff; }
+    h2 {
+      font-size: clamp(30px, 3.8vw, 44px);
+      line-height: 1.14;
+      letter-spacing: -0.028em;
+      font-weight: 700;
+      text-wrap: balance;
+    }
+    .data h2 { color: #fff; }
+    .data-copy > p {
+      max-width: 560px;
+      margin-top: 16px;
+      color: var(--dark-muted);
+      font-size: 15px;
+      line-height: 1.75;
+    }
+    .facts {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-top: 28px;
+    }
+    .fact {
+      padding-top: 16px;
+      border-top: 1px solid var(--dark-border);
+    }
+    .fact strong { display: block; color: #fff; font-size: 13px; }
+    .fact span { display: block; margin-top: 6px; color: var(--dark-muted); font-size: 12px; line-height: 1.65; }
+
+    .data-card {
+      padding: 28px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--dark-border);
+    }
+    .flow {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 16px;
+      align-items: center;
+    }
+    .flow-node {
+      padding: 14px 16px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--dark-border);
+    }
+    .flow-node strong { display: block; color: #fff; font-size: 13px; }
+    .flow-node span { display: block; margin-top: 3px; color: var(--dark-muted); font-size: 11px; }
+    .flow-mid {
+      display: grid;
+      place-items: center;
+      gap: 8px;
+      color: var(--dark-muted);
+      font-size: 10px;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .flow-mid::before {
+      content: "";
+      width: 70px;
+      height: 1px;
+      background: repeating-linear-gradient(90deg, rgba(148, 163, 184, 0.55) 0 6px, transparent 6px 12px);
+    }
+    .flow-services { display: grid; gap: 8px; }
+    .flow-services .flow-node { padding: 10px 12px; }
+
+    /* download */
+    .download { padding: 100px 0; background: var(--bg); }
+    .download-card {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 40px;
+      padding: 40px;
+      border-radius: 16px;
+      background: #fff;
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 60px -36px rgba(15, 23, 42, 0.18);
+    }
+    .download h2 { color: var(--ink); }
+    .download-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+    .download-side {
+      padding-left: 32px;
+      border-left: 1px solid var(--border);
+      display: grid;
+      align-content: start;
+      gap: 12px;
+    }
+    .download-side h3 {
+      color: var(--faint);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .checksum {
+      padding: 12px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 11px;
+      line-height: 1.6;
+      word-break: break-all;
+    }
+    .copy-btn {
+      justify-self: start;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: var(--bg-soft); }
+    .download-side p {
+      color: var(--faint);
+      font-size: 11px;
+      line-height: 1.65;
+      margin: 0;
+    }
+    .download-side code {
+      font-family: var(--mono);
+      word-break: break-all;
+    }
+
+    /* footer */
+    .footer {
+      padding: 48px 0 28px;
+      background: var(--bg-soft);
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 32px;
+    }
+    .footer-brand p { max-width: 320px; margin-top: 12px; font-size: 12px; line-height: 1.7; }
+    .footer-col h4 {
+      color: var(--faint);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .footer-col a, .footer-col span {
+      display: block;
+      margin-top: 9px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .footer-col a:hover { color: var(--blue); }
+    .footer-bottom {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 36px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      color: var(--faint);
+      font-size: 11px;
+    }
+
+    .proto-badge {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 80;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--faint);
+      font-size: 10px;
+      backdrop-filter: blur(10px);
+    }
+
+    @media (max-width: 1024px) {
+      .slide-inner { grid-template-columns: 1fr; gap: 24px; padding-top: 92px; padding-bottom: 92px; }
+      .slide-copy { max-width: 680px; }
+      .slide-copy h1 { font-size: clamp(34px, 6vw, 48px); }
+      .slide-visual { max-height: 40vh; }
+      .app-frame { max-height: 40vh; }
+      .app-window { max-height: 38vh; }
+      .app-window img { height: 100%; object-fit: cover; object-position: top; }
+      .demo-layer { display: none; }
+      .carousel-arrow { display: none; }
+      .paper-frame { max-height: 36vh; width: auto; }
+      .paper-frame img { max-height: 36vh; }
+      .paper-frame.print-backdrop { display: none; }
+      .crop-dialog {
+        position: relative;
+        left: auto;
+        top: auto;
+        width: 100%;
+        max-width: 640px;
+        transform: none;
+        border-radius: 8px;
+        animation: none !important;
+        opacity: 1 !important;
+      }
+      .crop-head, .crop-tools, .crop-foot { display: none; }
+      .crop-stage { margin: 0; border: 0; }
+      .crop-box { animation: none !important; opacity: 1 !important; transform: none !important; }
+      .crop-toast { display: none; }
+      .preview-card { display: none; }
+      .data-grid, .download-card { grid-template-columns: 1fr; }
+      .download-side { padding-left: 0; border-left: 0; padding-top: 24px; border-top: 1px solid var(--border); }
+      .footer-grid { grid-template-columns: 1.5fr 1fr 1fr; }
+    }
+
+    @media (max-width: 860px) {
+      .nav { display: none; }
+      .header-cta { display: none; }
+    }
+
+    @media (max-width: 680px) {
+      .container { width: calc(100% - 32px); }
+      .hero-carousel { min-height: 680px; }
+      .slide { transition: none; }
+      .slide-inner { gap: 16px; padding-top: 80px; padding-bottom: 80px; }
+      .slide-copy h1 { font-size: clamp(30px, 8.6vw, 38px); }
+      .slide-points { margin-top: 16px; gap: 6px; }
+      .slide-points li { font-size: 13px; line-height: 1.45; }
+      .slide-actions { margin-top: 18px; }
+      .slide-actions .btn { flex: 1 1 100%; height: 44px; }
+      .slide-visual { max-height: 30vh; }
+      .app-frame { max-height: 30vh; padding: 7px; }
+      .app-window { max-height: 28vh; }
+      .app-window img { height: 100%; object-fit: cover; object-position: top; }
+      .float-chip { display: none; }
+      .print-chip { display: none; }
+      .paper-frame { max-height: 30vh; }
+      .paper-frame img { max-height: 30vh; }
+      .carousel-arrow { display: none; }
+      .scroll-hint { bottom: 52px; }
+      .data, .download { padding: 72px 0; }
+      .facts { grid-template-columns: 1fr; }
+      .flow { grid-template-columns: 1fr; }
+      .flow-mid::before {
+        width: 1px;
+        height: 28px;
+        background: repeating-linear-gradient(180deg, rgba(148, 163, 184, 0.55) 0 6px, transparent 6px 12px);
+      }
+      .download-card { padding: 24px; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+      .footer-brand { grid-column: 1 / -1; }
+      .proto-badge { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a class="brand" href="#top">
+        <svg viewBox="0 0 1030 1024" aria-hidden="true">
+          <circle cx="518.96" cy="512" r="511.976" fill="#ffffff"></circle>
+          <path fill="#0958d9" d="M485.833 393.878h66.245v50.79h-66.245z m0-77.277h66.245v35.327h-66.245z m194.311 103.78v-26.503h-64.037v50.79h39.75c17.663 0 25.735-8.072 24.287-24.288z m-322.369-26.503h64.037v50.79h-64.037z"></path>
+          <path fill="#0958d9" d="M518.96 0C236.205 0 6.984 229.213 6.984 512.024 6.984 794.779 236.204 1024 518.96 1024s511.976-229.221 511.976-511.976C1030.936 229.214 801.714 0 518.96 0z m-247.3 274.651h499.016v41.958h-154.56v35.327H744.18v68.452c1.456 44.158-19.871 65.51-64.029 64.03H293.738v-132.49h128.066V316.6H271.651v-41.95zM728.725 515.32v41.958H309.194V515.32h419.532zM271.659 756.005V718.47c45.614-8.831 76.525-30.91 92.74-66.237h70.66c-23.566 60.334-78.044 94.94-163.4 103.772z m496.809 0c-85.388-8.832-139.857-43.438-163.392-103.78h68.452c19.112 35.327 50.782 57.414 94.94 66.237v37.543z m4.416-121.443H563.126v55.198c1.448 47.093-23.567 69.892-75.077 68.452h-55.197v-41.95h24.287c23.526 1.448 34.566-8.111 33.126-28.71v-52.99h-225.23v-41.95h507.849v41.95z"></path>
+        </svg>
+        <span>发票匣子</span>
+        <span class="proto">原型</span>
+      </a>
+      <nav class="nav">
+        <a href="#top">核心功能</a>
+        <a href="#data">数据</a>
+        <a href="#download">下载</a>
+      </nav>
+      <a class="header-cta" href="#download">下载 Windows 版</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero-carousel" id="top" aria-label="核心功能轮播">
+      <div class="slides">
+        <article class="slide is-active" id="slide-0" aria-label="收票" data-slide="0">
+          <div class="container slide-inner">
+            <div class="slide-copy">
+              <span class="slide-kicker">01 / 收票</span>
+              <h1>多渠道<br /><em>提取发票</em></h1>
+              <p class="slide-text">邮箱、文件、二维码、粘贴取票链接，四种方式都能收。PDF、OFD、XML、图片和压缩包可以直接导入，压缩包里装多张也能一次处理。</p>
+              <div class="slide-actions">
+                <a class="btn btn-primary" href="#download">下载 Windows 版</a>
+                <button class="btn btn-ghost" data-next>看下一张</button>
+              </div>
+            </div>
+            <div class="slide-visual">
+              <div class="app-frame">
+                <div class="app-window">
+                  <div class="demo">
+                    <img src="assets/mock-library.png" width="1600" height="1000" fetchpriority="high" alt="发票匣子发票库示例界面，示例数据" />
+                    <div class="demo-layer" aria-hidden="true">
+                      <div class="demo-veil s1-veil"><b>松开，导入发票</b><small>PDF · OFD · XML · 图片 · 压缩包</small></div>
+                      <span class="demo-file s1-file" style="left: 6.5%">PDF<span>发票</span></span>
+                      <span class="demo-file s1-file" style="left: 14%">OFD<span>发票</span></span>
+                      <span class="demo-file s1-file" style="left: 21.5%">XML<span>数据</span></span>
+                      <svg class="demo-cursor s1-cursor" viewBox="0 0 24 24"><path d="M5 3.2 19 12l-6.2 1.4L10 20z" fill="#fff" stroke="#0f172a" stroke-width="1.7" stroke-linejoin="round" /></svg>
+                      <span class="demo-ripple s1-ripple" style="left: 19.2%; top: 9.2%"></span>
+                      <div class="demo-toast s1-toast">3 张发票已识别</div>
+                    </div>
+                  </div>
+                </div>
+                <span class="float-chip" data-status="拖入文件|识别 PDF / OFD / XML|等待核对" aria-hidden="true">拖入文件</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="slide" id="slide-1" aria-label="核对" data-slide="1">
+          <div class="container slide-inner">
+            <div class="slide-copy">
+              <span class="slide-kicker">02 / 核对</span>
+              <h1>核对清楚，<br /><em>再入库。</em></h1>
+              <p class="slide-text">鼠标停在列表上就能看票面，不用打开原文件。发票日期、金额、消费类别缺任何一项，会自动进「待复核」；同一张票也不会重复入库。</p>
+              <div class="slide-actions">
+                <button class="btn btn-ghost" data-next>看下一张</button>
+              </div>
+            </div>
+            <div class="slide-visual">
+              <div class="app-frame">
+                <div class="app-window">
+                  <div class="demo">
+                    <img src="assets/mock-library-preview.png" width="1600" height="1000" loading="lazy" alt="发票库与悬浮票面预览，示例数据" />
+                    <div class="demo-layer" aria-hidden="true">
+                      <span class="demo-ring s2-ring" style="left: 44.2%; top: 18.8%; width: 28.3%; height: 13.2%"></span>
+                      <div class="demo-scan s2-scan" style="left: 72.6%; top: 5.6%; width: 27.4%; height: 94.4%"></div>
+                      <svg class="demo-cursor s2-cursor" viewBox="0 0 24 24"><path d="M5 3.2 19 12l-6.2 1.4L10 20z" fill="#fff" stroke="#0f172a" stroke-width="1.7" stroke-linejoin="round" /></svg>
+                    </div>
+                  </div>
+                </div>
+                <span class="float-chip" data-status="悬停第 2 张|票面与字段对照|标记为待复核" aria-hidden="true">悬停第 2 张</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="slide" id="slide-2" aria-label="归集" data-slide="2">
+          <div class="container slide-inner">
+            <div class="slide-copy">
+              <span class="slide-kicker">03 / 归集</span>
+              <h1>勾选发票，<br /><em>自动合计。</em></h1>
+              <p class="slide-text">勾选发票，金额会按费用类型自动汇总。一张票只能进一张报销单；从「未打印」到「待打印」「已打印」「已归档」，每一步状态都有记录。</p>
+              <div class="slide-actions">
+                <button class="btn btn-ghost" data-next>看下一张</button>
+              </div>
+            </div>
+            <div class="slide-visual">
+              <div class="app-frame">
+                <div class="app-window">
+                  <div class="demo">
+                    <img src="assets/mock-claim.png" width="1600" height="1000" loading="lazy" alt="报销单详情示例界面，示例数据" />
+                    <div class="demo-layer" aria-hidden="true">
+                      <span class="demo-row s3-rows" style="left: 17.2%; top: 46%; width: 65.6%; height: 6.4%"></span>
+                      <div class="demo-formula s3-formula">¥938.10 + ¥824.21 = <b>¥1,762.31</b></div>
+                      <svg class="demo-cursor s3-cursor" viewBox="0 0 24 24"><path d="M5 3.2 19 12l-6.2 1.4L10 20z" fill="#fff" stroke="#0f172a" stroke-width="1.7" stroke-linejoin="round" /></svg>
+                      <span class="demo-ripple s3-ripple" style="left: 75%; top: 29.6%"></span>
+                    </div>
+                  </div>
+                </div>
+                <span class="float-chip" data-status="勾选发票|费用自动合计|合并打印" aria-hidden="true">勾选发票</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="slide" id="slide-3" aria-label="打印" data-slide="3">
+          <div class="container slide-inner">
+            <div class="slide-copy">
+              <span class="slide-kicker">04 / 打印</span>
+              <h1>合并打印，<br /><em>一张 A4。</em></h1>
+              <p class="slide-text">每页可以放 1、2、3 张，打印后沿裁切线裁开。行程单不用整页打，框选需要的明细，只裁那一块。</p>
+              <div class="slide-actions">
+                <a class="btn btn-primary" href="#download">下载 Windows 版</a>
+                <a class="btn btn-ghost" href="#data">查看数据说明</a>
+              </div>
+            </div>
+            <div class="slide-visual print-scene">
+              <div class="paper-frame print-backdrop" aria-hidden="true">
+                <img src="assets/mock-a4.png" width="1191" height="1684" loading="lazy" alt="" />
+              </div>
+              <div class="crop-dialog">
+                <div class="crop-head">
+                  <strong>裁剪行程单</strong>
+                  <span>真实行程单 · 手机号与详细地址已处理</span>
+                  <span class="crop-close" aria-hidden="true">×</span>
+                </div>
+                <div class="crop-tools">
+                  <span class="crop-detect">⚡ 自动识别行程明细</span>
+                  <small>只影响预览与打印，原件不变。</small>
+                </div>
+                <div class="crop-stage">
+                  <img src="assets/itinerary-real.png" width="1040" height="430" loading="lazy" alt="真实行程单示例，手机号与详细地址已处理" />
+                  <div class="crop-box" aria-hidden="true">
+                    <i class="hnw"></i><i class="hn"></i><i class="hne"></i><i class="hw"></i>
+                    <i class="he"></i><i class="hsw"></i><i class="hs"></i><i class="hse"></i>
+                  </div>
+                  <span class="crop-toast" aria-hidden="true">识别到 2 条行程</span>
+                </div>
+                <div class="crop-foot">
+                  <span>拖动框选；拖边角微调</span>
+                  <span class="crop-actions"><span class="crop-btn">取消</span><span class="crop-btn primary">保存裁剪</span></span>
+                </div>
+              </div>
+              <span class="print-chip s4-tag" data-status="自动识别明细|框选要打印的部分|保存后合并到 A4" aria-hidden="true">自动识别明细</span>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <button class="carousel-arrow prev" data-prev aria-label="上一张">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"></path></svg>
+      </button>
+      <button class="carousel-arrow next" data-next-arrow aria-label="下一张">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"></path></svg>
+      </button>
+
+      <div class="carousel-dots" role="group" aria-label="轮播页码">
+        <button class="dot is-active" data-dot="0" aria-label="第 1 张：收票" aria-current="true"></button>
+        <button class="dot" data-dot="1" aria-label="第 2 张：核对"></button>
+        <button class="dot" data-dot="2" aria-label="第 3 张：归集"></button>
+        <button class="dot" data-dot="3" aria-label="第 4 张：打印"></button>
+      </div>
+      <button class="carousel-toggle" data-toggle aria-label="暂停轮播"></button>
+
+      <a class="scroll-hint" href="#data">下滑了解更多 <span>↓</span></a>
+    </section>
+
+    <section class="data" id="data">
+      <div class="container data-grid">
+        <div class="data-copy">
+          <span class="eyebrow">数据</span>
+          <h2>票面不上传，识别也在本机。</h2>
+          <p>发票原件、识别结果、报销单和备份默认都在安装目录的 data/。只有你主动收票、取票或者检查更新时，它才会连对应的服务。</p>
+          <div class="facts">
+            <div class="fact">
+              <strong>邮箱授权码</strong>
+              <span>加密保存在本机，不写明文；换电脑时把整个目录拷走就行。</span>
+            </div>
+            <div class="fact">
+              <strong>启动密码</strong>
+              <span>只保护应用入口，不加密磁盘上的发票文件，不能替代文件加密。</span>
+            </div>
+            <div class="fact">
+              <strong>联网可关</strong>
+              <span>不想让它联网，可以在配置里关掉自动检查更新。</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="data-card">
+          <div class="flow">
+            <div class="flow-node">
+              <strong>你的电脑</strong>
+              <span>发票 / 报销单 / 备份</span>
+            </div>
+            <div class="flow-mid">不经过<br />开发者服务器</div>
+            <div class="flow-services">
+              <div class="flow-node"><strong>你的邮箱</strong><span>收票时</span></div>
+              <div class="flow-node"><strong>发票交付平台</strong><span>扫码 / 链接取票</span></div>
+              <div class="flow-node"><strong>更新源</strong><span>检查更新</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="download" id="download">
+      <div class="container">
+        <div class="download-card">
+          <div>
+            <span class="eyebrow">下载</span>
+            <h2>下载发票匣子</h2>
+            <div class="download-actions">
+              <a class="btn btn-primary" href="https://dl.fapiaobox.download/FapiaoBox-Setup-2.21.18.exe">直接下载 Windows 版</a>
+              <a class="btn btn-ghost" href="https://github.com/kkeven0911/Fapiaobox/releases/download/v2.21.18/FapiaoBox-Setup-2.21.18.exe">GitHub 下载</a>
+            </div>
+          </div>
+          <div class="download-side">
+            <h3>校验</h3>
+            <div class="checksum">SHA-256<br />7a8bcb5678b577163bedaf7a0ba8f9cf0a3763a972e8e91d5f23df36d25865d0</div>
+            <button class="copy-btn" data-copy="7a8bcb5678b577163bedaf7a0ba8f9cf0a3763a972e8e91d5f23df36d25865d0">复制 SHA-256</button>
+            <p>下载后可在命令行运行：<br /><code>certutil -hashfile FapiaoBox-Setup-2.21.18.exe SHA256</code></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="#top">
+            <svg viewBox="0 0 1030 1024" aria-hidden="true">
+              <circle cx="518.96" cy="512" r="511.976" fill="#ffffff"></circle>
+              <path fill="#0958d9" d="M485.833 393.878h66.245v50.79h-66.245z m0-77.277h66.245v35.327h-66.245z m194.311 103.78v-26.503h-64.037v50.79h39.75c17.663 0 25.735-8.072 24.287-24.288z m-322.369-26.503h64.037v50.79h-64.037z"></path>
+              <path fill="#0958d9" d="M518.96 0C236.205 0 6.984 229.213 6.984 512.024 6.984 794.779 236.204 1024 518.96 1024s511.976-229.221 511.976-511.976C1030.936 229.214 801.714 0 518.96 0z m-247.3 274.651h499.016v41.958h-154.56v35.327H744.18v68.452c1.456 44.158-19.871 65.51-64.029 64.03H293.738v-132.49h128.066V316.6H271.651v-41.95zM728.725 515.32v41.958H309.194V515.32h419.532zM271.659 756.005V718.47c45.614-8.831 76.525-30.91 92.74-66.237h70.66c-23.566 60.334-78.044 94.94-163.4 103.772z m496.809 0c-85.388-8.832-139.857-43.438-163.392-103.78h68.452c19.112 35.327 50.782 57.414 94.94 66.237v37.543z m4.416-121.443H563.126v55.198c1.448 47.093-23.567 69.892-75.077 68.452h-55.197v-41.95h24.287c23.526 1.448 34.566-8.111 33.126-28.71v-52.99h-225.23v-41.95h507.849v41.95z"></path>
+            </svg>
+            <span>发票匣子</span>
+          </a>
+          <p>Windows 发票管理工具。收票、归集、合并打印，数据默认只存本机。</p>
+          <p>运营者：发票匣子@Dengmeng<br />dorothywild368@gmail.com</p>
+        </div>
+        <div class="footer-col">
+          <h4>产品</h4>
+          <a href="#top">核心功能</a>
+          <a href="#data">数据</a>
+          <a href="#download">下载</a>
+        </div>
+        <div class="footer-col">
+          <h4>条款</h4>
+          <a href="privacy.html">隐私说明</a>
+          <a href="terms.html">用户协议</a>
+        </div>
+        <div class="footer-col">
+          <h4>下载源</h4>
+          <a href="https://gitcode.com/ssss33/FapiaoBox/releases/tag/v2.21.18">GitCode</a>
+          <a href="https://github.com/kkeven0911/Fapiaobox/releases">GitHub</a>
+          <a href="https://fapiaobox.download">官网</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 发票匣子 · Windows 10/11 x64 · v2.21.18</span>
+        <span>高保真示意 · 敏感信息已处理</span>
+      </div>
+    </div>
+  </footer>
+
+  <span class="proto-badge">原型演示 · 敏感信息已处理</span>
+
+  <script>
+    const header = document.getElementById('siteHeader')
+    const carousel = document.querySelector('.hero-carousel')
+    const slides = [...document.querySelectorAll('.slide')]
+    const dots = [...document.querySelectorAll('.dot')]
+    const prevButton = document.querySelector('[data-prev]')
+    const nextButton = document.querySelector('[data-next-arrow]')
+    const toggleButton = document.querySelector('[data-toggle]')
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const pauseIcon = '<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.5" y="2" width="2.4" height="8" rx="0.5" fill="currentColor"></rect><rect x="7.1" y="2" width="2.4" height="8" rx="0.5" fill="currentColor"></rect></svg>'
+    const playIcon = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.2 1.9v8.2L10.3 6z" fill="currentColor"></path></svg>'
+    let index = 0
+    let timer = null
+    let statusTimer = null
+    let paused = false
+    let manual = false
+
+    function updateToggle() {
+      if (!toggleButton) return
+      toggleButton.innerHTML = manual ? playIcon : pauseIcon
+      toggleButton.setAttribute('aria-label', manual ? '继续自动轮播' : '暂停自动轮播')
+    }
+
+    function syncStatus() {
+      if (statusTimer) clearInterval(statusTimer)
+      statusTimer = null
+      slides.forEach((slide) => {
+        const chip = slide.querySelector('[data-status]')
+        if (chip) chip.textContent = chip.dataset.status.split('|')[0]
+      })
+      const chip = slides[index].querySelector('[data-status]')
+      if (!chip) return
+      const steps = chip.dataset.status.split('|')
+      if (reducedMotion) {
+        chip.textContent = steps[steps.length - 1]
+        return
+      }
+      let step = 0
+      statusTimer = setInterval(() => {
+        step = (step + 1) % steps.length
+        chip.textContent = steps[step]
+      }, 2000)
+    }
+
+    function render(nextIndex) {
+      index = (nextIndex + slides.length) % slides.length
+      slides.forEach((slide, i) => slide.classList.toggle('is-active', i === index))
+      dots.forEach((dot, i) => {
+        dot.classList.toggle('is-active', i === index)
+        if (i === index) dot.setAttribute('aria-current', 'true')
+        else dot.removeAttribute('aria-current')
+      })
+      syncStatus()
+    }
+
+    function next() { render(index + 1) }
+    function prev() { render(index - 1) }
+
+    function start() {
+      if (reducedMotion || manual) return
+      stop()
+      timer = setInterval(() => {
+        if (!paused) next()
+      }, 6000)
+    }
+
+    function stop() {
+      if (timer) clearInterval(timer)
+      timer = null
+    }
+
+    function goManual(nextIndex) {
+      manual = true
+      stop()
+      updateToggle()
+      render(nextIndex)
+    }
+
+    dots.forEach((dot) => dot.addEventListener('click', () => goManual(Number(dot.dataset.dot))))
+    prevButton.addEventListener('click', () => goManual(index - 1))
+    nextButton.addEventListener('click', () => goManual(index + 1))
+    document.querySelectorAll('[data-next]').forEach((button) => button.addEventListener('click', () => goManual(index + 1)))
+
+    if (toggleButton) {
+      if (reducedMotion) toggleButton.hidden = true
+      toggleButton.addEventListener('click', () => {
+        if (manual) {
+          manual = false
+          paused = false
+          updateToggle()
+          start()
+        } else {
+          manual = true
+          stop()
+          updateToggle()
+        }
+      })
+    }
+
+    carousel.addEventListener('mouseenter', () => { paused = true })
+    carousel.addEventListener('mouseleave', () => { paused = false })
+    carousel.addEventListener('focusin', () => { paused = true })
+    carousel.addEventListener('focusout', () => { paused = false })
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowLeft') goManual(index - 1)
+      if (event.key === 'ArrowRight') goManual(index + 1)
+    })
+
+    let touchStartX = 0
+    carousel.addEventListener('touchstart', (event) => {
+      touchStartX = event.changedTouches[0].clientX
+    }, { passive: true })
+    carousel.addEventListener('touchend', (event) => {
+      const dx = event.changedTouches[0].clientX - touchStartX
+      if (Math.abs(dx) < 40) return
+      goManual(dx > 0 ? index - 1 : index + 1)
+    })
+
+    const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 24)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    onScroll()
+
+    document.querySelectorAll('.copy-btn').forEach((button) => {
+      button.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(button.dataset.copy || '')
+          button.textContent = '已复制'
+          setTimeout(() => (button.textContent = '复制 SHA-256'), 1800)
+        } catch {
+          button.textContent = '复制失败'
+        }
+      })
+    })
+
+    render(0)
+    updateToggle()
+    start()
+  </script>
+</body>
+</html>

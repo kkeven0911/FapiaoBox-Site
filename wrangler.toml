@@ -1,0 +1,9 @@
+name = "fapiaobox"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "dist"
+
+# 在线合并页的匿名使用计数（不含文件内容，IP 只以哈希形式参与小时级限流）
+[[d1_databases]]
+binding = "DB"
+database_name = "fapiaobox-stats"
+database_id = "a1228f02-ee6f-4d32-b951-e97b590d5cb8"

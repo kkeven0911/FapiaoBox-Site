@@ -12,3 +12,6 @@ cloudflare.env.cmd
 
 r2.env.cmd
 r2-credentials.json
+baidu.env.cmd
+public/pdfjs/
+.wrangler/

@@ -1,13 +1,14 @@
 # 发票匣子官网
 
-`fapiaobox.download` 的静态站点。Astro 构建，Cloudflare Pages 主站；GitCode Pages 暂缓（新建仓库被平台判定 404，待恢复后重试）。
+`fapiaoxiazi.com` 的静态站点。Astro 构建，Cloudflare Pages 主站；旧域 `fapiaobox.download` 整站 301 到新主域；GitCode Pages 暂缓。
 
 ## 当前状态
 
-- 主站：https://fapiaobox.download 已上线（Cloudflare Pages）
-- `www`：301 → `https://fapiaobox.download`
-- 证书：active
-- 官网直链：`https://dl.fapiaobox.download/FapiaoBox-Setup-<version>.exe`（Cloudflare R2，点击即下载）
+- 主站：https://fapiaoxiazi.com 已上线（Cloudflare Pages，2026-12-08 切换）
+- 旧域：https://fapiaobox.download 整站 301 → `https://fapiaoxiazi.com`，保留 path 和 query
+- `www.fapiaoxiazi.com`：301 → `https://fapiaoxiazi.com`
+- 证书：新主域与 www 均 active
+- 安装包直链：`https://dl.fapiaobox.download/FapiaoBox-Setup-<version>.exe`（Cloudflare R2，点击即下载，仍用旧域）
 - GitCode 镜像：暂缓，等平台恢复后重新推送并开启 Pages
 
 ## 本地开发
@@ -110,12 +111,12 @@ Workers & Pages → Create → Pages → Connect to Git → 选 `kkeven0911/Fapi
 
 首次部署后，在 Pages 项目 → Custom domains：
 
-- 添加 `fapiaobox.download`
-- 添加 `www.fapiaobox.download`
-- 给 `www` 加一条 Redirect Rule：`https://www.fapiaobox.download/*` → `https://fapiaobox.download/$1`，301
+- 添加 `fapiaoxiazi.com`
+- 给 `www` 加一条 Redirect Rule：`https://www.fapiaoxiazi.com/*` → `https://fapiaoxiazi.com/$1`，301
+- 给旧域 `fapiaobox.download` 加一条 Redirect Rule：`https://fapiaobox.download/*` → `https://fapiaoxiazi.com/$1`，301，保留 query
 - SSL/TLS 设为 Full (strict)，开 Always Use HTTPS
 
-**自定义域的 DNS 记录**（Cloudflare 控制台 → `fapiaobox.download` → DNS → Records）：
+**自定义域的 DNS 记录**（Cloudflare 控制台 → `fapiaoxiazi.com` → DNS → Records）：
 
 | 类型 | 名称 | 目标 | 代理 |
 |---|---|---|---|
@@ -126,8 +127,8 @@ Workers & Pages → Create → Pages → Connect to Git → 选 `kkeven0911/Fapi
 
 `www` 跳 apex 用 Redirect Rule：
 
-- 匹配：Hostname equals `www.fapiaobox.download`
-- 动作：Static redirect 到 `https://fapiaobox.download`，301，保留 path 和 query
+- 匹配：Hostname equals `www.fapiaoxiazi.com`
+- 动作：Dynamic redirect 到 `concat("https://fapiaoxiazi.com", http.request.uri.path)`，301，保留 query
 
 ### 3. GitCode Pages（当前暂缓）
 
@@ -178,17 +179,17 @@ git push origin main
 
 ## 搜索收录
 
-- **百度**：站点 `https://www.fapiaobox.download` 已验证（HTML 标签）；8 个页面已通过 API 推送（`success:8`）。百度 sitemap 配额当前为 0，等配额开放后提交 `sitemap-0.xml`，不要提交 `sitemap-index.xml`（百度不支持索引型）。
-- **Google**：URL 前缀资源 `https://fapiaobox.download/` 已验证（HTML 标签）；`sitemap-index.xml` 已提交并成功读取。
-- **Bing / Yandex**：IndexNow，key 文件 `public/fapiaobox2026a1b2c3d4.txt`，`npm run submit:indexnow` 返回 202。
-- 百度 / Google 的验证 meta 在 `src/layouts/Base.astro`，不要删除。
+- **百度**：旧域 `https://www.fapiaobox.download` 已验证；**新主域 `fapiaoxiazi.com` 还需要重新验证**（旧 meta 只对旧域有效），验证后提交 `sitemap-0.xml`（百度不支持索引型 sitemap）。
+- **Google**：旧域 URL 前缀已验证；**新主域需要新建 URL 前缀资源并重新验证**，再提交 `sitemap-index.xml`。
+- **Bing / Yandex**：IndexNow 已按新域 `fapiaoxiazi.com` 提交，返回 202；key 文件仍是 `public/fapiaobox2026a1b2c3d4.txt`。
+- 旧域现在 301 到新主域，旧验证 meta 保留在 `src/layouts/Base.astro` 不影响新域；新域验证 token 拿到后再替换/追加。
 
 ## 文案与素材纪律
 
 - 所有数字只取自 `src/data/release.json` 和 `app/docs`；不写「免费」「数据加密」「识别率 99%」「后台自动收票」。
 - 必须保留：未签名提示、锁屏只保护入口、卸载会删除 data/bak/config。
-- 截图只用打码后的演示数据；不要用带真实公司名、税号、邮箱、票号的截图。
-- 首屏截图来源：`desk --spike` + `promo/redact-prelude.js` 同款规则；换 UI 后重新截，替换 `src/assets/hero-library.png`。
+- 首页样图以纯虚构的高保真界面为主；打印步骤的行程单使用真实票据局部，已裁掉抬头/二维码，手机号与详细地址已处理，源文件不发布。
+- 换 UI 后重新生成 `site/public/home/mock-*.png`；行程单素材为 `site/public/home/itinerary-real.png`。
 - 修改首页/下载页文案时，先读 `../app/docs/DESIGN-PRINCIPLES.md`：不写复述标题的副标题。
 
 ## 目录
@@ -205,3 +206,11 @@ src/
 scripts/            sync / check / OG 生成
 public/             favicon、OG、robots、_headers
 ```
+
+## 内容与广告（AdSense 准备）
+
+- 内容栏目：`/guides/`，23 篇原创文章；文章页在 `/guides/<slug>/`，第二、三批文章带站内配图（`public/guides/fig-*.png`）。
+- 广告位组件：`src/components/AdSlot.astro`；配置在 `src/data/ads.json`，已启用 AdSense 脚本（`ca-pub-5166239560681318`），但广告单元 slot 仍为空，文章页暂不输出广告。
+- AdSense 脚本分支已在 `Base.astro` 预留；拿到发布商 ID 后填 `ads.json`，再改 `public/_headers` 的 CSP、`public/ads.txt` 和隐私说明。
+- 状态：23 篇文章已上线；AdSense 网站已验证并提交审核；`ads.txt`、CSP、隐私「广告与 Cookie」已更新；CMP 等审核通过后配置。
+- 详细步骤：`../app/docs/AdSense-接入准备-2026-12-08.md`。

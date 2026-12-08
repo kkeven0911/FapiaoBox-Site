@@ -1,0 +1,189 @@
+---
+import Base from '../../layouts/Base.astro'
+import { getCollection } from 'astro:content'
+
+const guides = (await getCollection('guides')).sort(
+  (a, b) => a.data.order - b.data.order || a.data.title.localeCompare(b.data.title, 'zh-CN'),
+)
+const categories = [...new Set(guides.map((guide) => guide.data.category))]
+
+const siteUrl = 'https://fapiaoxiazi.com'
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: '发票与报销指南',
+  description: '电子发票、查重、行程单裁剪、A4 合并打印、邮箱收票和数据备份的实用说明。',
+  url: `${siteUrl}/guides/`,
+  inLanguage: 'zh-CN',
+  hasPart: guides.map((guide) => ({
+    '@type': 'Article',
+    headline: guide.data.title,
+    url: `${siteUrl}/guides/${guide.id}/`,
+    dateModified: guide.data.updatedAt,
+  })),
+}
+---
+
+<Base
+  title="发票与报销指南 — 发票匣子"
+  description="电子发票、查重、行程单裁剪、A4 合并打印、邮箱收票和数据备份的实用说明。"
+  jsonLd={jsonLd}
+>
+  <header class="guides-header">
+    <div class="container">
+      <span class="eyebrow">指南</span>
+      <h1>发票与报销，讲清楚</h1>
+      <p>
+        从收到一张电子发票，到把它交给财务：格式怎么留、重复怎么查、行程单怎么裁、A4 怎么排。都是实际会遇到的问题。
+      </p>
+      <div class="guide-cats" aria-label="文章分类">
+        {categories.map((category) => <span>{category}</span>)}
+      </div>
+    </div>
+  </header>
+
+  <section class="guides-body">
+    <div class="container">
+      <div class="guide-grid">
+        {guides.map((guide) => (
+          <a class="guide-card" href={`/guides/${guide.id}/`}>
+            <span class="guide-cat">{guide.data.category}</span>
+            <h2>{guide.data.title}</h2>
+            <p>{guide.data.description}</p>
+            <span class="guide-meta">
+              {guide.data.updatedAt}
+              <span aria-hidden="true">→</span>
+            </span>
+          </a>
+        ))}
+      </div>
+
+      <div class="guides-note">
+        <p>指南会持续补充。遇到没讲到的情况，可以发邮件告诉我们。</p>
+        <a class="button button-primary button-sm" href="/download/">下载 Windows 版</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .guides-header {
+    padding: 72px 0 48px;
+    background:
+      radial-gradient(620px 320px at 88% 8%, rgba(9, 88, 217, 0.07), transparent 70%),
+      var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+  .guides-header h1 {
+    max-width: 760px;
+    margin-top: 16px;
+    font-size: clamp(36px, 5vw, 56px);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+  .guides-header p {
+    max-width: 680px;
+    margin-top: 18px;
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.75;
+  }
+  .guide-cats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 22px;
+  }
+  .guide-cats span {
+    padding: 4px 10px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--faint);
+    font-size: 12px;
+  }
+  .guides-body {
+    padding: 48px 0 96px;
+    background: var(--bg);
+  }
+  .guide-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .guide-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 24px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+    transition:
+      border-color var(--duration) var(--ease),
+      transform var(--duration) var(--ease),
+      box-shadow var(--duration) var(--ease);
+  }
+  .guide-card:hover {
+    border-color: var(--border-strong);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+  }
+  .guide-cat {
+    color: var(--primary);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+  .guide-card h2 {
+    margin-top: 10px;
+    color: var(--ink);
+    font-size: 20px;
+    font-weight: 650;
+    line-height: 1.4;
+    letter-spacing: -0.015em;
+    text-wrap: pretty;
+  }
+  .guide-card p {
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.7;
+    text-wrap: pretty;
+  }
+  .guide-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: auto;
+    padding-top: 18px;
+    color: var(--faint);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  .guide-meta span {
+    color: var(--primary);
+    font-size: 16px;
+  }
+  .guides-note {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 28px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    color: var(--faint);
+    font-size: 13px;
+  }
+  @media (max-width: 760px) {
+    .guides-header { padding: 48px 0 36px; }
+    .guides-body { padding: 32px 0 72px; }
+    .guide-grid { grid-template-columns: 1fr; }
+    .guide-card h2 { font-size: 18px; }
+  }
+</style>

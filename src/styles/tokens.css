@@ -42,7 +42,7 @@
   --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas,
     monospace;
 
-  --container: 1200px;
+  --container: 1240px;
   --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
   --duration: 180ms;
 }

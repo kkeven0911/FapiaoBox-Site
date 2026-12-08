@@ -8,6 +8,7 @@ const { Content, headings } = await render(entry)
 
 const pageHeadings = [
   { depth: 2, slug: '本站', text: '本站' },
+  { depth: 3, slug: 'ads-cookies', text: '广告与 Cookie' },
   { depth: 2, slug: '应用', text: '应用' },
   ...headings,
 ]
@@ -16,20 +17,33 @@ const pageHeadings = [
 <DocLayout
   title={entry.data.title}
   description="本站与应用分别如何处理数据。"
-  updatedAt="2026-12-07"
+  updatedAt="2026-12-08"
   headings={pageHeadings}
   section="隐私说明"
 >
   <h2 id="本站">本站</h2>
   <p>
-    本站是发票匣子的产品介绍与下载页面，不设账号，不收集发票，不提供上传表单。
+    本站是发票匣子的产品介绍与下载页面，不设账号，不收集发票。
   </p>
   <ul>
-    <li>本站不使用 Cookie，不加载第三方统计、广告或社交插件。</li>
+    <li>「在线合并发票」在浏览器里完成：文件不上传到本站或第三方，页面关闭后内存中的内容随之释放，合并结果只存在你自己的电脑上。</li>
+    <li>「在线合并发票」页会统计匿名的成功合并次数，只用于页面上的使用计数：不记录文件、发票内容或账号；IP 与浏览器标识只以当日哈希参与小时级防刷，不保留原始地址。</li>
+    <li>本站使用 Google AdSense 展示广告；Google 可能设置广告 Cookie，详见下方「广告与 Cookie」。</li>
     <li>托管服务商可能为安全与防滥用记录访问 IP、User-Agent、请求时间；保留期以托管商政策为准。</li>
     <li>官网直链由 Cloudflare R2 提供，点击后从 Cloudflare 下载安装包；不涉及发票数据。GitHub / GitCode 备用源会跳转到对应平台，适用对方的隐私政策。</li>
     <li>联系邮箱：<a href="mailto:dorothywild368@gmail.com">dorothywild368@gmail.com</a>。</li>
   </ul>
+
+  <h3 id="ads-cookies">广告与 Cookie</h3>
+  <p>
+    本站使用 Google AdSense 展示广告。Google 及其合作伙伴可能使用 Cookie、设备标识、IP 地址、User-Agent、页面访问记录和广告互动信息，用于展示和衡量广告，以及防止无效流量。本站不会向 Google 主动提供发票、邮箱或报销数据；广告脚本只在本站页面运行，不读取你电脑上的发票文件。
+  </p>
+  <p>
+    你可以通过
+    <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">Google 广告设置</a>
+    管理个性化广告，或在浏览器中阻止、清除 Cookie。EEA、英国、瑞士等地区会按 Google 的要求提供同意选项；不同意个性化广告时，可能展示非个性化广告。Google 的隐私政策见
+    <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">policies.google.com/privacy</a>。
+  </p>
 
   <h2 id="应用">应用</h2>
   <Content />

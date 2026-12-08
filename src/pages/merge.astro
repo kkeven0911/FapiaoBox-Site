@@ -1,0 +1,1963 @@
+---
+import Base from '../layouts/Base.astro'
+import Logo from '../components/Logo.astro'
+import Icon from '../components/Icon.astro'
+---
+
+<Base
+  bare
+  title="在线合并发票 — 发票匣子"
+  description="上传发票 PDF 或图片，每页排 1–4 张，带裁切线，生成可打印的 A4 PDF。合并全部在浏览器里完成，文件不上传服务器。"
+>
+  <div class="app">
+    <header class="appbar">
+      <a class="app-brand" href="/" aria-label="返回发票匣子首页">
+        <span style="color: var(--primary)"><Logo size={40} /></span>
+        <span class="app-brand-text">
+          <span class="brand-name">发票匣子 - 在线发票合并工具</span>
+          <span class="free-badge" role="img" aria-label="免费">
+            <svg viewBox="0 0 1792 1024" aria-hidden="true" focusable="false">
+              <path d="M512 0h768c282.752 0 512 229.248 512 512s-229.248 512-512 512H512C229.248 1024 0 794.752 0 512S229.248 0 512 0z" fill="#24B46C"></path>
+              <path d="M1239.296 139.605333v39.168h84.48v-39.168h86.016v39.168h161.28v155.904h-161.28v33.024h209.664s-0.768 16.128-0.768 25.344c-3.84 52.992-8.448 81.408-21.504 96-11.52 13.056-27.648 18.432-44.544 19.968-14.592 1.536-43.008 1.536-72.192-0.768-0.768-16.128-7.68-40.704-15.36-56.064 18.432 2.304 33.792 2.304 42.24 2.304 6.912 0 11.52-0.768 16.128-6.144 3.072-3.072 4.608-9.216 6.912-20.736h-120.576v80.64h-86.016v-80.64h-108.288c-18.432 38.4-52.224 69.888-109.824 96h429.312v201.984h-92.928c72.192 19.968 147.456 43.008 195.072 62.208l-51.456 68.352c-65.28-28.416-196.608-71.424-292.608-95.232l46.848-60.672c30.72 6.912 65.28 15.36 101.376 25.344V597.333333h-324.096v135.936h-88.32v-183.552c-16.128 3.84-33.792 7.68-51.456 10.752-7.68-18.432-29.184-53.76-44.544-69.888 87.552-15.36 141.312-36.096 175.104-62.976h-133.632c9.216-40.704 18.432-102.144 23.808-152.832h158.976v-36.096h-178.176V178.773333h178.176v-39.168h82.176z m96.768 482.304c-31.488 126.72-105.984 198.144-376.32 232.704-6.144-20.736-23.808-58.368-39.168-77.568 244.224-23.04 299.52-69.12 325.632-155.136zM362.24 135.765333l98.304 18.432a422.4 422.4 0 0 1-20.736 35.328h152.832l15.36-3.84 63.744 40.704c-17.664 31.488-44.544 69.888-72.192 103.68h207.36v261.12h-171.264v140.544c0 26.112 4.608 29.184 33.792 29.184h82.176c26.112 0 31.488-13.824 34.56-98.304 19.2 14.592 58.368 29.184 82.944 35.328-9.984 112.896-33.792 144.384-109.824 144.384h-103.68c-92.16 0-115.2-26.88-115.2-109.056v-142.08h-12.288c-39.936 112.896-123.648 205.824-317.184 259.584-9.984-23.04-31.488-56.832-51.456-76.8 157.44-39.936 231.168-104.448 268.032-182.784h-192V419.925333c-7.68 6.912-16.128 13.056-24.576 19.2-13.824-22.272-43.008-54.528-64.512-69.12 102.912-67.584 175.872-157.44 215.808-234.24z m347.904 274.944h-146.688a992.853333 992.853333 0 0 1-13.824 99.072h160.512V410.709333z m-243.456 0H326.912v99.072h126.72c6.912-32.256 9.984-64.512 13.056-99.072z m688.896-76.032h-83.712l-4.608 33.024h82.176c3.072-10.752 5.376-21.504 6.144-33.024z m168.192 0H1237.76c-0.768 11.52-1.536 22.272-3.072 33.024h89.088v-33.024z m-783.36-70.656H388.352a750.506667 750.506667 0 0 1-56.064 66.048h159.744c16.896-19.968 33.792-43.008 48.384-66.048z m783.36-25.344h-84.48v36.096h84.48v-36.096z m164.352 0h-78.336v36.096h78.336v-36.096z" fill="#FFFFFF"></path>
+            </svg>
+          </span>
+        </span>
+      </a>
+      <p class="use-count" id="useCount" hidden>
+        <svg viewBox="0 0 1024 1024" aria-hidden="true" focusable="false">
+          <path d="M196.701091 276.200727a33.373091 33.373091 0 1 0 33.373091-33.373091 33.373091 33.373091 0 0 0-33.326546 33.373091z" fill="#8DA6D9"></path>
+          <path d="M326.469818 243.898182h361.146182a23.272727 23.272727 0 0 1 23.272727 23.272727v17.175273a23.272727 23.272727 0 0 1-23.272727 23.272727h-361.146182a23.272727 23.272727 0 0 1-23.272727-23.272727v-17.175273a24.389818 24.389818 0 0 1 23.272727-23.272727z" fill="#8DA6D9"></path>
+          <path d="M196.701091 461.684364a33.373091 33.373091 0 1 0 33.373091-33.326546 33.373091 33.373091 0 0 0-33.326546 33.326546z" fill="#8DA6D9"></path>
+          <path d="M326.469818 429.940364h157.370182a23.272727 23.272727 0 0 1 23.272727 23.272727v17.175273a23.272727 23.272727 0 0 1-23.272727 23.272727h-157.370182a23.272727 23.272727 0 0 1-23.272727-23.272727v-17.175273a24.017455 24.017455 0 0 1 23.272727-23.272727z" fill="#8DA6D9"></path>
+          <path d="M196.701091 642.327273a33.373091 33.373091 0 1 0 33.373091-33.326546 33.373091 33.373091 0 0 0-33.326546 33.326546z" fill="#8DA6D9"></path>
+          <path d="M326.469818 610.769455h157.370182a23.272727 23.272727 0 0 1 23.272727 23.272727v17.175273a23.272727 23.272727 0 0 1-23.272727 23.272727h-157.370182a23.272727 23.272727 0 0 1-23.272727-23.272727v-17.175273a24.017455 24.017455 0 0 1 23.272727-23.272727z" fill="#8DA6D9"></path>
+          <path d="M819.432727 461.730909v-292.864a59.392 59.392 0 0 0-59.392-59.392H165.469091a59.392 59.392 0 0 0-59.578182 59.392v674.909091a59.392 59.392 0 0 0 59.392 59.392h303.802182a21.131636 21.131636 0 0 1 21.364364 21.364364v17.175272a21.131636 21.131636 0 0 1-21.364364 21.364364H165.469091a119.296 119.296 0 0 1-119.342546-119.342545v-675.374546a119.296 119.296 0 0 1 119.342546-119.342545h594.571636a119.296 119.296 0 0 1 119.342546 119.342545v293.236364a19.223273 19.223273 0 0 1-19.269818 19.269818h-21.876364a19.130182 19.130182 0 0 1-18.804364-19.130182z" fill="#8DA6D9"></path>
+          <path d="M934.586182 887.482182a217.832727 217.832727 0 1 0-44.311273 44.311273 181.201455 181.201455 0 0 0 44.311273-44.311273z" fill="#366CD9"></path>
+          <path d="M620.404364 761.623273m9.309091 0l37.236363 0q9.309091 0 9.309091 9.309091l0 74.472727q0 9.309091-9.309091 9.309091l-37.236363 0q-9.309091 0-9.309091-9.309091l0-74.472727q0-9.309091 9.309091-9.309091Z" fill="#FFFFFF"></path>
+          <path d="M732.113455 715.077818m9.30909 0l37.236364 0q9.309091 0 9.309091 9.309091l0 121.018182q0 9.309091-9.309091 9.309091l-37.236364 0q-9.309091 0-9.309091-9.309091l0-121.018182q0-9.309091 9.30909-9.309091Z" fill="#FFFFFF"></path>
+          <path d="M843.822545 659.688727m9.309091 0l37.236364 0q9.309091 0 9.309091 9.309091l0 176.407273q0 9.309091-9.309091 9.309091l-37.236364 0q-9.309091 0-9.309091-9.309091l0-176.407273q0-9.309091 9.309091-9.309091Z" fill="#FFFFFF"></path>
+        </svg>
+        <span><b class="use-brand">发票匣子</b>已经为<span id="useWho">商务精英</span>们成功合并 <b id="useCountNum">0</b> <b class="use-unit">次</b>发票文件！</span>
+      </p>
+    </header>
+
+    <p class="narrow-hint">按电脑屏幕设计，建议用电脑打开。</p>
+
+    <div class="appbody">
+      <aside class="rail rail-left">
+        <div class="rail-scroll">
+          <div class="stats">
+            <div class="stat">
+              <strong id="statFiles">0</strong>
+              <span>发票张数</span>
+            </div>
+            <div class="stat">
+              <strong id="statPages">0</strong>
+              <span>合并页数</span>
+            </div>
+            <div class="stat">
+              <strong id="statPer">3 张</strong>
+              <span>每页张数</span>
+            </div>
+          </div>
+
+          <section class="block">
+            <h2>发票合并方式</h2>
+            <div class="per-grid" role="radiogroup" aria-label="每页张数">
+              <label><input type="radio" name="per" value="1" /><span>1 张</span></label>
+              <label><input type="radio" name="per" value="2" /><span>2 张</span></label>
+              <label><input type="radio" name="per" value="3" checked /><span>3 张</span></label>
+              <label><input type="radio" name="per" value="4" /><span>4 张</span></label>
+            </div>
+          </section>
+
+          <section class="block">
+            <h2>预览配置</h2>
+            <label class="cfg-row">
+              <span>显示发票虚线分隔线</span>
+              <input type="checkbox" id="cut" checked />
+            </label>
+            <label class="cfg-row">
+              <span>显示发票灰色描边</span>
+              <input type="checkbox" id="stroke" />
+            </label>
+            <label class="cfg-row">
+              <span>显示序号</span>
+              <input type="checkbox" id="serial" />
+            </label>
+            <div class="cfg-row">
+              <span>页面边距</span>
+              <div class="stepper">
+                <button type="button" id="marginMinus" aria-label="减小页面边距">−</button>
+                <output id="marginValue">10 mm</output>
+                <button type="button" id="marginPlus" aria-label="增大页面边距">+</button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="rail-actions">
+          <button type="button" class="sheet-btn sheet-btn-primary" id="download" disabled>下载合并后的 PDF</button>
+        </div>
+      </aside>
+
+      <section class="stage" id="stage">
+        <div class="stage-head">
+          <div class="stage-title">
+            <Icon name="file" size={18} />
+            <strong id="stageTitle">等待添加发票文件</strong>
+            <span id="stageHint">添加后自动生成合并预览</span>
+            <span class="paper-tag" id="paperTag" hidden>A4 横向</span>
+          </div>
+          <div class="zoom">
+            <button type="button" id="zoomOut" aria-label="缩小预览">−</button>
+            <output id="zoomValue">适合</output>
+            <button type="button" id="zoomIn" aria-label="放大预览">+</button>
+          </div>
+        </div>
+
+        <div class="stage-body" id="stageBody">
+          <div class="empty" id="empty">
+            <button type="button" class="empty-add" id="emptyAdd" aria-label="选择发票 PDF 或图片"><Logo size={104} /></button>
+            <h2>欢迎使用发票匣子在线发票合并工具！</h2>
+            <p>本工具不会上传您的数据到服务器，所有的操作都在本地完成。</p>
+            <p class="empty-app">如果您想自动归集管理个人电子发票，欢迎下载<a href="/download/">发票匣子桌面版应用</a>。</p>
+          </div>
+
+          <div class="busy" id="busy" hidden><span class="spinner" aria-hidden="true"></span>正在排版…</div>
+        </div>
+
+        <button type="button" class="page-arrow page-arrow-prev" id="prevPage" aria-label="上一页" hidden>‹</button>
+        <button type="button" class="page-arrow page-arrow-next" id="nextPage" aria-label="下一页" hidden>›</button>
+
+        <div class="stage-foot">
+          <div class="pager" id="pager" hidden>
+            <span id="pageNo">1 / 1</span>
+          </div>
+          <p class="notice" id="notice" role="status" aria-live="polite" hidden></p>
+        </div>
+      </section>
+
+      <aside class="rail rail-right">
+        <div class="rail-head">
+          <h2>发票列表</h2>
+        </div>
+        <div class="rail-actions rail-actions-right rail-actions-top">
+          <button type="button" class="ghost-btn" id="clear" disabled>清空</button>
+          <button type="button" class="add-btn" id="pick"><span aria-hidden="true">＋</span> 添加发票文件</button>
+        </div>
+        <div class="list-empty" id="listEmpty">
+          <p>还没有文件</p>
+        </div>
+        <ul class="file-list" id="fileList" hidden></ul>
+        <p class="list-hint" id="listHint" hidden>拖动可调整顺序，顺序即打印顺序</p>
+      </aside>
+    </div>
+
+    <footer class="appfoot">
+      <span class="foot-copy">© 2026 发票匣子</span>
+      <span class="foot-privacy">发票文件只在本机浏览器里处理，不上传服务器</span>
+      <span class="foot-spacer" aria-hidden="true"></span>
+    </footer>
+  </div>
+
+  <input id="file" type="file" accept=".pdf,application/pdf,image/*" multiple hidden />
+
+  <div class="per-tip" id="perTip" hidden aria-hidden="true">
+    <div class="per-tip-sheet" id="perTipSheet" data-per="3"><i></i><i></i><i></i><i></i></div>
+  </div>
+</Base>
+
+<script>
+  import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
+  import { PDFDocument, StandardFonts, degrees, rgb } from 'pdf-lib'
+
+  const A4 = [595.28, 841.89]
+  const CELL_PAD = 6
+  const MAX_FILES = 40
+  const MAX_BYTES = 30 * 1024 * 1024
+  const MARGIN_MIN = 5
+  const MARGIN_MAX = 30
+  const MM = 2.8346
+  const ZOOMS = [0.75, 1, 1.25, 1.5, 2]
+  const THUMB_WIDTH = 160
+
+  const input = document.getElementById('file')
+  const pickBtn = document.getElementById('pick')
+  const emptyAdd = document.getElementById('emptyAdd')
+  const clearBtn = document.getElementById('clear')
+  const stage = document.getElementById('stage')
+  const stageBody = document.getElementById('stageBody')
+  const stageTitle = document.getElementById('stageTitle')
+  const stageHint = document.getElementById('stageHint')
+  const useCount = document.getElementById('useCount')
+  const useCountNum = document.getElementById('useCountNum')
+  const emptyEl = document.getElementById('empty')
+  const busyEl = document.getElementById('busy')
+  const noticeEl = document.getElementById('notice')
+  const pager = document.getElementById('pager')
+  const pageNo = document.getElementById('pageNo')
+  const prevPage = document.getElementById('prevPage')
+  const nextPage = document.getElementById('nextPage')
+  const zoomValue = document.getElementById('zoomValue')
+  const marginValue = document.getElementById('marginValue')
+  const statFiles = document.getElementById('statFiles')
+  const statPages = document.getElementById('statPages')
+  const statPer = document.getElementById('statPer')
+  const paperTag = document.getElementById('paperTag')
+  const downloadBtn = document.getElementById('download')
+  const fileList = document.getElementById('fileList')
+  const listEmpty = document.getElementById('listEmpty')
+  const listHint = document.getElementById('listHint')
+
+  /** @type {{id:number,file:File,name:string,kind:'pdf'|'image',pages:number}[]} */
+  let items = []
+  let seq = 0
+  let marginMm = 10
+  let zoomIndex = 1
+  let pdfLib = null
+  let previewDoc = null
+  let previewLoading = null
+  let previewUrl = ''
+  let currentPage = 1
+  let timer = 0
+  let generation = 0
+  let dragId = null
+
+  const thumbCache = new Map()
+  const imageUrls = new Map()
+  const thumbQueue = []
+  let thumbActive = 0
+
+  const currentPer = () => Number(document.querySelector('input[name="per"]:checked').value)
+
+  const fmtSize = (bytes) =>
+    bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`
+
+  function notice(text) {
+    if (!text) {
+      noticeEl.hidden = true
+      noticeEl.textContent = ''
+      return
+    }
+    noticeEl.textContent = text
+    noticeEl.hidden = false
+  }
+
+  async function getPdfjs() {
+    if (!pdfLib) {
+      const pdfjs = await import('pdfjs-dist')
+      pdfjs.GlobalWorkerOptions.workerSrc = workerUrl
+      pdfLib = pdfjs
+    }
+    return pdfLib
+  }
+
+  /* ---------- 匿名使用计数 ---------- */
+
+  const WHO = [
+    '总经理', '副总经理', '总裁', '副总裁', '事业部总经理', '城市总经理', '分公司总经理',
+    '总监', '销售总监', '售前总监', '区域总监', '大区总监', '财务总监', '运营总监', '市场总监', '技术总监',
+    '部门经理', '项目经理', '区域经理', '大区经理', '城市经理', '渠道经理', '销售经理',
+    '客户经理', '商务经理', '产品经理', '运营经理', '大客户经理', '团队负责人',
+    '售前工程师', '解决方案工程师', '实施工程师', '交付工程师', '售后工程师', '技术支持工程师', '驻场工程师',
+    '研发工程师', '软件开发工程师', '前端工程师', '后端工程师', '全栈工程师', '测试工程师', '质量工程师', '产品工程师', '算法工程师',
+    '运维工程师', 'DevOps 工程师', 'SRE 工程师', '网络工程师', '系统工程师', '安全工程师', '数据工程师', '数据库工程师',
+    '商务精英', '商界精英', '职场精英', '行业精英', '企业主', '合伙人', '创始人',
+  ]
+
+  const useWho = document.getElementById('useWho')
+  if (useWho) {
+    let lastWho = -1
+    const pickWho = () => {
+      let next = Math.floor(Math.random() * WHO.length)
+      if (next === lastWho) next = (next + 1) % WHO.length
+      lastWho = next
+      return WHO[next]
+    }
+    useWho.textContent = pickWho()
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (!reduceMotion) {
+      setInterval(() => {
+        if (document.hidden || useCount.hidden) return
+        const line = useCount
+        const from = line.getBoundingClientRect().width
+        useWho.style.opacity = '0'
+        setTimeout(() => {
+          useWho.textContent = pickWho()
+          // 宽度过渡：整行居中，字数一变会左右跳，用 FLIP 把跳变抹平
+          const to = line.getBoundingClientRect().width
+          line.style.transition = 'none'
+          line.style.width = `${from}px`
+          void line.offsetWidth
+          line.style.transition = 'width 240ms ease-out'
+          line.style.width = `${to}px`
+          useWho.style.opacity = '1'
+          setTimeout(() => {
+            line.style.width = ''
+            line.style.transition = ''
+          }, 260)
+        }, 180)
+      }, 4500)
+    }
+  }
+
+
+  let shownUseCount = null
+  let useCountFrame = 0
+
+  function renderUseCount(count, animate = true) {
+    const target = Number(count)
+    if (!Number.isFinite(target)) return
+    useCount.hidden = false
+
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (!animate || reduce || shownUseCount === null) {
+      shownUseCount = target
+      useCountNum.textContent = target.toLocaleString('zh-CN')
+      return
+    }
+
+    // 数字滚动：从当前显示值过渡到新值，顺带让「实时刷新」看得见
+    cancelAnimationFrame(useCountFrame)
+    const from = shownUseCount
+    const start = performance.now()
+    const duration = 700
+    const step = (now) => {
+      const t = Math.min(1, (now - start) / duration)
+      const eased = 1 - (1 - t) ** 3
+      shownUseCount = Math.round(from + (target - from) * eased)
+      useCountNum.textContent = shownUseCount.toLocaleString('zh-CN')
+      if (t < 1) useCountFrame = requestAnimationFrame(step)
+    }
+    useCountFrame = requestAnimationFrame(step)
+  }
+
+  function pingUseCount() {
+    try {
+      if (sessionStorage.getItem('fapiao-merge-counted')) return
+      sessionStorage.setItem('fapiao-merge-counted', '1')
+    } catch {
+      /* 隐私模式下无法用 sessionStorage 就只在内存里挡一次 */
+      if (pingUseCount.done) return
+      pingUseCount.done = true
+    }
+    fetch('/api/use', { method: 'POST' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => data && renderUseCount(data.count))
+      .catch(() => {})
+  }
+
+  const refreshUseCount = () => {
+    fetch('/api/use', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => data && renderUseCount(data.count, true))
+      .catch(() => {})
+  }
+
+  refreshUseCount()
+  setInterval(refreshUseCount, 30000)
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) refreshUseCount()
+  })
+
+  /* ---------- 侧栏数字与按钮 ---------- */
+
+  function updateStats(pages) {
+    const totalPages = items.reduce((sum, item) => sum + item.pages, 0)
+    const per = currentPer()
+    const pageCount = pages ?? (items.length ? Math.ceil(totalPages / per) : 0)
+
+    statFiles.textContent = String(items.length)
+    statPages.textContent = String(pageCount)
+    statPer.textContent = `${per} 张`
+    paperTag.hidden = per !== 4
+    stageTitle.textContent = items.length ? `已添加 ${items.length} 个文件` : '等待添加发票文件'
+    stageHint.textContent = items.length ? `${pageCount} 页 · 每页 ${per} 张` : '添加后自动生成合并预览'
+
+    clearBtn.disabled = items.length === 0
+    listEmpty.hidden = items.length > 0
+    fileList.hidden = items.length === 0
+    listHint.hidden = items.length < 2
+  }
+
+  function setReady(ready) {
+    downloadBtn.disabled = !ready
+  }
+
+  /* ---------- 缩略图 ---------- */
+
+  function thumbSrc(item) {
+    if (item.kind === 'image') {
+      if (!imageUrls.has(item.id)) imageUrls.set(item.id, URL.createObjectURL(item.file))
+      return imageUrls.get(item.id)
+    }
+    return thumbCache.get(item.id) || ''
+  }
+
+  function queueThumbnails() {
+    for (const item of items) {
+      if (item.kind === 'image') continue
+      if (thumbCache.has(item.id)) continue
+      if (thumbQueue.some((queued) => queued.id === item.id)) continue
+      thumbQueue.push(item)
+    }
+    pumpThumbnails()
+  }
+
+  async function pumpThumbnails() {
+    while (thumbActive < 2 && thumbQueue.length) {
+      const item = thumbQueue.shift()
+      thumbActive += 1
+      try {
+        const data = new Uint8Array(await item.file.arrayBuffer())
+        const pdfjs = await getPdfjs()
+        const loading = pdfjs.getDocument({
+          data,
+          cMapUrl: '/pdfjs/cmaps/',
+          cMapPacked: true,
+          standardFontDataUrl: '/pdfjs/standard_fonts/',
+        })
+        const doc = await loading.promise
+        const page = await doc.getPage(1)
+        const base = page.getViewport({ scale: 1 })
+        const viewport = page.getViewport({ scale: THUMB_WIDTH / base.width })
+        const canvas = document.createElement('canvas')
+        canvas.width = Math.floor(viewport.width)
+        canvas.height = Math.floor(viewport.height)
+        await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise
+        thumbCache.set(item.id, canvas.toDataURL('image/jpeg', 0.85))
+        paintThumb(item.id)
+        loading.destroy()
+      } catch {
+        /* 缩略图失败就保留占位，不影响合并 */
+      }
+      thumbActive -= 1
+      pumpThumbnails()
+    }
+  }
+
+  function paintThumb(id) {
+    const slot = fileList.querySelector(`[data-thumb="${id}"]`)
+    const item = items.find((entry) => entry.id === id)
+    if (!slot || !item) return
+    const src = thumbSrc(item)
+    if (src) slot.innerHTML = `<img src="${src}" alt="" draggable="false" />`
+  }
+
+  /* ---------- 发票列表 ---------- */
+
+  function renderList() {
+    fileList.innerHTML = ''
+    items.forEach((item, index) => {
+      const src = thumbSrc(item)
+      const li = document.createElement('li')
+      li.className = 'file-row'
+      li.draggable = true
+      li.dataset.id = String(item.id)
+      li.innerHTML = `
+        <span class="file-thumb" data-thumb="${item.id}">${src ? `<img src="${src}" alt="" draggable="false" />` : ''}</span>
+        <span class="file-main">
+          <strong title="${item.name}">${item.name}</strong>
+          <span>${item.kind === 'pdf' ? `${item.pages} 页` : '图片'} · ${fmtSize(item.file.size)}</span>
+        </span>
+        <span class="file-tools">
+          <button type="button" data-act="up" aria-label="上移" ${index === 0 ? 'disabled' : ''}>↑</button>
+          <button type="button" data-act="down" aria-label="下移" ${index === items.length - 1 ? 'disabled' : ''}>↓</button>
+          <button type="button" data-act="del" aria-label="移除">✕</button>
+        </span>`
+      li.querySelector('[data-act="up"]').addEventListener('click', () => move(index, -1))
+      li.querySelector('[data-act="down"]').addEventListener('click', () => move(index, 1))
+      li.querySelector('[data-act="del"]').addEventListener('click', () => remove(index))
+      fileList.append(li)
+    })
+    queueThumbnails()
+    updateStats()
+  }
+
+  /* ---------- 文件 ---------- */
+
+  function move(index, delta) {
+    const next = index + delta
+    if (next < 0 || next >= items.length) return
+    const [item] = items.splice(index, 1)
+    items.splice(next, 0, item)
+    renderList()
+    schedule()
+  }
+
+  function remove(index) {
+    const [item] = items.splice(index, 1)
+    if (item) {
+      const url = imageUrls.get(item.id)
+      if (url) {
+        URL.revokeObjectURL(url)
+        imageUrls.delete(item.id)
+      }
+      thumbCache.delete(item.id)
+    }
+    renderList()
+    if (!items.length) {
+      clearPreview()
+      notice('')
+      return
+    }
+    schedule()
+  }
+
+  const naturalCompare = (a, b) => a.localeCompare(b, 'zh-CN', { numeric: true, sensitivity: 'base' })
+
+  async function addFiles(files) {
+    const incoming = [...files].sort((a, b) => naturalCompare(a.name, b.name))
+    if (!incoming.length) return
+    let added = 0
+    const problems = []
+
+    for (const file of incoming) {
+      if (items.length >= MAX_FILES) {
+        problems.push(`最多 ${MAX_FILES} 个文件`)
+        break
+      }
+      if (file.size > MAX_BYTES) {
+        problems.push(`${file.name} 超过 30 MB`)
+        continue
+      }
+      try {
+        items.push(await inspect(file))
+        added += 1
+      } catch (error) {
+        problems.push(`${file.name}：${error.message}`)
+      }
+    }
+
+    renderList()
+    notice(problems.join('；'))
+    if (added) schedule()
+  }
+
+  async function inspect(file) {
+    const name = file.name
+    if (file.type === 'application/pdf' || /\.pdf$/i.test(name)) {
+      const bytes = await file.arrayBuffer()
+      let doc
+      try {
+        doc = await PDFDocument.load(bytes, { updateMetadata: false })
+      } catch {
+        throw new Error('PDF 打不开，可能加了密码')
+      }
+      if (!doc.getPageCount()) throw new Error('PDF 没有页面')
+      return { id: ++seq, file, name, kind: 'pdf', pages: doc.getPageCount() }
+    }
+    if (file.type.startsWith('image/')) {
+      const bitmap = await decodeImage(file)
+      bitmap.close?.()
+      return { id: ++seq, file, name, kind: 'image', pages: 1 }
+    }
+    throw new Error('只支持 PDF 和图片')
+  }
+
+  async function decodeImage(file) {
+    try {
+      return await createImageBitmap(file, { imageOrientation: 'from-image' })
+    } catch {
+      throw new Error('图片打不开，换一张试试')
+    }
+  }
+
+  /**
+   * 图片统一走 canvas：EXIF 方向烘焙进去（手机拍的票不会歪），WebP 等也能转；
+   * PNG 小图保留无损，其余转 JPEG，避免重编码后体积失控。
+   */
+  async function imageBytes(file) {
+    const bitmap = await decodeImage(file)
+    const scale = Math.min(1, 2600 / Math.max(bitmap.width, bitmap.height))
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.round(bitmap.width * scale)
+    canvas.height = Math.round(bitmap.height * scale)
+    const ctx = canvas.getContext('2d')
+    ctx.fillStyle = '#fff'
+    ctx.fillRect(0, 0, canvas.width, canvas.height)
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+    bitmap.close?.()
+
+    const keepPng = file.type === 'image/png' && canvas.width * canvas.height <= 4_000_000
+    const type = keepPng ? 'image/png' : 'image/jpeg'
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, type, 0.92))
+    if (!blob) throw new Error('图片转换失败')
+    return { bytes: new Uint8Array(await blob.arrayBuffer()), type }
+  }
+
+  /* ---------- 合并 ---------- */
+
+  /**
+   * 阅读器显示的是 CropBox，不是 MediaBox。滴滴这类发票把横版票面画在 A4 竖页的上半截，
+   * 只按 MediaBox 嵌入会把大半页空白也算进去，票面在格子里缩成一条。
+   * 裁切框也不能超出纸张，取交集，和 PDF.js / PDFium 的口径一致。
+   */
+  function visibleBox(page) {
+    const rect = (box) => ({
+      left: Math.min(box.x, box.x + box.width),
+      bottom: Math.min(box.y, box.y + box.height),
+      right: Math.max(box.x, box.x + box.width),
+      top: Math.max(box.y, box.y + box.height),
+    })
+    const media = rect(page.getMediaBox())
+    const crop = rect(page.getCropBox())
+    const left = Math.max(media.left, crop.left)
+    const bottom = Math.max(media.bottom, crop.bottom)
+    const right = Math.min(media.right, crop.right)
+    const top = Math.min(media.top, crop.top)
+    if (right - left < 20 || top - bottom < 20) return media
+    return { left, bottom, right, top }
+  }
+
+  async function embedItem(out, item) {
+    if (item.kind === 'pdf') {
+      const bytes = new Uint8Array(await item.file.arrayBuffer())
+      const src = await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false })
+      const pages = src.getPages()
+      const boxes = pages.map(visibleBox)
+      const embedded = await out.embedPages(pages, boxes)
+      return embedded.map((ref, index) => ({
+        kind: 'page',
+        ref,
+        w: boxes[index].right - boxes[index].left,
+        h: boxes[index].top - boxes[index].bottom,
+        rot: pages[index].getRotation().angle,
+      }))
+    }
+    const { bytes, type } = await imageBytes(item.file)
+    const ref = type === 'image/png' ? await out.embedPng(bytes) : await out.embedJpg(bytes)
+    return [{ kind: 'image', ref, w: ref.width, h: ref.height, rot: 0 }]
+  }
+
+  /**
+   * PDF 的 /Rotate 是顺时针，pdf-lib 的 rotate 是逆时针，要换成 360 - angle；
+   * 旋转后视觉尺寸互换，位置也得跟着挪，否则内容会跑到纸外面。
+   */
+  function placed(entry, box) {
+    const rot = (((Math.round(entry.rot / 90) * 90) % 360) + 360) % 360
+    const swap = rot === 90 || rot === 270
+    const outW = swap ? entry.h : entry.w
+    const outH = swap ? entry.w : entry.h
+    const scale = Math.min(box.w / outW, box.h / outH)
+    const w = entry.w * scale
+    const h = entry.h * scale
+    const fw = swap ? h : w
+    const fh = swap ? w : h
+    const fx = box.x + (box.w - fw) / 2
+    const fy = box.y + (box.h - fh) / 2
+    const rect = { x: fx, y: fy, w: fw, h: fh }
+    if (rot === 0) return { draw: { x: fx, y: fy, width: w, height: h }, rect }
+    if (rot === 180) return { draw: { x: fx + fw, y: fy + fh, width: w, height: h, rotate: degrees(180) }, rect }
+    if (rot === 90) return { draw: { x: fx, y: fy + fh, width: w, height: h, rotate: degrees(270) }, rect }
+    return { draw: { x: fx + fw, y: fy, width: w, height: h, rotate: degrees(90) }, rect }
+  }
+
+  async function merge(options) {
+    const per = [1, 2, 3, 4].includes(options.per) ? options.per : 3
+    const { cuts, stroke, serial, margin } = options
+    const out = await PDFDocument.create()
+    const cols = per === 4 ? 2 : 1
+    const rows = per === 4 ? 2 : per
+    // 一页四张用横向 A4，四个分区更接近发票的横向版面
+    const [pageW, pageH] = per === 4 ? [A4[1], A4[0]] : A4
+    const marginPt = margin * MM
+    const innerW = pageW - marginPt * 2
+    const innerH = pageH - marginPt * 2
+    const cellW = innerW / cols
+    const cellH = innerH / rows
+    const dashColor = rgb(0.78, 0.8, 0.84)
+    const strokeColor = rgb(0.85, 0.86, 0.88)
+    const font = serial ? await out.embedFont(StandardFonts.Helvetica) : null
+
+    let slot = 0
+    let page = null
+
+    for (const item of items) {
+      const entries = await embedItem(out, item)
+      for (const entry of entries) {
+        if (slot % per === 0) {
+          page = out.addPage([pageW, pageH])
+          if (cuts) {
+            // 裁切线横贯整张纸，两端不留白，方便沿纸边直接裁
+            for (let r = 1; r < rows; r += 1) {
+              const y = pageH - marginPt - cellH * r
+              page.drawLine({
+                start: { x: 0, y },
+                end: { x: pageW, y },
+                thickness: 0.5,
+                dashArray: [3, 3],
+                color: dashColor,
+              })
+            }
+            for (let c = 1; c < cols; c += 1) {
+              const x = marginPt + cellW * c
+              page.drawLine({
+                start: { x, y: 0 },
+                end: { x, y: pageH },
+                thickness: 0.5,
+                dashArray: [3, 3],
+                color: dashColor,
+              })
+            }
+          }
+        }
+
+        const index = slot % per
+        const col = index % cols
+        const row = Math.floor(index / cols)
+        const box = {
+          x: marginPt + cellW * col + CELL_PAD,
+          y: pageH - marginPt - cellH * (row + 1) + CELL_PAD,
+          w: cellW - CELL_PAD * 2,
+          h: cellH - CELL_PAD * 2,
+        }
+        const { draw, rect } = placed(entry, box)
+        if (entry.kind === 'image') page.drawImage(entry.ref, draw)
+        else page.drawPage(entry.ref, draw)
+
+        if (stroke) {
+          page.drawRectangle({
+            x: rect.x,
+            y: rect.y,
+            width: rect.w,
+            height: rect.h,
+            borderColor: strokeColor,
+            borderWidth: 0.5,
+          })
+        }
+        if (serial && font) {
+          page.drawText(String(slot + 1), {
+            x: rect.x + 3,
+            y: rect.y + rect.h - 11,
+            size: 8,
+            font,
+            color: rgb(0.55, 0.58, 0.62),
+          })
+        }
+        slot += 1
+      }
+    }
+
+    return { bytes: await out.save(), pages: out.getPageCount(), slots: slot }
+  }
+
+  /* ---------- 预览 ---------- */
+
+  function clearPreview() {
+    if (previewUrl) {
+      URL.revokeObjectURL(previewUrl)
+      previewUrl = ''
+    }
+    if (previewLoading) {
+      previewLoading.destroy()
+      previewLoading = null
+    }
+    previewDoc = null
+    stageBody.querySelector('canvas')?.remove()
+    emptyEl.hidden = false
+    pager.hidden = true
+    prevPage.hidden = true
+    nextPage.hidden = true
+    setReady(false)
+    updateStats(0)
+  }
+
+  async function drawPreviewPage(number, token = generation) {
+    if (!previewDoc) return
+    currentPage = Math.min(Math.max(1, number), previewDoc.numPages)
+    pageNo.textContent = `${currentPage} / ${previewDoc.numPages}`
+    const many = previewDoc.numPages > 1
+    prevPage.hidden = !many
+    nextPage.hidden = !many
+    prevPage.disabled = currentPage === 1
+    nextPage.disabled = currentPage === previewDoc.numPages
+
+    const page = await previewDoc.getPage(currentPage)
+    if (token !== generation) return
+    const availableW = Math.max(240, stageBody.clientWidth - 48)
+    const availableH = Math.max(240, stageBody.clientHeight - 48)
+    const base = page.getViewport({ scale: 1 })
+    const fit = Math.min(availableW / base.width, availableH / base.height)
+    const viewport = page.getViewport({ scale: fit * ZOOMS[zoomIndex] })
+    const dpr = Math.min(2, window.devicePixelRatio || 1)
+
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.floor(viewport.width * dpr)
+    canvas.height = Math.floor(viewport.height * dpr)
+    canvas.style.width = `${Math.floor(viewport.width)}px`
+    canvas.style.height = `${Math.floor(viewport.height)}px`
+    await page.render({
+      canvasContext: canvas.getContext('2d'),
+      viewport,
+      transform: dpr === 1 ? undefined : [dpr, 0, 0, dpr, 0, 0],
+    }).promise
+    if (token !== generation) return
+
+    stageBody.querySelector('canvas')?.remove()
+    emptyEl.hidden = true
+    stageBody.prepend(canvas)
+    stageBody.scrollTop = 0
+    stageBody.scrollLeft = 0
+    zoomValue.textContent = zoomIndex === 1 ? '适合' : `${Math.round(ZOOMS[zoomIndex] * 100)}%`
+  }
+
+  function schedule() {
+    clearTimeout(timer)
+    timer = setTimeout(build, 260)
+  }
+
+  async function build() {
+    if (!items.length) {
+      clearPreview()
+      return
+    }
+    const token = ++generation
+    const per = currentPer()
+    const options = {
+      per,
+      cuts: document.getElementById('cut').checked,
+      stroke: document.getElementById('stroke').checked,
+      serial: document.getElementById('serial').checked,
+      margin: marginMm,
+    }
+    busyEl.hidden = false
+
+    try {
+      const result = await merge(options)
+      if (token !== generation) return
+
+      const blob = new Blob([result.bytes], { type: 'application/pdf' })
+      if (previewUrl) URL.revokeObjectURL(previewUrl)
+      previewUrl = URL.createObjectURL(blob)
+      setReady(true)
+      updateStats(result.pages)
+      pingUseCount()
+
+      const pdfjs = await getPdfjs()
+      if (token !== generation) return
+      if (previewLoading) previewLoading.destroy()
+      previewLoading = pdfjs.getDocument({
+        data: result.bytes.slice(0),
+        cMapUrl: '/pdfjs/cmaps/',
+        cMapPacked: true,
+        standardFontDataUrl: '/pdfjs/standard_fonts/',
+      })
+      previewDoc = await previewLoading.promise
+      if (token !== generation) return
+      pager.hidden = previewDoc.numPages <= 1
+      if (currentPage > previewDoc.numPages) currentPage = previewDoc.numPages
+      await drawPreviewPage(currentPage, token)
+    } catch (error) {
+      if (token === generation) notice(error.message || '合并失败，换几个文件试试')
+    } finally {
+      if (token === generation) busyEl.hidden = true
+    }
+  }
+
+  /* ---------- 下载与打印 ---------- */
+
+  downloadBtn.addEventListener('click', () => {
+    if (!previewUrl) return
+    const per = currentPer()
+    const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, '')
+    const link = document.createElement('a')
+    link.href = previewUrl
+    link.download = `发票合并_每页${per}张_${stamp}.pdf`
+    link.click()
+  })
+
+  /* ---------- 交互 ---------- */
+
+  const openPicker = () => input.click()
+  pickBtn.addEventListener('click', openPicker)
+  emptyAdd.addEventListener('click', openPicker)
+  input.addEventListener('change', () => {
+    addFiles(input.files)
+    input.value = ''
+  })
+
+  clearBtn.addEventListener('click', () => {
+    for (const item of [...items]) remove(items.indexOf(item))
+  })
+
+  prevPage.addEventListener('click', () => drawPreviewPage(currentPage - 1))
+  nextPage.addEventListener('click', () => drawPreviewPage(currentPage + 1))
+
+  const setZoom = (index) => {
+    zoomIndex = Math.min(ZOOMS.length - 1, Math.max(0, index))
+    zoomValue.textContent = zoomIndex === 1 ? '适合' : `${Math.round(ZOOMS[zoomIndex] * 100)}%`
+    if (previewDoc) drawPreviewPage(currentPage)
+  }
+  document.getElementById('zoomOut').addEventListener('click', () => setZoom(zoomIndex - 1))
+  document.getElementById('zoomIn').addEventListener('click', () => setZoom(zoomIndex + 1))
+
+  const setMargin = (value) => {
+    marginMm = Math.min(MARGIN_MAX, Math.max(MARGIN_MIN, value))
+    marginValue.textContent = `${marginMm} mm`
+    schedule()
+  }
+  document.getElementById('marginMinus').addEventListener('click', () => setMargin(marginMm - 1))
+  document.getElementById('marginPlus').addEventListener('click', () => setMargin(marginMm + 1))
+
+  document.querySelectorAll('input[name="per"], #cut, #stroke, #serial').forEach((el) => {
+    el.addEventListener('change', () => {
+      updateStats()
+      schedule()
+    })
+  })
+
+  /* 悬浮在张数选项上，显示一张 A4 的排法示例 */
+  const perTip = document.getElementById('perTip')
+  const perTipSheet = document.getElementById('perTipSheet')
+
+  function movePerTip(label) {
+    const count = Number(label.querySelector('input').value)
+    perTipSheet.dataset.per = String(count)
+    perTip.classList.toggle('is-landscape', count === 4)
+    perTip.hidden = false
+    const anchor = label.getBoundingClientRect()
+    const tip = perTip.getBoundingClientRect()
+    const left = Math.min(
+      Math.max(8, anchor.left + anchor.width / 2 - tip.width / 2),
+      window.innerWidth - tip.width - 8,
+    )
+    const above = anchor.top - tip.height - 8
+    const below = above < 8
+    perTip.style.left = `${Math.round(left)}px`
+    perTip.style.top = `${Math.round(below ? anchor.bottom + 8 : above)}px`
+    perTip.classList.toggle('is-below', below)
+  }
+  const hidePerTip = () => {
+    perTip.hidden = true
+  }
+  document.querySelectorAll('.per-grid label').forEach((label) => {
+    label.addEventListener('pointerenter', (event) => {
+      if (event.pointerType === 'mouse') movePerTip(label)
+    })
+    label.addEventListener('pointerleave', hidePerTip)
+  })
+  window.addEventListener('scroll', hidePerTip, true)
+
+  /* 拖文件到舞台任意位置都能添加 */
+  ;['dragenter', 'dragover'].forEach((type) => {
+    stage.addEventListener(type, (event) => {
+      if (!event.dataTransfer?.types?.includes('Files')) return
+      event.preventDefault()
+      stage.classList.add('is-over')
+    })
+  })
+  ;['dragleave', 'drop'].forEach((type) => {
+    stage.addEventListener(type, (event) => {
+      event.preventDefault()
+      stage.classList.remove('is-over')
+    })
+  })
+  stage.addEventListener('drop', (event) => {
+    if (event.dataTransfer?.files?.length) addFiles(event.dataTransfer.files)
+  })
+
+  /* 发票列表同样可以接收拖入的文件 */
+  const railRight = document.querySelector('.rail-right')
+  ;['dragenter', 'dragover'].forEach((type) => {
+    railRight.addEventListener(type, (event) => {
+      if (!event.dataTransfer?.types?.includes('Files')) return
+      event.preventDefault()
+      railRight.classList.add('is-over')
+    })
+  })
+  railRight.addEventListener('dragleave', (event) => {
+    if (railRight.contains(event.relatedTarget)) return
+    railRight.classList.remove('is-over')
+  })
+  railRight.addEventListener('drop', (event) => {
+    if (!event.dataTransfer?.files?.length) return
+    event.preventDefault()
+    railRight.classList.remove('is-over')
+    addFiles(event.dataTransfer.files)
+  })
+
+  /* Ctrl+V：粘贴在资源管理器复制的文件或剪贴板里的截图 */
+  document.addEventListener('paste', (event) => {
+    const files = [...(event.clipboardData?.items || [])]
+      .filter((item) => item.kind === 'file')
+      .map((item) => item.getAsFile())
+      .filter(Boolean)
+    if (!files.length) return
+    event.preventDefault()
+    addFiles(files)
+  })
+
+  /* 列表拖拽排序 */
+  const clearMarks = () =>
+    fileList.querySelectorAll('.drop-before, .drop-after').forEach((el) => el.classList.remove('drop-before', 'drop-after'))
+
+  fileList.addEventListener('dragstart', (event) => {
+    const row = event.target.closest('.file-row')
+    if (!row) return
+    dragId = Number(row.dataset.id)
+    row.classList.add('is-dragging')
+    event.dataTransfer.effectAllowed = 'move'
+    event.dataTransfer.setData('text/plain', String(dragId))
+  })
+
+  fileList.addEventListener('dragend', () => {
+    fileList.querySelector('.is-dragging')?.classList.remove('is-dragging')
+    clearMarks()
+    dragId = null
+  })
+
+  fileList.addEventListener('dragover', (event) => {
+    if (dragId == null) return
+    event.preventDefault()
+    const row = event.target.closest('.file-row')
+    clearMarks()
+    if (!row) return
+    const rect = row.getBoundingClientRect()
+    row.classList.add(event.clientY < rect.top + rect.height / 2 ? 'drop-before' : 'drop-after')
+  })
+
+  fileList.addEventListener('drop', (event) => {
+    if (dragId == null) return
+    event.preventDefault()
+    const row = event.target.closest('.file-row')
+    const from = items.findIndex((item) => item.id === dragId)
+    let target = items.length
+    if (row) {
+      const rect = row.getBoundingClientRect()
+      const over = items.findIndex((item) => item.id === Number(row.dataset.id))
+      target = event.clientY < rect.top + rect.height / 2 ? over : over + 1
+    }
+    if (from >= 0) {
+      const [moved] = items.splice(from, 1)
+      if (target > from) target -= 1
+      items.splice(target, 0, moved)
+      renderList()
+      schedule()
+    }
+    dragId = null
+    clearMarks()
+  })
+
+  let resizeTimer = 0
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer)
+    resizeTimer = setTimeout(() => {
+      if (previewDoc) drawPreviewPage(currentPage)
+    }, 180)
+  })
+
+  renderList()
+  setZoom(zoomIndex)
+  updateStats(0)
+</script>
+
+<style>
+  .app {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    height: 100svh;
+    background: var(--bg);
+  }
+
+  /* 顶栏 */
+  .appbar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    height: 60px;
+    padding: 0 18px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .narrow-hint {
+    display: none;
+  }
+  .use-count {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0;
+    color: var(--faint);
+    font-size: 15px;
+    white-space: nowrap;
+    transform: translate(-50%, -50%);
+  }
+  .use-count svg {
+    display: block;
+    width: 24px;
+    height: 24px;
+    flex: none;
+  }
+  .use-count b {
+    color: var(--danger);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .use-count .use-brand {
+    color: var(--primary);
+    font-size: inherit;
+  }
+  .use-count .use-unit {
+    font-size: inherit;
+  }
+  .use-count #useWho {
+    color: #6b46c1;
+    transition: opacity 180ms ease-out;
+  }
+  .use-count[hidden] {
+    display: none;
+  }
+  .app-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--ink);
+    font-size: 17px;
+    font-weight: 600;
+  }
+  .app-brand-text {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .free-badge {
+    display: inline-flex;
+    margin-top: -4px;
+  }
+  .free-badge svg {
+    display: block;
+    width: 18px;
+    height: auto;
+  }
+  .ghost-btn {
+    height: 34px;
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .ghost-btn:hover:not(:disabled) {
+    border-color: var(--border-strong);
+    color: var(--ink);
+  }
+  .ghost-btn:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .add-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 14px;
+    border: 1px solid var(--primary);
+    border-radius: var(--radius-sm);
+    background: var(--primary);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .add-btn:hover {
+    background: var(--primary-hover);
+  }
+
+  /* 三栏 */
+  .appbody {
+    display: grid;
+    grid-template-columns: 288px minmax(0, 1fr) 300px;
+    min-height: 0;
+  }
+  .rail {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background: var(--surface);
+  }
+  .rail-left {
+    border-right: 1px solid var(--border);
+  }
+  .rail-right {
+    border-left: 1px solid var(--border);
+  }
+  .rail-right.is-over {
+    background: #eef4ff;
+    box-shadow: inset 0 0 0 2px var(--primary);
+  }
+  .rail-scroll {
+    flex: 1;
+    min-height: 0;
+    padding: 14px;
+    overflow-y: auto;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .stat {
+    padding: 11px 4px 9px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    text-align: center;
+  }
+  .stat strong {
+    display: block;
+    color: var(--ink);
+    font-size: 21px;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+  .stat:nth-child(2) {
+    border-color: #d5e2fb;
+    background: #f4f8ff;
+  }
+  .stat:nth-child(2) strong {
+    color: var(--primary);
+  }
+  .stat span {
+    display: block;
+    margin-top: 6px;
+    color: var(--faint);
+    font-size: 10.5px;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+
+  .block {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+  .block h2 {
+    margin-bottom: 9px;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 650;
+  }
+
+  .per-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding: 3px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+  }
+  .per-grid label {
+    cursor: pointer;
+  }
+  .per-grid input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .per-grid span {
+    display: block;
+    padding: 7px 0;
+    border-radius: 5px;
+    color: var(--muted);
+    font-size: 12.5px;
+    text-align: center;
+    transition:
+      background var(--duration) var(--ease),
+      color var(--duration) var(--ease),
+      box-shadow var(--duration) var(--ease);
+  }
+  .per-grid label:hover span {
+    color: var(--ink);
+  }
+  .per-grid input:checked + span {
+    background: var(--primary);
+    color: #fff;
+    font-weight: 600;
+    box-shadow: 0 1px 3px rgba(9, 88, 217, 0.28);
+  }
+  .per-grid input:focus-visible + span {
+    outline: 2px solid var(--primary);
+    outline-offset: 1px;
+  }
+
+  /* 悬浮示例：一张 A4 里排几张 */
+  .per-tip {
+    position: fixed;
+    z-index: 60;
+    width: 78px;
+    padding: 5px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface);
+    box-shadow: 0 10px 24px rgba(16, 24, 40, 0.16);
+    pointer-events: none;
+  }
+  .per-tip[hidden] {
+    display: none;
+  }
+  .per-tip::after {
+    position: absolute;
+    bottom: -5px;
+    left: 50%;
+    width: 8px;
+    height: 8px;
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    content: '';
+    transform: translateX(-50%) rotate(45deg);
+  }
+  .per-tip.is-below::after {
+    top: -5px;
+    bottom: auto;
+    border: 0;
+    border-top: 1px solid var(--border);
+    border-left: 1px solid var(--border);
+  }
+  .per-tip-sheet {
+    display: grid;
+    gap: 2px;
+    padding: 4px;
+    aspect-ratio: 210 / 297;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    background: #fff;
+  }
+  .per-tip-sheet[data-per='1'] {
+    grid-template-rows: 1fr;
+  }
+  .per-tip-sheet[data-per='2'] {
+    grid-template-rows: repeat(2, 1fr);
+  }
+  .per-tip-sheet[data-per='3'] {
+    grid-template-rows: repeat(3, 1fr);
+  }
+  .per-tip-sheet[data-per='4'] {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    aspect-ratio: 297 / 210;
+  }
+  .per-tip.is-landscape {
+    width: 104px;
+  }
+  .per-tip-sheet i {
+    display: none;
+    border: 1px solid #c3d4f3;
+    border-radius: 1px;
+    background: #dfe9fc;
+  }
+  .per-tip-sheet[data-per='1'] i:nth-child(-n + 1),
+  .per-tip-sheet[data-per='2'] i:nth-child(-n + 2),
+  .per-tip-sheet[data-per='3'] i:nth-child(-n + 3),
+  .per-tip-sheet[data-per='4'] i:nth-child(-n + 4) {
+    display: block;
+  }
+
+  .cfg-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 7px 0;
+    color: var(--muted);
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+  .cfg-row input[type='checkbox'] {
+    position: relative;
+    flex: none;
+    width: 34px;
+    height: 20px;
+    appearance: none;
+    border-radius: 999px;
+    background: #dfe3ea;
+    cursor: pointer;
+    transition: background 150ms ease-out;
+  }
+  .cfg-row input[type='checkbox']::after {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.18);
+    content: '';
+    transition: transform 150ms ease-out;
+  }
+  .cfg-row input[type='checkbox']:checked {
+    background: var(--primary);
+  }
+  .cfg-row input[type='checkbox']:checked::after {
+    transform: translateX(14px);
+  }
+  .cfg-row input[type='checkbox']:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  .stepper {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+  }
+  .stepper button {
+    width: 26px;
+    height: 26px;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .stepper button:hover {
+    color: var(--ink);
+  }
+  .stepper output {
+    min-width: 46px;
+    color: var(--ink);
+    font-size: 12px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rail-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 14px;
+    border-top: 1px solid var(--border);
+  }
+  .rail-actions-right {
+    flex-direction: row;
+  }
+  .rail-actions-right .add-btn,
+  .rail-actions-right .ghost-btn {
+    height: 40px;
+  }
+  .rail-actions-right .add-btn {
+    flex: 1;
+  }
+  .rail-actions-top {
+    padding: 10px 14px;
+    border-top: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .sheet-btn {
+    height: 40px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .sheet-btn:hover:not(:disabled) {
+    border-color: var(--border-strong);
+    color: var(--ink);
+  }
+  .sheet-btn:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .sheet-btn-primary {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: #fff;
+    font-weight: 600;
+  }
+  .sheet-btn-primary:hover:not(:disabled) {
+    border-color: var(--primary-hover);
+    background: var(--primary-hover);
+    color: #fff;
+  }
+
+  /* 中间预览 */
+  .stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+  }
+  .page-arrow {
+    position: absolute;
+    top: 50%;
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.92);
+    color: var(--ink);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    transform: translateY(-50%);
+    box-shadow: 0 4px 14px rgba(16, 24, 40, 0.12);
+    transition:
+      border-color 150ms ease-out,
+      color 150ms ease-out,
+      opacity 150ms ease-out;
+  }
+  .page-arrow[hidden] {
+    display: none;
+  }
+  .page-arrow:hover:not(:disabled) {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+  .page-arrow:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+  .page-arrow-prev {
+    left: 16px;
+  }
+  .page-arrow-next {
+    right: 16px;
+  }
+  .stage-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    height: 52px;
+    padding: 0 18px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .stage.is-over .stage-body {
+    background-color: #e6edf9;
+  }
+  .stage-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    height: 52px;
+    padding: 0 18px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .stage-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    color: var(--muted);
+  }
+  .stage-title strong {
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .stage-title #stageHint {
+    overflow: hidden;
+    color: var(--faint);
+    font-size: 12.5px;
+    font-weight: 400;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .stage-title .paper-tag {
+    padding: 2px 7px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: var(--muted);
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+  .stage-title .paper-tag[hidden] {
+    display: none;
+  }
+  .zoom {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+  }
+  .zoom button {
+    width: 30px;
+    height: 30px;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .zoom button:hover {
+    color: var(--ink);
+  }
+  .zoom output {
+    min-width: 48px;
+    color: var(--ink);
+    font-size: 12px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stage-body {
+    position: relative;
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    padding: 20px;
+    overflow: auto;
+    background-color: #eef1f5;
+    background-image: radial-gradient(rgba(16, 24, 40, 0.055) 1px, transparent 1px);
+    background-size: 16px 16px;
+  }
+  .stage-body :global(canvas) {
+    display: block;
+    height: auto;
+    margin: auto;
+    background: #fff;
+    box-shadow: 0 8px 26px rgba(16, 24, 40, 0.14);
+  }
+
+  .empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: auto;
+    text-align: center;
+  }
+  .empty[hidden] {
+    display: none;
+  }
+  .empty-add {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 104px;
+    height: 104px;
+    margin-bottom: 20px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--primary);
+    cursor: pointer;
+    transition: transform 150ms ease-out;
+  }
+  .empty-add:hover {
+    transform: translateY(-2px);
+  }
+  .empty-add:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+  }
+  .empty h2 {
+    color: var(--ink);
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .empty p {
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.7;
+  }
+  .empty-app {
+    margin-top: 16px;
+    font-size: 13.5px;
+  }
+  .empty-app a {
+    color: var(--primary);
+  }
+
+  .busy {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: rgba(238, 241, 245, 0.7);
+    color: var(--muted);
+    font-size: 12.5px;
+  }
+  .busy[hidden] {
+    display: none;
+  }
+  .spinner {
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(9, 88, 217, 0.25);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin 700ms linear infinite;
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .spinner {
+      animation-duration: 2s;
+    }
+  }
+
+  .stage-foot {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 42px;
+    padding: 0 18px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .pager {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  .pager[hidden] {
+    display: none;
+  }
+  .notice {
+    color: #b42318;
+    font-size: 12px;
+  }
+  .notice[hidden] {
+    display: none;
+  }
+
+  /* 右栏发票列表 */
+  .rail-head {
+    padding: 14px 14px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .rail-head h2 {
+    color: var(--ink);
+    font-size: 13.5px;
+    font-weight: 650;
+  }
+  .rail-head p {
+    margin-top: 3px;
+    color: var(--faint);
+    font-size: 11.5px;
+  }
+  .list-empty {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    color: var(--faint);
+    font-size: 12.5px;
+  }
+  .list-empty[hidden] {
+    display: none;
+  }
+  .file-list {
+    flex: 1;
+    min-height: 0;
+    margin: 0;
+    padding: 8px;
+    overflow-y: auto;
+    list-style: none;
+  }
+  .file-list[hidden] {
+    display: none;
+  }
+  .file-list :global(.file-row) {
+    position: relative;
+    display: grid;
+    grid-template-columns: 38px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 9px;
+    padding: 7px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    cursor: grab;
+  }
+  .file-list :global(.file-row):hover {
+    border-color: var(--border);
+    background: var(--bg);
+  }
+  .file-list :global(.file-row.is-dragging) {
+    opacity: 0.4;
+  }
+  .file-list :global(.file-row.drop-before)::before,
+  .file-list :global(.file-row.drop-after)::after {
+    position: absolute;
+    right: 6px;
+    left: 6px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--primary);
+    content: '';
+  }
+  .file-list :global(.file-row.drop-before)::before {
+    top: -2px;
+  }
+  .file-list :global(.file-row.drop-after)::after {
+    bottom: -2px;
+  }
+  :global(.file-thumb) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 50px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: #fff;
+  }
+  :global(.file-thumb img) {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  :global(.file-main) {
+    min-width: 0;
+  }
+  :global(.file-main strong) {
+    display: block;
+    overflow: hidden;
+    color: var(--ink);
+    font-size: 12.5px;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  :global(.file-main span) {
+    display: block;
+    margin-top: 2px;
+    color: var(--faint);
+    font-size: 11px;
+  }
+  :global(.file-tools) {
+    display: flex;
+    gap: 1px;
+    opacity: 0;
+    transition: opacity 120ms ease-out;
+  }
+  .file-list :global(.file-row):hover :global(.file-tools),
+  .file-list :global(.file-row):focus-within :global(.file-tools) {
+    opacity: 1;
+  }
+  :global(.file-tools button) {
+    width: 20px;
+    height: 20px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 10.5px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  :global(.file-tools button):disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+  .list-hint {
+    margin: 0;
+    padding: 8px 14px 12px;
+    border-top: 1px solid var(--border);
+    color: var(--faint);
+    font-size: 11px;
+  }
+  .list-hint[hidden] {
+    display: none;
+  }
+
+  .appfoot {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 12px;
+    height: 34px;
+    padding: 0 18px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--faint);
+    font-size: 11px;
+  }
+  .foot-privacy {
+    color: var(--primary);
+    text-align: center;
+  }
+
+  @media (max-width: 1120px) {
+    .appbody {
+      grid-template-columns: 260px minmax(0, 1fr) 260px;
+    }
+  }
+  @media (max-width: 1120px) {
+    .use-count {
+      display: none;
+    }
+  }
+  @media (max-width: 900px) {
+    .narrow-hint {
+      display: block;
+      margin: 0;
+      padding: 8px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--faint);
+      font-size: 12px;
+      text-align: center;
+    }
+    .app {
+      height: auto;
+    }
+    .appbody {
+      grid-template-columns: 1fr;
+    }
+    .rail-left,
+    .rail-right {
+      border: 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .stage-body {
+      min-height: 380px;
+    }
+    .appfoot {
+      grid-template-columns: 1fr;
+      height: auto;
+      padding: 10px 16px;
+      gap: 4px;
+      text-align: center;
+    }
+    .foot-spacer {
+      display: none;
+    }
+  }
+</style>

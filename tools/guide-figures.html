@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>发票指南配图</title>
+<style>
+  :root {
+    --blue: #0958d9;
+    --blue-soft: #e8f1ff;
+    --ink: #0f172a;
+    --muted: #475569;
+    --faint: #64748b;
+    --line: #dfe7f3;
+    --bg: #f7faff;
+    --green: #047857;
+    --green-soft: #ecfdf5;
+    --amber: #b45309;
+    --amber-soft: #fffbeb;
+    --red: #b42318;
+    --red-soft: #fef2f2;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 1200px; height: 675px; overflow: hidden; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .fig { display: none; position: relative; width: 1200px; height: 675px; padding: 52px 64px; overflow: hidden; }
+  .fig.on { display: block; }
+  .fig::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(rgba(15,23,42,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(15,23,42,.035) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(70% 75% at 50% 35%, #000 20%, transparent 100%);
+    pointer-events: none;
+  }
+  .brand { position: relative; display: flex; align-items: center; gap: 9px; color: var(--faint); font-size: 14px; font-weight: 600; letter-spacing: .02em; }
+  .brand i { width: 9px; height: 9px; border-radius: 50%; background: var(--blue); box-shadow: 0 0 0 5px rgba(9,88,217,.1); }
+  h1 { position: relative; margin: 22px 0 0; max-width: 900px; font-size: 46px; line-height: 1.12; letter-spacing: -.035em; font-weight: 700; }
+  .lead { position: relative; margin: 12px 0 0; color: var(--muted); font-size: 19px; line-height: 1.6; }
+  .muted { color: var(--faint); }
+  .row { position: relative; display: flex; align-items: center; gap: 18px; margin-top: 40px; }
+  .panel { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 16px; background: #fff; padding: 22px 24px; box-shadow: 0 16px 40px -28px rgba(15,23,42,.28); }
+  .panel b { display: block; font-size: 20px; }
+  .panel span { display: block; margin-top: 5px; color: var(--faint); font-size: 13px; }
+  .arrow { flex: none; color: var(--blue); font-size: 26px; font-weight: 700; }
+  .chip { display: inline-flex; align-items: center; padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--muted); font-size: 13px; white-space: nowrap; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .foot { position: absolute; left: 64px; right: 64px; bottom: 40px; display: flex; align-items: center; justify-content: space-between; color: var(--faint); font-size: 13px; }
+  .foot em { font-style: normal; color: var(--blue); }
+  .globe { width: 64px; height: 64px; margin-bottom: 14px; color: var(--blue); }
+  .mini { margin-top: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .mini div { height: 52px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); padding: 8px 10px; }
+  .mini div b { display: block; font-size: 12px; }
+  .mini div span { display: block; margin-top: 4px; color: var(--faint); font-size: 10px; }
+  .cols { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 38px; }
+  .col { border: 1px solid var(--line); border-radius: 14px; background: #fff; padding: 20px; }
+  .col h3 { margin: 0; font-size: 18px; }
+  .col p { margin: 8px 0 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+  .tag { display: inline-flex; margin-top: 14px; padding: 4px 8px; border-radius: 5px; font-size: 11px; font-weight: 700; }
+  .tag.blue { color: var(--blue); background: var(--blue-soft); }
+  .tag.green { color: var(--green); background: var(--green-soft); }
+  .tag.amber { color: var(--amber); background: var(--amber-soft); }
+  .timeline { position: relative; margin-top: 34px; height: 82px; border-top: 2px solid var(--line); display: flex; justify-content: space-between; }
+  .timeline div { position: relative; padding-top: 18px; color: var(--muted); font-size: 13px; }
+  .timeline div::before { content: ""; position: absolute; top: -8px; left: 0; width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 3px solid var(--blue); }
+  .timeline b { display: block; color: var(--ink); font-size: 15px; }
+  .invoice { position: relative; border: 2px solid #d7a3a3; border-radius: 10px; background: #fff; padding: 18px 20px; color: #7f1d1d; }
+  .invoice .ttl { text-align: center; font-weight: 700; font-size: 18px; letter-spacing: .12em; }
+  .invoice .meta { display: flex; justify-content: space-between; margin-top: 8px; font-size: 10px; color: #8a4a4a; }
+  .invoice .line { height: 1px; background: #e8caca; margin: 12px 0; }
+  .invoice .cell { display: flex; justify-content: space-between; font-size: 11px; color: #7f1d1d; padding: 5px 0; border-bottom: 1px solid #f0dada; }
+  .callout { position: absolute; z-index: 2; padding: 6px 10px; border-radius: 6px; background: #fff; border: 1px solid var(--line); color: var(--ink); font-size: 11px; font-weight: 600; box-shadow: 0 8px 20px -12px rgba(15,23,42,.3); white-space: nowrap; }
+  .callout::before { content: ""; position: absolute; width: 8px; height: 8px; background: #fff; border-left: 1px solid var(--line); border-bottom: 1px solid var(--line); transform: rotate(45deg); }
+  .callout.left::before { left: -5px; top: 50%; margin-top: -4px; transform: rotate(45deg); }
+  .callout.bottom::before { bottom: -5px; left: 18px; }
+  .steps { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 40px; }
+  .step { border: 1px solid var(--line); border-radius: 14px; background: #fff; padding: 18px; }
+  .step span { display: inline-flex; width: 26px; height: 26px; align-items: center; justify-content: center; border-radius: 50%; background: var(--blue); color: #fff; font-size: 13px; font-weight: 700; }
+  .step b { display: block; margin-top: 12px; font-size: 15px; }
+  .step p { margin: 6px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+  .result { position: relative; display: flex; gap: 10px; margin-top: 20px; }
+  .result div { flex: 1; padding: 12px 14px; border-radius: 10px; font-size: 12px; font-weight: 600; }
+  .ok { color: var(--green); background: var(--green-soft); border: 1px solid #a7f3d0; }
+  .bad { color: var(--amber); background: var(--amber-soft); border: 1px solid #fde68a; }
+  .sheet { position: relative; width: 300px; height: 390px; border: 1px solid var(--line); border-radius: 4px; background: #fff; box-shadow: 0 18px 40px -26px rgba(15,23,42,.35); padding: 18px; }
+  .sheet .bar { height: 8px; border-radius: 4px; background: #e2e8f0; margin-top: 9px; }
+  .sheet .bar.short { width: 60%; }
+  .sheet .qr { width: 54px; height: 54px; margin-top: 16px; background: conic-gradient(#111 25%, transparent 0 50%, #111 0 75%, transparent 0) 0 0/9px 9px; border: 1px solid #ddd; }
+  .sheet.dark .bar { background: #cbd5e1; }
+  .folders { position: relative; margin-top: 38px; display: grid; grid-template-columns: 1.1fr .9fr; gap: 24px; }
+  .tree { border: 1px solid var(--line); border-radius: 14px; background: #fff; padding: 20px 24px; font-size: 14px; line-height: 2; color: var(--muted); }
+  .tree b { color: var(--ink); }
+  .tree .ind { padding-left: 22px; }
+  .tree .ind2 { padding-left: 44px; }
+  .file { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 18px 20px; }
+  .file code { display: block; margin-top: 10px; padding: 12px; border-radius: 8px; background: var(--bg); color: var(--blue); font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+
+<section class="fig on" data-fig="1">
+  <div class="brand"><i></i>发票匣子 · 发票指南</div>
+  <h1>人在海外，发票还在国内系统里</h1>
+  <p class="lead">邮箱收附件、本机核对、A4 打印，三步把票交出去。</p>
+  <div class="row">
+    <div class="panel">
+      <svg class="globe" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><circle cx="32" cy="32" r="24"/><path d="M8 32h48M32 8c8 7 12 15 12 24S40 49 32 56c-8-7-12-15-12-24S24 15 32 8Z"/></svg>
+      <b>海外邮箱</b><span>Gmail / Outlook / 企业邮箱</span>
+    </div>
+    <div class="arrow">→</div>
+    <div class="panel" style="flex:1.35">
+      <b>本机发票库</b><span>附件只落到这台电脑</span>
+      <div class="mini">
+        <div><b>PDF / OFD</b><span>票面预览</span></div>
+        <div><b>XML</b><span>字段核对</span></div>
+      </div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="panel" style="flex:.8">
+      <b>交单</b>
+      <div class="chips" style="margin-top:12px"><span class="chip">A4 打印</span><span class="chip">报销单</span></div>
+    </div>
+  </div>
+  <div class="foot"><span>时差不用等：手动提取，点一次收一次</span><span><em>网络不稳时</em> 先下载附件，再拖进发票库</span></div>
+</section>
+
+<section class="fig" data-fig="2">
+  <div class="brand"><i></i>发票匣子 · 发票指南</div>
+  <h1>三个叫法，说的是什么</h1>
+  <p class="lead">“全电发票”是早期试点叫法，“数电票”是现在的官方简称；“电子发票”是更大的统称。</p>
+  <div class="cols">
+    <div class="col"><h3>电子发票</h3><p>所有以电子形式存在的发票的统称。PDF、OFD、XML 都可能是它的载体。</p><span class="tag blue">统称</span></div>
+    <div class="col"><h3>数电票</h3><p>全面数字化的电子发票。20 位发票号码，全国统一赋码，2024 年 12 月起全国推广。</p><span class="tag green">现行官方叫法</span></div>
+    <div class="col"><h3>全电发票</h3><p>早期试点阶段的常用叫法，后来官方统一为“数电发票”。不是另一种发票。</p><span class="tag amber">旧称</span></div>
+  </div>
+  <div class="timeline">
+    <div><b>2021</b>部分省市试点</div>
+    <div><b>2024.12</b>全国正式推广</div>
+    <div><b>现在</b>看票面号码和版式</div>
+  </div>
+  <div class="foot"><span>依据：国家税务总局公告 2024 年第 11 号</span><span>票面是 PDF 还是 OFD，不改变发票类别</span></div>
+</section>
+
+<section class="fig" data-fig="3">
+  <div class="brand"><i></i>发票匣子 · 发票指南</div>
+  <h1>三个号码，别再看错</h1>
+  <p class="lead">数电票只有 20 位发票号码；发票代码、校验码是传统票面的概念。</p>
+  <div style="position:relative;margin-top:34px;display:flex;gap:28px;align-items:flex-start">
+    <div class="invoice" style="width:560px">
+      <div class="ttl">电子发票（普通发票）</div>
+      <div class="meta"><span>发票号码：00000000000000000001</span><span>开票日期：2026-10-26</span></div>
+      <div class="line"></div>
+      <div class="cell"><span>购买方</span><span>某某科技有限公司</span></div>
+      <div class="cell"><span>项目</span><span>网约车客运服务</span></div>
+      <div class="cell"><span>价税合计</span><span>¥168.51</span></div>
+      <div class="line"></div>
+      <div class="meta"><span>20 位号码：年度 + 区域 + 渠道 + 顺序码</span><span>没有发票代码 / 校验码</span></div>
+    </div>
+    <div style="flex:1;display:grid;gap:12px">
+      <div class="panel" style="padding:16px 18px"><b>20 位发票号码</b><span>数电票唯一编号，查验和查重都先看它</span></div>
+      <div class="panel" style="padding:16px 18px"><b>发票代码</b><span>传统纸质/纸电票使用；数电票已取消</span></div>
+      <div class="panel" style="padding:16px 18px"><b>校验码</b><span>部分传统票种有；数电票没有</span></div>
+    </div>
+  </div>
+  <div class="foot"><span>看票面左上/右上角的号码，不要拿订单号当发票号码</span><span>识别错一位，查重和查验都会失败</span></div>
+</section>
+
+<section class="fig" data-fig="4">
+  <div class="brand"><i></i>发票匣子 · 发票指南</div>
+  <h1>查验不是只看号码</h1>
+  <p class="lead">全国增值税发票查验平台，数电票要填号码、开票日期、价税合计和验证码。</p>
+  <div class="steps">
+    <div class="step"><span>1</span><b>打开平台</b><p>inv-veri.chinatax.gov.cn，首次按提示装根证书</p></div>
+    <div class="step"><span>2</span><b>填四项</b><p>20 位号码、开票日期、价税合计、验证码</p></div>
+    <div class="step"><span>3</span><b>点查验</b><p>核对购买方、销售方、金额、税额</p></div>
+    <div class="step"><span>4</span><b>看结果</b><p>一致 / 不一致 / 查无此票，分别处理</p></div>
+  </div>
+  <div class="result">
+    <div class="ok">✓ 信息一致：票面、金额、购销方都能对上</div>
+    <div class="bad">! 查无此票：先核对号码和日期，再联系开票方</div>
+  </div>
+  <div class="foot"><span>查验记录可以截图留档，但不要替代发票原件</span><span>平台每天有查验次数限制，别反复刷</span></div>
+</section>
+
+<section class="fig" data-fig="5">
+  <div class="brand"><i></i>发票匣子 · 发票指南</div>
+  <h1>红冲不是再开一张</h1>
+  <p class="lead">数电票没有“作废”概念；开错了，用红字发票冲掉，原票和红票要成对看。</p>
+  <div style="position:relative;margin-top:36px;display:flex;align-items:center;gap:22px">
+    <div class="invoice" style="flex:1"><div class="ttl">蓝字发票</div><div class="meta"><span>金额 ¥168.51</span><span>已入账</span></div><div class="line"></div><div class="cell"><span>状态</span><span>正常</span></div></div>
+    <div class="arrow">→</div>
+    <div class="invoice" style="flex:1;border-color:#f0b4b4;background:#fffafa"><div class="ttl" style="color:#b42318">红字发票</div><div class="meta"><span>金额 −¥168.51</span><span>冲销原票</span></div><div class="line"></div><div class="cell"><span>状态</span><span>红冲</span></div></div>
+    <div style="flex:1;display:grid;gap:10px">
+      <div class="panel" style="padding:14px 16px"><b>未确认用途</b><span>开票方发起确认单，可直接开红票</span></div>
+      <div class="panel" style="padding:14px 16px"><b>已确认用途</b><span>双方确认后开红票；确认单 72 小时未确认自动作废</span></div>
+    </div>
+  </div>
+  <div class="foot"><span>报销时不要把蓝票和红票当成两笔费用</span><span>已报销的原票，按公司财务流程冲账</span></div>
+</section>
+
+<section class="fig" data-fig="6">
+  <div class="brand"><i></i>发票匣子 · 发票指南</div>
+  <h1>跨年不是改日期</h1>
+  <p class="lead">费用归属看业务发生时间，不看发票哪天到；能不能扣、怎么扣，要分开看。</p>
+  <div class="timeline" style="margin-top:64px">
+    <div><b>12 月</b>费用实际发生</div>
+    <div><b>次年 1 月</b>报销、入账</div>
+    <div><b>5 月 31 日前</b>汇算清缴前取得凭证</div>
+    <div><b>以后年度</b>追补扣除，一般不超过 5 年</div>
+  </div>
+  <div class="cols" style="grid-template-columns:repeat(3,1fr);margin-top:50px">
+    <div class="col"><h3>会计</h3><p>按权责发生制归属期间；跨年入账通常走“以前年度损益调整”。</p></div>
+    <div class="col"><h3>企业所得税</h3><p>汇算清缴前取得合规凭证，可在发生年度扣除；以前年度未扣的，追补一般不超过 5 年。</p></div>
+    <div class="col"><h3>报销制度</h3><p>公司自己的截止日、审批流程，往往比税法更直接。先看制度。</p></div>
+  </div>
+  <div class="foot"><span>依据：国家税务总局公告 2011 年第 34 号、2018 年第 28 号</span><span>不要为了赶报销改发票日期</span></div>
+</section>
+
+<section class="fig" data-fig="7">
+  <div class="brand"><i></i>发票匣子 · 发票指南</div>
+  <h1>能看清，比彩色更重要</h1>
+  <p class="lead">电子发票打印件能不能用，关键在票面完整、二维码可读、金额清晰，不在黑白还是彩色。</p>
+  <div style="position:relative;margin-top:34px;display:flex;gap:26px;align-items:flex-end">
+    <div class="sheet dark"><div class="bar"></div><div class="bar short"></div><div class="qr"></div><div class="bar" style="margin-top:22px"></div><div class="bar"></div><div class="bar short"></div></div>
+    <div class="sheet"><div class="bar"></div><div class="bar short"></div><div class="qr" style="background:conic-gradient(#b42318 25%, transparent 0 50%, #b42318 0 75%, transparent 0) 0 0/9px 9px"></div><div class="bar" style="margin-top:22px"></div><div class="bar"></div><div class="bar short"></div></div>
+    <div style="flex:1;display:grid;gap:10px;padding-bottom:10px">
+      <div class="panel" style="padding:14px 16px"><b>黑白</b><span>票面清楚、二维码能扫，通常就可以</span></div>
+      <div class="panel" style="padding:14px 16px"><b>彩色</b><span>红章、二维码更醒目，但不是效力前提</span></div>
+      <div class="panel" style="padding:14px 16px"><b>设置</b><span>A4、100%、实际大小；不要“适合页面”</span></div>
+    </div>
+  </div>
+  <div class="foot"><span>打印前先看预览：号码、金额、二维码有没有被截断</span><span>财务另有要求的，按财务要求</span></div>
+</section>
+
+<section class="fig" data-fig="8">
+  <div class="brand"><i></i>发票匣子 · 发票指南</div>
+  <h1>文件名，是给未来的自己看的</h1>
+  <p class="lead">归档不靠记忆。统一命名、按年月分目录，再留一份异盘备份。</p>
+  <div class="folders">
+    <div class="tree">
+      <b>发票归档 /</b>
+      <div class="ind"><b>2026 /</b></div>
+      <div class="ind2">10 月 /</div>
+      <div class="ind2">11 月 /</div>
+      <div class="ind"><b>2026 / 报销单 /</b></div>
+      <div class="ind2">2026-09-30_差旅.pdf</div>
+      <div class="ind"><b>备份 /</b></div>
+      <div class="ind2">2026-12-08 /</div>
+    </div>
+    <div class="file">
+      <b>命名模板</b>
+      <code>20261026_某某科技_168.51_000001.pdf</code>
+      <p class="lead" style="font-size:13px;margin-top:14px">日期_销售方_金额_号码后 6 位。不要用“新建文件夹”“最终版”。</p>
+      <div class="chips" style="margin-top:14px"><span class="chip">原件</span><span class="chip">合并件</span><span class="chip">异盘备份</span></div>
+    </div>
+  </div>
+  <div class="foot"><span>会计凭证、账簿等主要档案最低 30 年；辅助资料一般 10 年</span><span>具体以公司财务和档案制度为准</span></div>
+</section>
+<section class="fig" data-fig="9">
+  <div class="brand"><i></i>发票匣子 · 发票指南</div>
+  <h1>类别看业务实质，不看销售方</h1>
+  <p class="lead">同一张“某某服务有限公司”的票，可能是交通、住宿，也可能是办公用品。</p>
+  <div class="cols" style="grid-template-columns:repeat(5,1fr);gap:10px;margin-top:34px">
+    <div class="col" style="padding:16px"><h3 style="font-size:16px">交通</h3><p style="font-size:12px">打车、地铁、火车、飞机、过路费</p></div>
+    <div class="col" style="padding:16px"><h3 style="font-size:16px">住宿</h3><p style="font-size:12px">酒店、民宿、招待所</p></div>
+    <div class="col" style="padding:16px"><h3 style="font-size:16px">餐饮</h3><p style="font-size:12px">工作餐、会议用餐、出差餐费</p></div>
+    <div class="col" style="padding:16px"><h3 style="font-size:16px">通讯</h3><p style="font-size:12px">手机费、宽带、电话费</p></div>
+    <div class="col" style="padding:16px"><h3 style="font-size:16px">商品</h3><p style="font-size:12px">办公用品、耗材、设备</p></div>
+  </div>
+  <div class="result" style="margin-top:26px">
+    <div class="ok">✓ 为什么花：出差 / 日常办公 / 客户招待</div>
+    <div class="bad">! 拿不准：先看事由，再问财务</div>
+  </div>
+  <div class="foot"><span>先问：为什么花、花在什么场景、公司科目怎么定义</span><span>拿不准就问财务，别随手选一个</span></div>
+</section>
+
+<section class="fig" data-fig="10">
+  <div class="brand"><i></i>发票匣子 · 发票指南</div>
+  <h1>差旅报销，按顺序来</h1>
+  <p class="lead">出发前建计划、途中收票、回来核对归集，最后打印归档。</p>
+  <div class="steps" style="grid-template-columns:repeat(5,1fr);gap:10px;margin-top:38px">
+    <div class="step"><span>1</span><b>建计划</b><p>起止日期、目的地、事由</p></div>
+    <div class="step"><span>2</span><b>途中收票</b><p>机票、酒店、打车、餐饮</p></div>
+    <div class="step"><span>3</span><b>核对</b><p>抬头、税号、日期、重复</p></div>
+    <div class="step"><span>4</span><b>报销单</b><p>勾选归集，金额自动汇总</p></div>
+    <div class="step"><span>5</span><b>打印归档</b><p>A4 合并、裁切、留原件</p></div>
+  </div>
+  <div class="result" style="margin-top:26px">
+    <div class="ok">✓ 顺序对了，票不会太乱</div>
+    <div class="bad">! 常见退回：缺行程单、抬头错、日期对不上</div>
+  </div>
+  <div class="foot"><span>先计划，再收票；先核对，再归集；先预览，再打印</span><span>行程单只报一段时，先裁剪再合并</span></div>
+</section>
+
+<section class="fig" data-fig="11">
+  <div class="brand"><i></i>发票匣子 · 发票指南</div>
+  <h1>发票丢了，先别急着重开</h1>
+  <p class="lead">电子文件、打印件、纸质原票，三种“丢失”处理方式不同。</p>
+  <div class="cols" style="margin-top:38px">
+    <div class="col"><h3>电子文件丢了</h3><p>回开票平台、邮箱、税务数字账户重新下载；让销售方重发原文件，不要重开新票。</p><span class="tag green">优先重新下载</span></div>
+    <div class="col"><h3>纸质原票丢了</h3><p>按公司财务和当地规则处理：情况说明、复印件、查验记录、付款凭证，别伪造或找“代开”。</p><span class="tag amber">按财务流程</span></div>
+    <div class="col"><h3>只想补打印</h3><p>电子件还在就重新打印：A4、100%、实际大小；已报销的票标注“重复打印”。</p><span class="tag blue">打印件可补</span></div>
+  </div>
+  <div class="result" style="margin-top:26px">
+    <div class="ok">✓ 能重新下载，就不要重新开票</div>
+    <div class="bad">! 当天下载、按年月归档、异盘备份</div>
+  </div>
+  <div class="foot"><span>能重新下载，就不要重新开票；能补打印，就不要补开票</span><span>当天下载、按年月归档、定期备份</span></div>
+</section>
+
+<section class="fig" data-fig="12">
+  <div class="brand"><i></i>发票匣子 · 发票指南</div>
+  <h1>一个主体，一套票据</h1>
+  <p class="lead">母公司、子公司、项目公司各有名称和税号，不要因为“都是自己公司”就混用。</p>
+  <div class="row" style="margin-top:40px;align-items:stretch">
+    <div class="panel"><b>A 公司</b><span>抬头 / 税号 / 报销单 / 归档</span><div class="chips" style="margin-top:14px"><span class="chip">A 公司报销单</span></div></div>
+    <div class="arrow">→</div>
+    <div class="panel"><b>B 公司</b><span>抬头 / 税号 / 报销单 / 归档</span><div class="chips" style="margin-top:14px"><span class="chip">B 公司报销单</span></div></div>
+    <div class="arrow">→</div>
+    <div class="panel" style="flex:.9"><b>不要混装</b><span>合计、审批、归档都会乱</span></div>
+  </div>
+  <div class="result" style="margin-top:26px">
+    <div class="ok">✓ 检查顺序：主体 → 抬头 → 报销单 → 归档</div>
+    <div class="bad">! 一张报销单不要混两个主体</div>
+  </div>
+  <div class="foot"><span>先确认费用属于哪个主体，再看票开给谁</span><span>分公司有独立税号时，不能直接用总公司抬头</span></div>
+</section>
+
+<section class="fig" data-fig="13">
+  <div class="brand"><i></i>发票匣子 · 发票指南</div>
+  <h1>Excel 什么时候开始不够用</h1>
+  <p class="lead">少量发票，表格够用；票一多、要查重、要合并打印，维护成本会快速上升。</p>
+  <div class="cols" style="grid-template-columns:1fr 1fr;margin-top:36px">
+    <div class="col"><h3>Excel 擅长</h3><p>记录、筛选、公式、少量发票；不用装新软件，字段自己定。</p><span class="tag green">十几张/月够用</span></div>
+    <div class="col"><h3>开始吃力</h3><p>50 张以上、多格式、要查重、要合并打印、要交接和审计时，表格维护成本高。</p><span class="tag amber">考虑专用工具</span></div>
+  </div>
+  <div class="result" style="margin-top:24px">
+    <div class="ok">✓ 记录和计算：Excel 很稳</div>
+    <div class="bad">! 文件、票面、打印、状态：表格不擅长</div>
+  </div>
+  <div class="foot"><span>不是 Excel 不好，是工具边界不同</span><span>换工具前先统一字段、补全号码、备份附件</span></div>
+</section>
+
+<section class="fig" data-fig="14">
+  <div class="brand"><i></i>发票匣子 · 发票指南</div>
+  <h1>贴票：只涂边缘，别盖住票面</h1>
+  <p class="lead">裁切线裁开、按报销单顺序排好，胶水涂在边缘；二维码、金额、号码要露出来。</p>
+  <div style="position:relative;margin-top:34px;display:flex;gap:30px;align-items:flex-start">
+    <div style="position:relative;width:360px;height:430px;background:#fff;border:1px solid var(--line);border-radius:4px;box-shadow:0 18px 40px -26px rgba(15,23,42,.35);padding:14px">
+      <div style="height:1px;border-top:1px dashed #b9c4d6;margin:8px 0 14px"></div>
+      <div style="border:2px solid #d7a3a3;border-radius:4px;padding:10px;height:150px;position:relative">
+        <div style="font-size:10px;color:#7f1d1d;font-weight:700;text-align:center">电子发票（普通发票）</div>
+        <div style="margin-top:8px;height:8px;background:#f1f1f1"></div>
+        <div style="margin-top:6px;height:8px;background:#f1f1f1;width:70%"></div>
+        <div style="position:absolute;right:10px;top:42px;width:42px;height:42px;background:conic-gradient(#b42318 25%,transparent 0 50%,#b42318 0 75%,transparent 0) 0 0/7px 7px;border:1px solid #ddd"></div>
+        <div style="position:absolute;left:10px;top:4px;right:0;height:5px;background:rgba(9,88,217,.18)"></div>
+      </div>
+      <div style="height:1px;border-top:1px dashed #b9c4d6;margin:14px 0"></div>
+      <div style="border:2px solid #d7a3a3;border-radius:4px;padding:10px;height:150px;position:relative">
+        <div style="font-size:10px;color:#7f1d1d;font-weight:700;text-align:center">电子发票（普通发票）</div>
+        <div style="margin-top:8px;height:8px;background:#f1f1f1"></div>
+        <div style="margin-top:6px;height:8px;background:#f1f1f1;width:70%"></div>
+        <div style="position:absolute;left:10px;top:4px;right:0;height:5px;background:rgba(9,88,217,.18)"></div>
+      </div>
+    </div>
+    <div style="flex:1;display:grid;gap:10px;padding-top:6px">
+      <div class="panel" style="padding:14px 16px"><b>涂胶区</b><span>上边或左边，窄窄一条就够</span></div>
+      <div class="panel" style="padding:14px 16px"><b>不要盖</b><span>二维码、金额、发票号码、开票日期</span></div>
+      <div class="panel" style="padding:14px 16px"><b>顺序</b><span>和报销单明细一致，附件放最后</span></div>
+      <div class="panel" style="padding:14px 16px"><b>装订</b><span>左上角或左侧，别压住票面</span></div>
+    </div>
+  </div>
+  <div class="foot"><span>先裁切，再排序，再涂边胶，最后装订</span><span>贴之前拍一张完整底单，电子件也要留</span></div>
+</section>
+
+<section class="fig" data-fig="15">
+  <div class="brand"><i></i>发票匣子 · 发票指南</div>
+  <h1>本地还是云端，不是谁更高级</h1>
+  <p class="lead">本地控制强、备份靠自己；云端跨设备方便、数据在服务商那里。按使用场景选。</p>
+  <div class="cols" style="grid-template-columns:1fr 1fr;margin-top:36px">
+    <div class="col"><h3>本地软件</h3><p>数据在自己电脑；断网可用；不上传票面；备份、换电脑、磁盘安全自己负责；多人协作弱。</p><span class="tag blue">单机 / 在意不上传</span></div>
+    <div class="col"><h3>云软件</h3><p>账号访问；跨设备、多人共享；服务商负责备份和可用性；订阅制；数据在第三方服务器。</p><span class="tag green">协作 / 跨设备</span></div>
+  </div>
+  <div class="result" style="margin-top:24px">
+    <div class="ok">✓ 一个人用、愿意备份 → 本地优先</div>
+    <div class="bad">! 多人用、经常换设备 → 云优先</div>
+  </div>
+  <div class="foot"><span>混合做法：本地存原件，云端只放汇总或脱敏件</span><span>选云之前先看导出、删除和数据所在地</span></div>
+</section>
+
+
+<script>
+  const n = new URLSearchParams(location.search).get('fig') || '1';
+  document.querySelectorAll('.fig').forEach((el) => el.classList.toggle('on', el.dataset.fig === n));
+</script>
+</body>
+</html>

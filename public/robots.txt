@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://fapiaobox.download/sitemap-index.xml
+Sitemap: https://fapiaoxiazi.com/sitemap-index.xml

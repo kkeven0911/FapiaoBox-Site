@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>发票匣子 · 高保真示例图</title>
+  <style>
+    :root {
+      --blue: #0958d9;
+      --blue-soft: #e8f1ff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --faint: #64748b;
+      --line: #e5eaf1;
+      --bg: #f5f7fa;
+      --surface: #fff;
+      --soft: #f8fafc;
+      --red: #b42318;
+      --red-line: #c24141;
+      --green: #047857;
+      --amber: #b45309;
+      --purple: #6d28d9;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #e9eef5; color: var(--ink); font-family: var(--font); -webkit-font-smoothing: antialiased; }
+    .view { display: none; width: 1600px; height: 1000px; overflow: hidden; background: var(--bg); }
+    body[data-view="library"] .view-library,
+    body[data-view="preview"] .view-preview,
+    body[data-view="claim"] .view-claim,
+    body[data-view="invoice"] .view-invoice { display: block; }
+    body[data-view="a4"] { background: #eef2f7; }
+    body[data-view="a4"] .view-a4 { display: block; width: 1191px; height: 1684px; background: #fff; }
+
+    .app { display: grid; grid-template-columns: 224px 1fr; height: 100%; }
+    .sidebar { background: #f8fafc; border-right: 1px solid var(--line); padding: 16px 12px; display: flex; flex-direction: column; }
+    .brand { display: flex; align-items: center; gap: 8px; padding: 2px 8px 20px; font-size: 15px; font-weight: 650; letter-spacing: -.01em; }
+    .brand svg { width: 26px; height: 26px; flex: none; }
+    .side-group { display: grid; gap: 2px; }
+    .side-item { display: flex; align-items: center; gap: 9px; height: 36px; padding: 0 10px; border-radius: 6px; color: var(--muted); font-size: 13px; }
+    .side-item.active { background: var(--blue-soft); color: var(--blue); font-weight: 600; }
+    .side-icon { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; opacity: .85; flex: none; }
+    .side-bottom { margin-top: auto; }
+
+    .main { display: flex; flex-direction: column; min-width: 0; background: var(--bg); }
+    .topbar { height: 56px; background: #fff; border-bottom: 1px solid var(--line); display: flex; align-items: center; padding: 0 22px; gap: 14px; flex: none; }
+    .topbar h1 { font-size: 19px; font-weight: 650; letter-spacing: -.01em; }
+    .topbar .meta { color: var(--faint); font-size: 12px; font-variant-numeric: tabular-nums; }
+    .topbar .right { margin-left: auto; display: flex; gap: 8px; align-items: center; color: var(--faint); font-size: 12px; }
+
+    .content { padding: 18px 22px; min-height: 0; }
+    .toolbar { display: flex; align-items: center; gap: 10px; }
+    .btn { height: 34px; padding: 0 12px; border-radius: 6px; border: 1px solid transparent; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-ghost { background: #fff; border-color: var(--line); color: var(--muted); }
+    .search { margin-left: auto; width: 220px; height: 34px; border: 1px solid var(--line); border-radius: 6px; background: #fff; display: flex; align-items: center; padding: 0 10px; color: var(--faint); font-size: 12px; }
+    .search::before { content: ""; width: 12px; height: 12px; border: 1.4px solid var(--faint); border-radius: 50%; margin-right: 7px; }
+
+    .filters { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+    .filters .label { color: var(--faint); }
+    .chip { padding: 3px 9px; border-radius: 5px; }
+    .chip.active { background: var(--blue-soft); color: var(--blue); font-weight: 600; }
+
+    .card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; min-width: 0; }
+    .card-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .checkbox { width: 13px; height: 13px; border: 1px solid #cbd5e1; border-radius: 3px; background: #fff; flex: none; }
+    .seller { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 600; color: var(--ink); }
+    .cat { display: inline-flex; align-items: center; gap: 5px; padding: 2px 7px; border-radius: 4px; background: #f8fafc; border: 1px solid var(--line); font-size: 10px; color: var(--muted); flex: none; }
+    .dot { width: 6px; height: 6px; border-radius: 50%; }
+    .amount { margin: 10px 0 8px; font-size: 23px; font-weight: 650; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+    .row { display: flex; gap: 12px; font-size: 11px; color: var(--faint); line-height: 1.5; }
+    .row b { color: var(--muted); font-weight: 500; }
+    .card-foot { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+    .badge { padding: 2px 7px; border-radius: 4px; font-size: 10px; font-weight: 600; }
+    .badge.review { background: #fffbeb; color: var(--amber); }
+    .badge.done { background: #fef2f2; color: var(--red); }
+    .attach { margin-left: auto; color: var(--faint); font-size: 10px; }
+
+    .month { margin: 18px 0 10px; font-size: 13px; font-weight: 650; color: var(--muted); }
+    .month span { margin-left: 8px; color: var(--faint); font-size: 11px; font-weight: 400; }
+
+    /* preview */
+    .view-preview .content { padding: 0; }
+    .workspace { display: grid; grid-template-columns: 1fr 438px; height: calc(100% - 56px); min-height: 0; }
+    .library-pane { padding: 16px 18px; min-width: 0; overflow: hidden; }
+    .library-pane .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .preview-pane { background: #fff; border-left: 1px solid var(--line); padding: 16px; display: flex; flex-direction: column; min-height: 0; }
+    .preview-head { display: flex; align-items: center; gap: 8px; }
+    .preview-head strong { font-size: 13px; }
+    .preview-head .badge { margin-left: 4px; }
+    .preview-head .close { margin-left: auto; color: var(--faint); font-size: 14px; }
+    .preview-tabs { display: flex; gap: 16px; margin-top: 12px; border-bottom: 1px solid var(--line); font-size: 12px; color: var(--faint); }
+    .preview-tabs span { padding-bottom: 8px; }
+    .preview-tabs .active { color: var(--blue); border-bottom: 2px solid var(--blue); font-weight: 600; }
+    .invoice-card { margin-top: 14px; border: 1px solid var(--line); background: #fff; padding: 12px; overflow: hidden; }
+    .invoice-card .invoice { width: 100%; border-width: 1px; padding: 8px; }
+    .invoice-card .inv-top { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px; }
+    .invoice-card .qr { width: 44px; height: 44px; background-size: 9px 9px; }
+    .invoice-card .inv-title { flex: 1; min-width: 0; text-align: left; padding-top: 0; }
+    .invoice-card .invoice .inv-title strong { display: block; font-size: 12px; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .invoice-card .invoice .inv-title span { display: none !important; }
+    .invoice-card .invoice .inv-no { flex-basis: 100%; width: 100%; text-align: left; font-size: 8px; margin-top: 2px; }
+    .invoice-card .party { grid-template-columns: 1fr; }
+    .invoice-card .invoice .party { grid-template-columns: 1fr; }
+    .invoice-card .party div { border-right: 0; border-bottom: 1px solid var(--red-line); padding: 4px 6px; }
+    .invoice-card .invoice .party div { border-right: 0; border-bottom: 1px solid var(--red-line); }
+    .invoice-card .invoice .items-row { display: none; }
+    .invoice-card .party div:last-child { border-bottom: 0; }
+    .invoice-card table th:nth-child(2), .invoice-card table td:nth-child(2),
+    .invoice-card table th:nth-child(3), .invoice-card table td:nth-child(3),
+    .invoice-card table th:nth-child(4), .invoice-card table td:nth-child(4),
+    .invoice-card table th:nth-child(5), .invoice-card table td:nth-child(5) { display: none; }
+    .invoice-card .stamp { width: 56px; height: 56px; right: 24px; top: 48px; font-size: 10px; }
+    .preview-meta { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
+    .preview-meta div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid #f1f5f9; font-size: 11px; }
+    .preview-meta span { color: var(--faint); flex: none; }
+    .preview-meta b { color: var(--muted); font-weight: 500; text-align: right; }
+
+    /* invoice template */
+    .invoice { position: relative; background: #fff; border: 1.5px solid var(--red-line); color: #7f1d1d; padding: 10px 12px; font-size: 10px; line-height: 1.35; }
+    .invoice .inv-top { display: flex; align-items: flex-start; gap: 10px; }
+    .invoice .qr { width: 54px; height: 54px; flex: none; background: conic-gradient(#111 25%, transparent 0 50%, #111 0 75%, transparent 0) 0 0/11px 11px; border: 1px solid #ddd; }
+    .invoice .inv-title { flex: 1; text-align: center; padding-top: 4px; }
+    .invoice .inv-title strong { display: block; font-size: 19px; font-weight: 600; letter-spacing: .08em; color: var(--red-line); }
+    .invoice .inv-title span { display: block; margin-top: 4px; font-size: 9px; color: #9a5a5a; }
+    .invoice .inv-no { width: 260px; text-align: right; font-size: 9px; color: #8a4a4a; line-height: 1.6; }
+    .invoice .party { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--red-line); margin-top: 8px; }
+    .invoice .party div { padding: 6px 8px; border-right: 1px solid var(--red-line); }
+    .invoice .party div:last-child { border-right: 0; }
+    .invoice .party b { font-weight: 600; }
+    .invoice .party small { display: block; margin-top: 2px; color: #8a4a4a; }
+    .invoice table { width: 100%; border-collapse: collapse; margin-top: -1px; }
+    .invoice th, .invoice td { border: 1px solid var(--red-line); padding: 4px 6px; text-align: left; font-size: 9px; }
+    .invoice th { font-weight: 500; color: #8a4a4a; }
+    .invoice .total td { font-weight: 600; }
+    .invoice .foot { display: flex; justify-content: space-between; margin-top: 8px; font-size: 9px; color: #8a4a4a; }
+    .invoice .items-row { display: none; }
+    .invoice .stamp { position: absolute; right: 100px; top: 42px; width: 86px; height: 86px; border: 2px solid rgba(194, 65, 65, .55); border-radius: 50%; display: grid; place-items: center; color: rgba(194, 65, 65, .65); font-size: 13px; transform: rotate(-12deg); font-weight: 600; }
+    .invoice .stamp::before { content: ""; position: absolute; inset: 6px; border: 1px solid rgba(194, 65, 65, .35); border-radius: 50%; }
+
+    /* claim */
+    .view-claim { position: relative; }
+    .view-claim .app { filter: none; }
+    .overlay { position: absolute; inset: 0; background: rgba(15, 23, 42, .55); }
+    .modal { position: absolute; left: 50%; top: 50%; width: 1120px; max-height: 780px; transform: translate(-50%, -50%); background: #fff; border-radius: 10px; box-shadow: 0 30px 80px -24px rgba(0, 0, 0, .45); overflow: hidden; }
+    .modal-head { height: 62px; display: flex; align-items: center; gap: 12px; padding: 0 20px; border-bottom: 1px solid var(--line); }
+    .modal-head h2 { font-size: 16px; font-weight: 650; }
+    .modal-head .meta { color: var(--faint); font-size: 12px; }
+    .modal-head .actions { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+    .modal-body { padding: 16px 20px 18px; }
+    .field-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; color: var(--faint); font-size: 12px; }
+    .field { flex: 1; height: 34px; border: 1px solid var(--line); border-radius: 6px; background: #fff; display: flex; align-items: center; padding: 0 10px; color: var(--faint); font-size: 11px; }
+    .section { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin-top: 12px; }
+    .section-title { height: 36px; display: flex; align-items: center; padding: 0 12px; background: #fff; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12px; font-weight: 600; }
+    .section-title::before { content: "⌄"; margin-right: 6px; color: var(--faint); font-size: 11px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: left; font-size: 11px; }
+    th { background: #f8fafc; color: var(--faint); font-weight: 600; }
+    td { color: var(--muted); }
+    td strong { color: var(--ink); font-weight: 600; }
+    tr:last-child td { border-bottom: 0; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .modal-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 20px; border-top: 1px solid var(--line); color: var(--faint); font-size: 11px; }
+
+    /* invoice-only */
+    .view-invoice { width: 760px; height: 520px; background: #fff; padding: 12px; }
+    .view-invoice .invoice { width: 100%; }
+
+    /* a4 */
+    .a4-page { width: 1191px; height: 1684px; background: #fff; padding: 24px 30px; display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); }
+    .a4-slot { display: grid; place-items: center; min-height: 0; padding: 10px 0; border-bottom: 1px dashed #b9c4d6; }
+    .a4-slot:last-child { border-bottom: 0; }
+    .a4-slot .invoice { width: 100%; min-height: 430px; }
+    .a4-slot .invoice .items-row { display: table-row; }
+  </style>
+</head>
+<body data-view="library">
+  <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+    <symbol id="i-invoice" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></symbol>
+    <symbol id="i-trip" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.8 5.6 3.8 9S14.5 18.5 12 21c-2.5-2.5-3.8-5.6-3.8-9S9.5 5.5 12 3z"/></symbol>
+    <symbol id="i-claim" viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/><path d="M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.2 2.2 0 1 1 3.3 2c-.8.5-1.1 1-1.1 1.9"/><path d="M12 16.5h.01"/></symbol>
+    <symbol id="i-about" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 10.5V17"/><path d="M12 7h.01"/></symbol>
+  </svg>
+  <!-- library -->
+  <div class="view view-library">
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <svg viewBox="0 0 1030 1024" aria-hidden="true">
+            <circle cx="518.96" cy="512" r="511.976" fill="#fff"></circle>
+            <path fill="#0958d9" d="M485.833 393.878h66.245v50.79h-66.245z m0-77.277h66.245v35.327h-66.245z m194.311 103.78v-26.503h-64.037v50.79h39.75c17.663 0 25.735-8.072 24.287-24.288z m-322.369-26.503h64.037v50.79h-64.037z"></path>
+            <path fill="#0958d9" d="M518.96 0C236.205 0 6.984 229.213 6.984 512.024 6.984 794.779 236.204 1024 518.96 1024s511.976-229.221 511.976-511.976C1030.936 229.214 801.714 0 518.96 0z m-247.3 274.651h499.016v41.958h-154.56v35.327H744.18v68.452c1.456 44.158-19.871 65.51-64.029 64.03H293.738v-132.49h128.066V316.6H271.651v-41.95zM728.725 515.32v41.958H309.194V515.32h419.532zM271.659 756.005V718.47c45.614-8.831 76.525-30.91 92.74-66.237h70.66c-23.566 60.334-78.044 94.94-163.4 103.772z m496.809 0c-85.388-8.832-139.857-43.438-163.392-103.78h68.452c19.112 35.327 50.782 57.414 94.94 66.237v37.543z m4.416-121.443H563.126v55.198c1.448 47.093-23.567 69.892-75.077 68.452h-55.197v-41.95h24.287c23.526 1.448 34.566-8.111 33.126-28.71v-52.99h-225.23v-41.95h507.849v41.95z"></path>
+          </svg>
+          <span>发票匣子</span>
+        </div>
+        <div class="side-group">
+          <div class="side-item active"><svg class="side-icon"><use href="#i-invoice"></use></svg>发票库</div>
+          <div class="side-item"><svg class="side-icon"><use href="#i-trip"></use></svg>出差计划</div>
+          <div class="side-item"><svg class="side-icon"><use href="#i-claim"></use></svg>报销单</div>
+          <div class="side-item"><svg class="side-icon"><use href="#i-trash"></use></svg>回收站</div>
+          <div class="side-item"><svg class="side-icon"><use href="#i-settings"></use></svg>配置</div>
+        </div>
+        <div class="side-group side-bottom">
+          <div class="side-item"><svg class="side-icon"><use href="#i-lock"></use></svg>锁定</div>
+          <div class="side-item"><svg class="side-icon"><use href="#i-theme"></use></svg>外观</div>
+          <div class="side-item"><svg class="side-icon"><use href="#i-help"></use></svg>帮助</div>
+          <div class="side-item"><svg class="side-icon"><use href="#i-about"></use></svg>关于</div>
+        </div>
+      </aside>
+      <div class="main">
+        <div class="topbar">
+          <h1>发票库</h1>
+          <span class="meta">共 12 张发票 · 合计 ¥3,842.16</span>
+          <div class="right">—　□　×</div>
+        </div>
+        <div class="content">
+          <div class="toolbar">
+            <span class="btn btn-primary">＋ 上传发票</span>
+            <span class="btn btn-ghost">✉ 从邮箱提取</span>
+            <span class="search">搜索发票号码、销售方、项目</span>
+            <span class="btn btn-ghost">筛选</span>
+            <span class="btn btn-ghost">表格</span>
+          </div>
+          <div class="filters">
+            <span class="label">范围</span><span class="chip active">最近获取</span><span class="chip">星标</span><span class="chip">待复核 2</span>
+            <span class="label">状态</span><span class="chip active">全部</span><span class="chip">未归集</span><span class="chip">已入单</span>
+            <span class="label">类别</span><span class="chip active">全部</span><span class="chip">商品 1</span><span class="chip">住宿 2</span><span class="chip">通讯 3</span><span class="chip">交通 6</span>
+          </div>
+          <div class="month">2026年10月<span>4 张 · 合计 ¥417.51</span></div>
+          <div class="card-grid">
+            <div class="card">
+              <div class="card-head"><span class="checkbox"></span><span class="seller">某某科技有限公司</span><span class="cat"><i class="dot" style="background:#64748b"></i>商品</span></div>
+              <div class="amount">¥168.51</div>
+              <div class="row"><b>时间</b>10月26日</div>
+              <div class="row"><b>付款方</b>示例用户</div>
+              <div class="card-foot"><span class="badge review">待复核</span><span class="attach">附件 2</span></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><span class="checkbox"></span><span class="seller">某某出行服务有限公司</span><span class="cat"><i class="dot" style="background:#0f766e"></i>交通</span></div>
+              <div class="amount">¥40.00</div>
+              <div class="row"><b>时间</b>10月26日</div>
+              <div class="row"><b>付款方</b>示例用户</div>
+              <div class="card-foot"><span class="badge review">待复核</span><span class="attach">附件 2</span></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><span class="checkbox"></span><span class="seller">某某出行服务有限公司</span><span class="cat"><i class="dot" style="background:#0f766e"></i>交通</span></div>
+              <div class="amount">¥20.00</div>
+              <div class="row"><b>时间</b>10月10日</div>
+              <div class="row"><b>付款方</b>示例用户</div>
+              <div class="card-foot"><span class="attach">附件 2</span></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><span class="checkbox"></span><span class="seller">某某通信服务有限公司</span><span class="cat"><i class="dot" style="background:#b45309"></i>通讯</span></div>
+              <div class="amount">¥189.00</div>
+              <div class="row"><b>时间</b>10月10日</div>
+              <div class="row"><b>付款方</b>示例用户</div>
+              <div class="card-foot"><span class="attach">附件 2</span></div>
+            </div>
+          </div>
+          <div class="month">2026年9月<span>8 张 · 合计 ¥3,424.65</span></div>
+          <div class="card-grid">
+            <div class="card">
+              <div class="card-head"><span class="checkbox"></span><span class="seller">某某出行服务有限公司</span><span class="cat"><i class="dot" style="background:#0f766e"></i>交通</span></div>
+              <div class="amount">¥20.00</div>
+              <div class="row"><b>时间</b>9月24日</div>
+              <div class="row"><b>付款方</b>示例用户</div>
+              <div class="card-foot"><span class="badge done">已入单</span><span class="attach">附件 2</span></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><span class="checkbox"></span><span class="seller">某某酒店管理有限公司</span><span class="cat"><i class="dot" style="background:#6d28d9"></i>住宿</span></div>
+              <div class="amount">¥237.00</div>
+              <div class="row"><b>时间</b>9月11日</div>
+              <div class="row"><b>付款方</b>示例用户</div>
+              <div class="card-foot"><span class="badge done">已入单</span></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><span class="checkbox"></span><span class="seller">某某出行服务有限公司</span><span class="cat"><i class="dot" style="background:#0f766e"></i>交通</span></div>
+              <div class="amount">¥10.00</div>
+              <div class="row"><b>时间</b>9月4日</div>
+              <div class="row"><b>付款方</b>示例用户</div>
+              <div class="card-foot"><span class="badge done">已入单</span></div>
+            </div>
+          </div>
+          <div class="month">2026年8月<span>3 张 · 合计 ¥286.40</span></div>
+          <div class="card-grid">
+            <div class="card">
+              <div class="card-head"><span class="checkbox"></span><span class="seller">某某酒店管理有限公司</span><span class="cat"><i class="dot" style="background:#6d28d9"></i>住宿</span></div>
+              <div class="amount">¥130.00</div>
+              <div class="row"><b>时间</b>8月28日</div>
+              <div class="row"><b>付款方</b>示例用户</div>
+              <div class="card-foot"><span class="attach">附件 2</span></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><span class="checkbox"></span><span class="seller">某某出行服务有限公司</span><span class="cat"><i class="dot" style="background:#0f766e"></i>交通</span></div>
+              <div class="amount">¥21.20</div>
+              <div class="row"><b>时间</b>8月20日</div>
+              <div class="row"><b>付款方</b>示例用户</div>
+              <div class="card-foot"><span class="attach">附件 2</span></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><span class="checkbox"></span><span class="seller">某某科技有限公司</span><span class="cat"><i class="dot" style="background:#64748b"></i>商品</span></div>
+              <div class="amount">¥135.20</div>
+              <div class="row"><b>时间</b>8月12日</div>
+              <div class="row"><b>付款方</b>示例用户</div>
+              <div class="card-foot"><span class="attach">附件 2</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- preview -->
+  <div class="view view-preview">
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <svg viewBox="0 0 1030 1024" aria-hidden="true">
+            <circle cx="518.96" cy="512" r="511.976" fill="#fff"></circle>
+            <path fill="#0958d9" d="M485.833 393.878h66.245v50.79h-66.245z m0-77.277h66.245v35.327h-66.245z m194.311 103.78v-26.503h-64.037v50.79h39.75c17.663 0 25.735-8.072 24.287-24.288z m-322.369-26.503h64.037v50.79h-64.037z"></path>
+            <path fill="#0958d9" d="M518.96 0C236.205 0 6.984 229.213 6.984 512.024 6.984 794.779 236.204 1024 518.96 1024s511.976-229.221 511.976-511.976C1030.936 229.214 801.714 0 518.96 0z m-247.3 274.651h499.016v41.958h-154.56v35.327H744.18v68.452c1.456 44.158-19.871 65.51-64.029 64.03H293.738v-132.49h128.066V316.6H271.651v-41.95zM728.725 515.32v41.958H309.194V515.32h419.532zM271.659 756.005V718.47c45.614-8.831 76.525-30.91 92.74-66.237h70.66c-23.566 60.334-78.044 94.94-163.4 103.772z m496.809 0c-85.388-8.832-139.857-43.438-163.392-103.78h68.452c19.112 35.327 50.782 57.414 94.94 66.237v37.543z m4.416-121.443H563.126v55.198c1.448 47.093-23.567 69.892-75.077 68.452h-55.197v-41.95h24.287c23.526 1.448 34.566-8.111 33.126-28.71v-52.99h-225.23v-41.95h507.849v41.95z"></path>
+          </svg>
+          <span>发票匣子</span>
+        </div>
+        <div class="side-group">
+          <div class="side-item active"><svg class="side-icon"><use href="#i-invoice"></use></svg>发票库</div>
+          <div class="side-item"><svg class="side-icon"><use href="#i-trip"></use></svg>出差计划</div>
+          <div class="side-item"><svg class="side-icon"><use href="#i-claim"></use></svg>报销单</div>
+          <div class="side-item"><svg class="side-icon"><use href="#i-trash"></use></svg>回收站</div>
+          <div class="side-item"><svg class="side-icon"><use href="#i-settings"></use></svg>配置</div>
+        </div>
+        <div class="side-group side-bottom">
+          <div class="side-item"><svg class="side-icon"><use href="#i-lock"></use></svg>锁定</div>
+          <div class="side-item"><svg class="side-icon"><use href="#i-theme"></use></svg>外观</div>
+          <div class="side-item"><svg class="side-icon"><use href="#i-help"></use></svg>帮助</div>
+          <div class="side-item"><svg class="side-icon"><use href="#i-about"></use></svg>关于</div>
+        </div>
+      </aside>
+      <div class="main">
+        <div class="topbar">
+          <h1>发票库</h1>
+          <span class="meta">共 12 张发票 · 合计 ¥3,842.16</span>
+          <div class="right">—　□　×</div>
+        </div>
+        <div class="workspace">
+          <div class="library-pane">
+            <div class="toolbar">
+              <span class="btn btn-primary">＋ 上传发票</span>
+              <span class="btn btn-ghost">✉ 从邮箱提取</span>
+              <span class="search">搜索发票号码、销售方、项目</span>
+            </div>
+            <div class="filters">
+              <span class="label">范围</span><span class="chip active">最近获取</span><span class="chip">待复核 2</span>
+              <span class="label">状态</span><span class="chip active">全部</span>
+            </div>
+            <div class="month">2026年10月<span>4 张 · 合计 ¥417.51</span></div>
+            <div class="card-grid">
+              <div class="card">
+                <div class="card-head"><span class="checkbox"></span><span class="seller">某某科技有限公司</span><span class="cat"><i class="dot" style="background:#64748b"></i>商品</span></div>
+                <div class="amount">¥168.51</div>
+                <div class="row"><b>时间</b>10月26日</div>
+                <div class="card-foot"><span class="badge review">待复核</span><span class="attach">附件 2</span></div>
+              </div>
+              <div class="card">
+                <div class="card-head"><span class="checkbox"></span><span class="seller">某某出行服务有限公司</span><span class="cat"><i class="dot" style="background:#0f766e"></i>交通</span></div>
+                <div class="amount">¥40.00</div>
+                <div class="row"><b>时间</b>10月26日</div>
+                <div class="card-foot"><span class="badge review">待复核</span><span class="attach">附件 2</span></div>
+              </div>
+              <div class="card">
+                <div class="card-head"><span class="checkbox"></span><span class="seller">某某通信服务有限公司</span><span class="cat"><i class="dot" style="background:#b45309"></i>通讯</span></div>
+                <div class="amount">¥189.00</div>
+                <div class="row"><b>时间</b>10月10日</div>
+                <div class="card-foot"><span class="attach">附件 2</span></div>
+              </div>
+              <div class="card">
+                <div class="card-head"><span class="checkbox"></span><span class="seller">某某出行服务有限公司</span><span class="cat"><i class="dot" style="background:#0f766e"></i>交通</span></div>
+                <div class="amount">¥20.00</div>
+                <div class="row"><b>时间</b>10月10日</div>
+                <div class="card-foot"><span class="attach">附件 2</span></div>
+              </div>
+            </div>
+            <div class="month">2026年9月<span>8 张 · 合计 ¥3,424.65</span></div>
+            <div class="card-grid">
+              <div class="card">
+                <div class="card-head"><span class="checkbox"></span><span class="seller">某某酒店管理有限公司</span><span class="cat"><i class="dot" style="background:#6d28d9"></i>住宿</span></div>
+                <div class="amount">¥237.00</div>
+                <div class="row"><b>时间</b>9月11日</div>
+                <div class="card-foot"><span class="badge done">已入单</span></div>
+              </div>
+              <div class="card">
+                <div class="card-head"><span class="checkbox"></span><span class="seller">某某出行服务有限公司</span><span class="cat"><i class="dot" style="background:#0f766e"></i>交通</span></div>
+                <div class="amount">¥20.00</div>
+                <div class="row"><b>时间</b>9月24日</div>
+                <div class="card-foot"><span class="badge done">已入单</span></div>
+              </div>
+            </div>
+            <div class="month">2026年8月<span>3 张 · 合计 ¥286.40</span></div>
+            <div class="card-grid">
+              <div class="card">
+                <div class="card-head"><span class="checkbox"></span><span class="seller">某某酒店管理有限公司</span><span class="cat"><i class="dot" style="background:#6d28d9"></i>住宿</span></div>
+                <div class="amount">¥130.00</div>
+                <div class="row"><b>时间</b>8月28日</div>
+                <div class="card-foot"><span class="attach">附件 2</span></div>
+              </div>
+              <div class="card">
+                <div class="card-head"><span class="checkbox"></span><span class="seller">某某出行服务有限公司</span><span class="cat"><i class="dot" style="background:#0f766e"></i>交通</span></div>
+                <div class="amount">¥21.20</div>
+                <div class="row"><b>时间</b>8月20日</div>
+                <div class="card-foot"><span class="attach">附件 2</span></div>
+              </div>
+            </div>
+          </div>
+          <aside class="preview-pane">
+            <div class="preview-head">
+              <strong>某某科技有限公司</strong>
+              <span class="cat"><i class="dot" style="background:#64748b"></i>商品</span>
+              <span class="badge review">待复核</span>
+              <span class="close">×</span>
+            </div>
+            <div class="preview-tabs">
+              <span class="active">发票附件</span><span>备注</span><span>票据标识</span><span>交易信息</span>
+            </div>
+            <div class="invoice-card" data-invoice="0"></div>
+            <div class="preview-meta">
+              <div><span>票据标识</span><b>数电票</b></div>
+              <div><span>发票号码</span><b>00000000000000000001</b></div>
+              <div><span>开票日期</span><b>2026-10-26</b></div>
+              <div><span>销售方</span><b>某某出行服务有限公司</b></div>
+              <div><span>备注</span><b>示例备注</b></div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- claim -->
+  <div class="view view-claim">
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <svg viewBox="0 0 1030 1024" aria-hidden="true">
+            <circle cx="518.96" cy="512" r="511.976" fill="#fff"></circle>
+            <path fill="#0958d9" d="M485.833 393.878h66.245v50.79h-66.245z m0-77.277h66.245v35.327h-66.245z m194.311 103.78v-26.503h-64.037v50.79h39.75c17.663 0 25.735-8.072 24.287-24.288z m-322.369-26.503h64.037v50.79h-64.037z"></path>
+            <path fill="#0958d9" d="M518.96 0C236.205 0 6.984 229.213 6.984 512.024 6.984 794.779 236.204 1024 518.96 1024s511.976-229.221 511.976-511.976C1030.936 229.214 801.714 0 518.96 0z m-247.3 274.651h499.016v41.958h-154.56v35.327H744.18v68.452c1.456 44.158-19.871 65.51-64.029 64.03H293.738v-132.49h128.066V316.6H271.651v-41.95zM728.725 515.32v41.958H309.194V515.32h419.532zM271.659 756.005V718.47c45.614-8.831 76.525-30.91 92.74-66.237h70.66c-23.566 60.334-78.044 94.94-163.4 103.772z m496.809 0c-85.388-8.832-139.857-43.438-163.392-103.78h68.452c19.112 35.327 50.782 57.414 94.94 66.237v37.543z m4.416-121.443H563.126v55.198c1.448 47.093-23.567 69.892-75.077 68.452h-55.197v-41.95h24.287c23.526 1.448 34.566-8.111 33.126-28.71v-52.99h-225.23v-41.95h507.849v41.95z"></path>
+          </svg>
+          <span>发票匣子</span>
+        </div>
+        <div class="side-group">
+          <div class="side-item"><svg class="side-icon"><use href="#i-invoice"></use></svg>发票库</div>
+          <div class="side-item"><svg class="side-icon"><use href="#i-trip"></use></svg>出差计划</div>
+          <div class="side-item active"><svg class="side-icon"><use href="#i-claim"></use></svg>报销单</div>
+          <div class="side-item"><svg class="side-icon"><use href="#i-trash"></use></svg>回收站</div>
+          <div class="side-item"><svg class="side-icon"><use href="#i-settings"></use></svg>配置</div>
+        </div>
+        <div class="side-group side-bottom">
+          <div class="side-item"><svg class="side-icon"><use href="#i-lock"></use></svg>锁定</div>
+          <div class="side-item"><svg class="side-icon"><use href="#i-theme"></use></svg>外观</div>
+          <div class="side-item"><svg class="side-icon"><use href="#i-help"></use></svg>帮助</div>
+          <div class="side-item"><svg class="side-icon"><use href="#i-about"></use></svg>关于</div>
+        </div>
+      </aside>
+      <div class="main">
+        <div class="topbar">
+          <h1>报销单</h1>
+          <span class="meta">共 1 个 · 在途 ¥1,762.31</span>
+          <div class="right">—　□　×</div>
+        </div>
+        <div class="content">
+          <div class="toolbar"><span class="btn btn-primary">＋ 新建报销单</span></div>
+          <div class="month">报销单 2026-09-30<span>21 张发票 · 合计 ¥1,762.31</span></div>
+          <div class="card" style="max-width:720px">
+            <div class="row"><b>状态</b>未打印</div>
+            <div class="row"><b>费用</b>通讯 4 张 ¥938.10 · 交通 17 张 ¥824.21</div>
+            <div class="card-foot"><span class="btn btn-primary" style="height:30px">打开单据</span><span class="btn btn-ghost" style="height:30px">打印</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="overlay"></div>
+    <div class="modal">
+      <div class="modal-head">
+        <h2>报销单 2026-09-30</h2>
+        <span class="meta">21 张 · 合计 ¥1,762.31</span>
+        <div class="actions">
+          <span class="btn btn-ghost">＋ 添加发票</span>
+          <span class="btn btn-primary">▣ 合并打印</span>
+          <span style="color:var(--faint);font-size:16px;margin-left:8px">×</span>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="field-row"><span>备注</span><div class="field">填写备注内容，分号自动换行；会显示在第一张发票的空白处</div></div>
+        <div class="section">
+          <div class="section-title">费用汇总</div>
+          <table>
+            <thead><tr><th style="width:70px">序号</th><th>费用类型</th><th class="num">发票数量</th><th class="num">金额</th></tr></thead>
+            <tbody>
+              <tr><td>一</td><td><i class="dot" style="display:inline-block;background:#b45309;margin-right:6px"></i>通讯</td><td class="num">4 张</td><td class="num">¥938.10</td></tr>
+              <tr><td>二</td><td><i class="dot" style="display:inline-block;background:#0f766e;margin-right:6px"></i>交通</td><td class="num">17 张</td><td class="num">¥824.21</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="section">
+          <div class="section-title">发票明细</div>
+          <table>
+            <thead><tr><th style="width:50px">序号</th><th>销售方 / 文件</th><th>类别</th><th class="num">金额</th><th>开票日期</th><th>票种</th><th>项目</th><th style="width:50px">移出</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td><strong>某某出行服务有限公司</strong></td><td>交通</td><td class="num">¥20.00</td><td>2026-09-24</td><td>数电票</td><td>网约车客运服务</td><td>移除</td></tr>
+              <tr><td>2</td><td><strong>某某酒店管理有限公司</strong></td><td>住宿</td><td class="num">¥237.00</td><td>2026-09-11</td><td>数电票</td><td>住宿服务</td><td>移除</td></tr>
+              <tr><td>3</td><td><strong>某某出行服务有限公司</strong></td><td>交通</td><td class="num">¥10.00</td><td>2026-09-04</td><td>数电票</td><td>网约车客运服务</td><td>移除</td></tr>
+              <tr><td>4</td><td><strong>某某通信服务有限公司</strong></td><td>通讯</td><td class="num">¥189.00</td><td>2026-09-04</td><td>数电票</td><td>基础电信服务</td><td>移除</td></tr>
+              <tr><td>5</td><td><strong>某某科技有限公司</strong></td><td>商品</td><td class="num">¥168.51</td><td>2026-09-02</td><td>数电票</td><td>办公用品</td><td>移除</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-foot"><span>共 21 条 · 第 1 / 3 页</span><span>上一页　下一页</span></div>
+    </div>
+  </div>
+
+  <!-- invoice only -->
+  <div class="view view-invoice"><div data-invoice="0"></div></div>
+
+  <!-- a4 -->
+  <div class="view view-a4">
+    <div class="a4-page">
+      <div class="a4-slot" data-invoice="0"></div>
+      <div class="a4-slot" data-invoice="1"></div>
+      <div class="a4-slot" data-invoice="2"></div>
+    </div>
+  </div>
+
+  <script>
+    const invoices = [
+      {
+        no: '00000000000000000001',
+        date: '2026年10月26日',
+        buyer: '某某科技有限公司',
+        buyerTax: '91000000MA00000001',
+        seller: '某某出行服务有限公司',
+        sellerTax: '91000000MA00000002',
+        amount: '168.51',
+        tax: '4.91',
+        item: '网约车客运服务',
+      },
+      {
+        no: '00000000000000000002',
+        date: '2026年10月26日',
+        buyer: '某某科技有限公司',
+        buyerTax: '91000000MA00000001',
+        seller: '某某酒店管理有限公司',
+        sellerTax: '91000000MA00000003',
+        amount: '237.00',
+        tax: '13.43',
+        item: '住宿服务',
+      },
+      {
+        no: '00000000000000000003',
+        date: '2026年10月10日',
+        buyer: '某某科技有限公司',
+        buyerTax: '91000000MA00000001',
+        seller: '某某通信服务有限公司',
+        sellerTax: '91000000MA00000004',
+        amount: '189.00',
+        tax: '10.70',
+        item: '基础电信服务',
+      },
+    ]
+
+    function invoiceMarkup(data) {
+      return `
+        <div class="invoice">
+          <div class="inv-top">
+            <div class="qr"></div>
+            <div class="inv-title"><strong>电子发票（普通发票）</strong><span>示例票面 · 非真实票据</span></div>
+            <div class="inv-no">发票号码：${data.no}<br>开票日期：${data.date}</div>
+          </div>
+          <div class="party">
+            <div><b>购买方</b>　名称：${data.buyer}<br><small>统一社会信用代码：${data.buyerTax}</small></div>
+            <div><b>销售方</b>　名称：${data.seller}<br><small>统一社会信用代码：${data.sellerTax}</small></div>
+          </div>
+          <table>
+            <thead><tr><th>项目名称</th><th>规格型号</th><th>单位</th><th>数量</th><th class="num">单价</th><th class="num">金额</th><th>税率</th><th class="num">税额</th></tr></thead>
+            <tbody>
+              <tr><td>${data.item}</td><td>—</td><td>次</td><td>1</td><td class="num">${data.amount}</td><td class="num">${data.amount}</td><td>6%</td><td class="num">${data.tax}</td></tr>
+              ${'<tr class="items-row"><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>'.repeat(12)}
+            </tbody>
+          </table>
+          <table style="margin-top:-1px">
+            <tbody>
+              <tr class="total"><td style="width:70%">价税合计（小写）</td><td class="num">¥${data.amount}</td></tr>
+            </tbody>
+          </table>
+          <div class="foot"><span>开票人：示例开票人</span><span>收款人：示例收款人</span><span>复核：示例复核人</span></div>
+          <div class="stamp">示例</div>
+        </div>`
+    }
+
+    document.querySelectorAll('[data-invoice]').forEach((el) => {
+      el.innerHTML = invoiceMarkup(invoices[Number(el.dataset.invoice) % invoices.length])
+    })
+
+    const view = new URLSearchParams(location.search).get('view') || 'library'
+    document.body.dataset.view = view
+  </script>
+</body>
+</html>

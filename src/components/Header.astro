@@ -1,44 +1,46 @@
 ---
 import Logo from './Logo.astro'
 import Icon from './Icon.astro'
-import release from '../data/release.json'
 ---
 
 <header class="site-header">
   <div class="container header-inner">
     <a class="brand" href="/" aria-label="发票匣子首页">
-      <span style="color:var(--primary)"><Logo size={24} /></span>
-      <span>发票匣子</span>
-      <small>v{release.version}</small>
+      <span style="color:var(--primary)"><Logo size={50} /></span>
+      <span class="brand-name">发票匣子</span>
+      <span class="brand-slogan">——商务差旅人士必备发票管理工具</span>
     </a>
 
     <nav class="nav" aria-label="主导航">
-      <a href="/#features">功能</a>
-      <a href="/guide/">使用指南</a>
+      <a href="/download/">下载</a>
       <a href="/changelog/">更新日志</a>
+      <a href="/guide/">使用指南</a>
+      <a class="button button-primary button-sm merge-cta" href="/merge/">在线合并发票</a>
     </nav>
 
     <div class="header-actions">
-      <a class="button button-primary button-sm" href="/download/">
-        <Icon name="download" size={16} />
-        下载 v{release.version}
-      </a>
-
       <details class="mobile-nav">
         <summary aria-label="打开菜单">
           <Icon name="menu" size={20} />
         </summary>
         <div class="mobile-menu">
-          <a href="/#features">功能</a>
-          <a href="/guide/">使用指南</a>
+          <a href="/download/">下载</a>
           <a href="/changelog/">更新日志</a>
+          <a href="/guide/">使用指南</a>
           <a href="/about/">关于</a>
-          <a class="button button-primary button-sm" href="/download/">
-            <Icon name="download" size={16} />
-            下载 v{release.version}
-          </a>
+          <a class="button button-primary button-sm" href="/merge/">在线合并发票</a>
         </div>
       </details>
     </div>
   </div>
 </header>
+
+<script is:inline>
+  (() => {
+    const header = document.querySelector('.site-header')
+    if (!header) return
+    const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 24)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    onScroll()
+  })()
+</script>
