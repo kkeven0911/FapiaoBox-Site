@@ -712,7 +712,7 @@ import Icon from '../components/Icon.astro'
   /** 汇总表用 canvas 画成图再嵌入，避免为中文表格额外下载/嵌入字体。 */
   async function summaryBytes(per) {
     const rows = summaryRows()
-    const landscape = per === 4
+    const landscape = per === 1 || per === 4
     const width = landscape ? A4[1] : A4[0]
     const height = landscape ? A4[0] : A4[1]
     const scale = 2
@@ -955,7 +955,7 @@ import Icon from '../components/Icon.astro'
     statFiles.textContent = String(items.length)
     statPages.textContent = String(pageCount)
     statPer.textContent = `${per} 张`
-    paperTag.hidden = per !== 4
+    paperTag.hidden = per !== 1 && per !== 4
     stageTitle.textContent = items.length ? `已添加 ${items.length} 个文件` : '等待添加发票文件'
     stageHint.textContent = items.length ? `${pageCount} 页 · 每页 ${per} 张` : '添加后自动生成合并预览'
 
@@ -1300,8 +1300,8 @@ import Icon from '../components/Icon.astro'
     const out = await PDFDocument.create()
     const cols = per === 4 ? 2 : 1
     const rows = per === 4 ? 2 : per
-    // 一页四张用横向 A4，四个分区更接近发票的横向版面
-    const [pageW, pageH] = per === 4 ? [A4[1], A4[0]] : A4
+    // 一页一张、一页四张都用横向 A4：发票本身是横版，单张铺满整页更省纸
+    const [pageW, pageH] = per === 1 || per === 4 ? [A4[1], A4[0]] : A4
     const marginPt = margin * MM
     const innerW = pageW - marginPt * 2
     const innerH = pageH - marginPt * 2
@@ -1717,7 +1717,7 @@ import Icon from '../components/Icon.astro'
   function movePerTip(label) {
     const count = Number(label.querySelector('input').value)
     perTipSheet.dataset.per = String(count)
-    perTip.classList.toggle('is-landscape', count === 4)
+    perTip.classList.toggle('is-landscape', count === 1 || count === 4)
     perTip.hidden = false
     const anchor = label.getBoundingClientRect()
     const tip = perTip.getBoundingClientRect()
@@ -2142,6 +2142,7 @@ import Icon from '../components/Icon.astro'
   }
   .per-tip-sheet[data-per='1'] {
     grid-template-rows: 1fr;
+    aspect-ratio: 297 / 210;
   }
   .per-tip-sheet[data-per='2'] {
     grid-template-rows: repeat(2, 1fr);
