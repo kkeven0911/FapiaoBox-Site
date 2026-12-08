@@ -7,7 +7,7 @@ import Icon from '../components/Icon.astro'
 <Base
   bare
   title="在线合并发票 — 发票匣子"
-  description="上传发票 PDF 或图片，每页排 1–4 张，带裁切线，生成可打印的 A4 PDF。合并全部在浏览器里完成，文件不上传服务器。"
+  description="上传发票 PDF、OFD 或图片，每页排 1–4 张，带裁切线，生成可打印的 A4 PDF。合并全部在浏览器里完成，文件不上传服务器。"
 >
   <div class="app">
     <header class="appbar">
@@ -118,7 +118,7 @@ import Icon from '../components/Icon.astro'
 
         <div class="stage-body" id="stageBody">
           <div class="empty" id="empty">
-            <button type="button" class="empty-add" id="emptyAdd" aria-label="选择发票 PDF 或图片"><Logo size={104} /></button>
+            <button type="button" class="empty-add" id="emptyAdd" aria-label="选择发票 PDF、OFD 或图片"><Logo size={104} /></button>
             <h2>欢迎使用发票匣子在线发票合并工具！</h2>
             <p>本工具不会上传您的数据到服务器，所有的操作都在本地完成。</p>
             <p class="empty-app">如果您想自动归集管理个人电子发票，欢迎下载<a href="/download/">发票匣子桌面版应用</a>。</p>
@@ -161,7 +161,7 @@ import Icon from '../components/Icon.astro'
     </footer>
   </div>
 
-  <input id="file" type="file" accept=".pdf,application/pdf,image/*" multiple hidden />
+  <input id="file" type="file" accept=".pdf,.ofd,application/pdf,application/ofd,image/*" multiple hidden />
 
   <div class="per-tip" id="perTip" hidden aria-hidden="true">
     <div class="per-tip-sheet" id="perTipSheet" data-per="3"><i></i><i></i><i></i><i></i></div>
@@ -181,6 +181,12 @@ import Icon from '../components/Icon.astro'
   const MM = 2.8346
   const ZOOMS = [0.75, 1, 1.25, 1.5, 2]
   const THUMB_WIDTH = 160
+  // OFD 引擎来自 zc310/ofd（Apache-2.0）的 ofd-wasm-web 构建；wasm 29MB 超过
+  // Pages 单文件 25MB 上限，放 R2，版本目录不可变。
+  const OFD_VERSION = '0.2.7'
+  const OFD_ASSET_BASE = `https://dl.fapiaobox.download/ofd/${OFD_VERSION}`
+  const OFD_WASM_URL = `${OFD_ASSET_BASE}/ofd.wasm`
+  const OFD_FONT_URL = `${OFD_ASSET_BASE}/NotoSansSC-Regular.ttf`
 
   const input = document.getElementById('file')
   const pickBtn = document.getElementById('pick')
@@ -210,12 +216,13 @@ import Icon from '../components/Icon.astro'
   const listEmpty = document.getElementById('listEmpty')
   const listHint = document.getElementById('listHint')
 
-  /** @type {{id:number,file:File,name:string,kind:'pdf'|'image',pages:number}[]} */
+  /** @type {{id:number,file:File,name:string,kind:'pdf'|'ofd'|'image',pages:number}[]} */
   let items = []
   let seq = 0
   let marginMm = 10
   let zoomIndex = 1
   let pdfLib = null
+  let ofdEngine = null
   let previewDoc = null
   let previewLoading = null
   let previewUrl = ''
@@ -226,6 +233,7 @@ import Icon from '../components/Icon.astro'
 
   const thumbCache = new Map()
   const imageUrls = new Map()
+  const ofdPdfCache = new Map()
   const thumbQueue = []
   let thumbActive = 0
 
@@ -251,6 +259,161 @@ import Icon from '../components/Icon.astro'
       pdfLib = pdfjs
     }
     return pdfLib
+  }
+
+  /* ---------- OFD 引擎 ---------- */
+
+  class OfdEngine {
+    constructor() {
+      this.worker = new Worker(`/ofd/worker.js?wasm=${encodeURIComponent(OFD_WASM_URL)}`)
+      this.nextId = 1
+      this.pending = new Map()
+      this.queue = Promise.resolve()
+      this.ready = new Promise((resolve, reject) => {
+        this.resolveReady = resolve
+        this.rejectReady = reject
+      })
+      this.worker.onmessage = (event) => this.handle(event.data || {})
+      this.worker.onerror = (event) => this.fail(event.message || 'OFD 引擎加载失败')
+    }
+
+    handle(message) {
+      if (message.type === 'ready') {
+        this.resolveReady()
+        return
+      }
+      if (message.type === 'fatal') {
+        this.fail(message.error || 'OFD 引擎加载失败')
+        return
+      }
+      if (message.type === 'stream-chunk') {
+        const task = this.pending.get(message.id)
+        if (task?.onChunk) task.onChunk(new Uint8Array(message.value))
+        this.worker.postMessage({ command: 'streamAck', target: message.id, sequence: message.sequence, error: null })
+        return
+      }
+      const task = this.pending.get(message.id)
+      if (!task) return
+      this.pending.delete(message.id)
+      if (message.ok) task.resolve(message.value)
+      else task.reject(new Error(message.error || 'OFD 处理失败'))
+    }
+
+    fail(text) {
+      const error = new Error(text)
+      this.rejectReady(error)
+      for (const task of this.pending.values()) task.reject(error)
+      this.pending.clear()
+    }
+
+    request(command, payload = {}, transfer = [], onChunk) {
+      return this.ready.then(() => new Promise((resolve, reject) => {
+        const id = this.nextId++
+        this.pending.set(id, { resolve, reject, onChunk })
+        this.worker.postMessage({ id, command, ...payload }, transfer)
+      }))
+    }
+
+    /** 引擎一次只保留一份打开的文档，打开、渲染、导出必须串行。 */
+    run(task) {
+      const next = this.queue.then(task, task)
+      this.queue = next.catch(() => {})
+      return next
+    }
+  }
+
+  async function getOfdEngine() {
+    if (!ofdEngine) {
+      ofdEngine = (async () => {
+        const loadHint = '首次处理 OFD 需要加载渲染组件（约 13 MB），只会下载一次'
+        notice(loadHint)
+        const engine = new OfdEngine()
+        await engine.ready
+        // OFD 发票不内嵌字体，只声明宋体/黑体等系统字体；不注册回退字体票面文字会整页消失。
+        const response = await fetch(OFD_FONT_URL)
+        if (!response.ok) throw new Error('OFD 字体加载失败')
+        const font = await response.arrayBuffer()
+        await engine.request('addFallbackFont', {
+          data: font,
+          family: 'Noto Sans SC',
+          weight: 400,
+          italic: false,
+        }, [font])
+        if (noticeEl.textContent === loadHint) notice('')
+        return engine
+      })().catch((error) => {
+        ofdEngine = null
+        throw error
+      })
+    }
+    return ofdEngine
+  }
+
+  function ofdError(error) {
+    const text = error?.message || ''
+    if (/加密|口令|password|encrypt/i.test(text)) return new Error('OFD 已加密，暂不支持')
+    if (/加载 ofd\.wasm|字体加载|Failed to fetch|NetworkError/i.test(text)) {
+      return new Error('OFD 渲染组件加载失败，请检查网络后重试')
+    }
+    if (/ZIP|zip|解析 OFD|not a valid/i.test(text)) return new Error('OFD 打不开，文件可能已损坏')
+    return new Error('OFD 打不开')
+  }
+
+  async function openOfd(engine, file) {
+    const bytes = await file.arrayBuffer()
+    return engine.run(() => engine.request('open', { data: bytes }, [bytes]))
+  }
+
+  function bytesToDataUrl(bytes, type) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader()
+      reader.onload = () => resolve(reader.result)
+      reader.onerror = () => reject(new Error('缩略图生成失败'))
+      reader.readAsDataURL(new Blob([bytes], { type }))
+    })
+  }
+
+  async function renderOfdThumb(item) {
+    const engine = await getOfdEngine()
+    const bytes = await item.file.arrayBuffer()
+    const png = await engine.run(async () => {
+      await engine.request('open', { data: bytes }, [bytes])
+      return engine.request('renderPage', {
+        index: 0,
+        options: { format: 'png', dpi: 24, background: '#FFFFFF' },
+      })
+    })
+    return bytesToDataUrl(new Uint8Array(png), 'image/png')
+  }
+
+  function ofdPdf(item) {
+    let task = ofdPdfCache.get(item.id)
+    if (!task) {
+      task = (async () => {
+        const engine = await getOfdEngine()
+        const bytes = await item.file.arrayBuffer()
+        const chunks = await engine.run(async () => {
+          const info = await engine.request('open', { data: bytes }, [bytes])
+          const collected = []
+          await engine.request('renderStream', {
+            indices: info.pages.map((_, index) => index),
+            options: { format: 'pdf', dpi: 72, background: '#FFFFFF' },
+          }, [], (chunk) => collected.push(chunk))
+          return collected
+        })
+        const total = chunks.reduce((sum, chunk) => sum + chunk.length, 0)
+        const out = new Uint8Array(total)
+        let offset = 0
+        for (const chunk of chunks) {
+          out.set(chunk, offset)
+          offset += chunk.length
+        }
+        return out
+      })()
+      ofdPdfCache.set(item.id, task)
+      task.catch(() => ofdPdfCache.delete(item.id))
+    }
+    return task
   }
 
   /* ---------- 匿名使用计数 ---------- */
@@ -410,25 +573,29 @@ import Icon from '../components/Icon.astro'
       const item = thumbQueue.shift()
       thumbActive += 1
       try {
-        const data = new Uint8Array(await item.file.arrayBuffer())
-        const pdfjs = await getPdfjs()
-        const loading = pdfjs.getDocument({
-          data,
-          cMapUrl: '/pdfjs/cmaps/',
-          cMapPacked: true,
-          standardFontDataUrl: '/pdfjs/standard_fonts/',
-        })
-        const doc = await loading.promise
-        const page = await doc.getPage(1)
-        const base = page.getViewport({ scale: 1 })
-        const viewport = page.getViewport({ scale: THUMB_WIDTH / base.width })
-        const canvas = document.createElement('canvas')
-        canvas.width = Math.floor(viewport.width)
-        canvas.height = Math.floor(viewport.height)
-        await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise
-        thumbCache.set(item.id, canvas.toDataURL('image/jpeg', 0.85))
+        if (item.kind === 'ofd') {
+          thumbCache.set(item.id, await renderOfdThumb(item))
+        } else {
+          const data = new Uint8Array(await item.file.arrayBuffer())
+          const pdfjs = await getPdfjs()
+          const loading = pdfjs.getDocument({
+            data,
+            cMapUrl: '/pdfjs/cmaps/',
+            cMapPacked: true,
+            standardFontDataUrl: '/pdfjs/standard_fonts/',
+          })
+          const doc = await loading.promise
+          const page = await doc.getPage(1)
+          const base = page.getViewport({ scale: 1 })
+          const viewport = page.getViewport({ scale: THUMB_WIDTH / base.width })
+          const canvas = document.createElement('canvas')
+          canvas.width = Math.floor(viewport.width)
+          canvas.height = Math.floor(viewport.height)
+          await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise
+          thumbCache.set(item.id, canvas.toDataURL('image/jpeg', 0.85))
+          loading.destroy()
+        }
         paintThumb(item.id)
-        loading.destroy()
       } catch {
         /* 缩略图失败就保留占位，不影响合并 */
       }
@@ -459,7 +626,7 @@ import Icon from '../components/Icon.astro'
         <span class="file-thumb" data-thumb="${item.id}">${src ? `<img src="${src}" alt="" draggable="false" />` : ''}</span>
         <span class="file-main">
           <strong title="${item.name}">${item.name}</strong>
-          <span>${item.kind === 'pdf' ? `${item.pages} 页` : '图片'} · ${fmtSize(item.file.size)}</span>
+          <span>${item.kind === 'image' ? '图片' : `${item.pages} 页`} · ${fmtSize(item.file.size)}</span>
         </span>
         <span class="file-tools">
           <button type="button" data-act="up" aria-label="上移" ${index === 0 ? 'disabled' : ''}>↑</button>
@@ -495,6 +662,7 @@ import Icon from '../components/Icon.astro'
         imageUrls.delete(item.id)
       }
       thumbCache.delete(item.id)
+      ofdPdfCache.delete(item.id)
     }
     renderList()
     if (!items.length) {
@@ -548,12 +716,23 @@ import Icon from '../components/Icon.astro'
       if (!doc.getPageCount()) throw new Error('PDF 没有页面')
       return { id: ++seq, file, name, kind: 'pdf', pages: doc.getPageCount() }
     }
+    if (/\.ofd$/i.test(name)) {
+      let info
+      try {
+        const engine = await getOfdEngine()
+        info = await openOfd(engine, file)
+      } catch (error) {
+        throw ofdError(error)
+      }
+      if (!info.pages?.length) throw new Error('OFD 没有页面')
+      return { id: ++seq, file, name, kind: 'ofd', pages: info.pages.length }
+    }
     if (file.type.startsWith('image/')) {
       const bitmap = await decodeImage(file)
       bitmap.close?.()
       return { id: ++seq, file, name, kind: 'image', pages: 1 }
     }
-    throw new Error('只支持 PDF 和图片')
+    throw new Error('只支持 PDF、OFD 和图片')
   }
 
   async function decodeImage(file) {
@@ -611,20 +790,26 @@ import Icon from '../components/Icon.astro'
     return { left, bottom, right, top }
   }
 
+  async function embedPdf(out, bytes) {
+    const src = await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false })
+    const pages = src.getPages()
+    const boxes = pages.map(visibleBox)
+    const embedded = await out.embedPages(pages, boxes)
+    return embedded.map((ref, index) => ({
+      kind: 'page',
+      ref,
+      w: boxes[index].right - boxes[index].left,
+      h: boxes[index].top - boxes[index].bottom,
+      rot: pages[index].getRotation().angle,
+    }))
+  }
+
   async function embedItem(out, item) {
     if (item.kind === 'pdf') {
-      const bytes = new Uint8Array(await item.file.arrayBuffer())
-      const src = await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false })
-      const pages = src.getPages()
-      const boxes = pages.map(visibleBox)
-      const embedded = await out.embedPages(pages, boxes)
-      return embedded.map((ref, index) => ({
-        kind: 'page',
-        ref,
-        w: boxes[index].right - boxes[index].left,
-        h: boxes[index].top - boxes[index].bottom,
-        rot: pages[index].getRotation().angle,
-      }))
+      return embedPdf(out, await item.file.arrayBuffer())
+    }
+    if (item.kind === 'ofd') {
+      return embedPdf(out, await ofdPdf(item))
     }
     const { bytes, type } = await imageBytes(item.file)
     const ref = type === 'image/png' ? await out.embedPng(bytes) : await out.embedJpg(bytes)

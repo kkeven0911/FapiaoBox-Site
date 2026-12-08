@@ -22,6 +22,20 @@ npm run preview    # 预览 dist
 
 Node 20+。
 
+## OFD 渲染引擎
+
+`/merge/` 在浏览器里把 OFD 转成矢量 PDF（zc310/ofd v0.2.7，Apache-2.0），再走合并管线。
+
+- `public/ofd/worker.js`、`wasm_exec.js` 随站点发布，`worker.js` 只加了一处补丁：wasm 地址由 Worker URL 的 `?wasm=` 传入
+- `ofd.wasm`（29 MB）和回退字体 `NotoSansSC-Regular.ttf`（10 MB）放 R2：`ofd/0.2.7/`，CORS 允许读取
+- 资源更新：从 zc310/ofd releases 下载 `ofd-wasm-web.zip`，解到 `.tmp-ofd-wasm/web/web/`，然后
+
+```bash
+npm run upload:ofd
+```
+
+同时改 `src/pages/merge.astro` 里的 `OFD_VERSION` 和 `scripts/upload-ofd-engine.mjs` 的版本号。
+
 ## 内容来源
 
 | 站点页面 | 来源 |
