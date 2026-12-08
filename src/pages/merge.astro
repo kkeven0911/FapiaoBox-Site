@@ -216,7 +216,7 @@ import Icon from '../components/Icon.astro'
   const listEmpty = document.getElementById('listEmpty')
   const listHint = document.getElementById('listHint')
 
-  /** @type {{id:number,file:File,name:string,kind:'pdf'|'ofd'|'image',pages:number}[]} */
+  /** @type {{id:number,file:File,name:string,kind:'pdf'|'ofd'|'image',pages:number,hash?:string,invoiceKey?:string}[]} */
   let items = []
   let seq = 0
   let marginMm = 10
@@ -411,6 +411,85 @@ import Icon from '../components/Icon.astro'
       task.catch(() => ofdPdfCache.delete(item.id))
     }
     return task
+  }
+
+  /* ---------- 重复发票识别 ---------- */
+
+  async function fileHash(bytes) {
+    try {
+      const digest = await crypto.subtle.digest('SHA-256', bytes)
+      return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('')
+    } catch {
+      return ''
+    }
+  }
+
+  /**
+   * 数电票号码是全国唯一的 20 位数字，同一张票不论 PDF、OFD 还是重新下载都能对上。
+   * 但不是每份文件都有（行程单、扫描件没有）：没有「发票号码」字样或候选不唯一时返回空，
+   * 只做文件哈希比对，避免把不同发票误判成重复。
+   */
+  function invoiceKeyFromText(text) {
+    const flat = text.replace(/[０-９]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xfee0))
+    if (!/发\s*票\s*号\s*码/.test(flat)) return ''
+    const tokens = new Set()
+    const re = /(?:^|[^\d])(\d{20})(?!\d)/g
+    let hit
+    while ((hit = re.exec(flat))) tokens.add(hit[1])
+    return tokens.size === 1 ? [...tokens][0] : ''
+  }
+
+  async function pdfInvoiceKey(bytes) {
+    let task
+    try {
+      const pdfjs = await getPdfjs()
+      task = pdfjs.getDocument({
+        data: bytes.slice(0),
+        cMapUrl: '/pdfjs/cmaps/',
+        cMapPacked: true,
+        standardFontDataUrl: '/pdfjs/standard_fonts/',
+      })
+      const doc = await task.promise
+      let text = ''
+      for (let index = 1; index <= Math.min(3, doc.numPages); index += 1) {
+        const page = await doc.getPage(index)
+        const content = await page.getTextContent()
+        text += ` ${content.items.map((item) => item.str || '').join(' ')}`
+      }
+      return invoiceKeyFromText(text)
+    } catch {
+      return ''
+    } finally {
+      task?.destroy()
+    }
+  }
+
+  async function ofdInvoiceKey(item) {
+    try {
+      return await pdfInvoiceKey(await ofdPdf(item))
+    } catch {
+      return ''
+    }
+  }
+
+  function findDuplicate(item) {
+    return items.find((other) =>
+      (item.hash && other.hash === item.hash) ||
+      (item.invoiceKey && other.invoiceKey === item.invoiceKey))
+  }
+
+  let flashTimer = 0
+  function flashItems(ids) {
+    clearTimeout(flashTimer)
+    for (const id of ids) {
+      const row = fileList.querySelector(`[data-id="${id}"]`)
+      if (!row) continue
+      row.classList.add('is-dup')
+      row.scrollIntoView({ block: 'nearest' })
+    }
+    flashTimer = setTimeout(() => {
+      for (const row of fileList.querySelectorAll('.is-dup')) row.classList.remove('is-dup')
+    }, 2000)
   }
 
   /* ---------- 匿名使用计数 ---------- */
@@ -677,6 +756,8 @@ import Icon from '../components/Icon.astro'
     if (!incoming.length) return
     let added = 0
     const problems = []
+    const skipped = []
+    const duplicateIds = []
 
     for (const file of incoming) {
       if (items.length >= MAX_FILES) {
@@ -688,7 +769,16 @@ import Icon from '../components/Icon.astro'
         continue
       }
       try {
-        items.push(await inspect(file))
+        const item = await inspect(file)
+        const same = findDuplicate(item)
+        if (same) {
+          skipped.push(item.hash && same.hash === item.hash
+            ? `「${file.name}」已经在列表里，已跳过`
+            : `「${file.name}」和「${same.name}」是同一张发票（${item.invoiceKey}），已跳过`)
+          duplicateIds.push(same.id)
+          continue
+        }
+        items.push(item)
         added += 1
       } catch (error) {
         problems.push(`${file.name}：${error.message}`)
@@ -696,7 +786,8 @@ import Icon from '../components/Icon.astro'
     }
 
     renderList()
-    notice(problems.join('；'))
+    if (duplicateIds.length) flashItems([...new Set(duplicateIds)])
+    notice([...skipped, ...problems].join('；'))
     if (added) schedule()
   }
 
@@ -711,7 +802,15 @@ import Icon from '../components/Icon.astro'
         throw new Error('PDF 打不开，可能加了密码')
       }
       if (!doc.getPageCount()) throw new Error('PDF 没有页面')
-      return { id: ++seq, file, name, kind: 'pdf', pages: doc.getPageCount() }
+      return {
+        id: ++seq,
+        file,
+        name,
+        kind: 'pdf',
+        pages: doc.getPageCount(),
+        hash: await fileHash(bytes),
+        invoiceKey: await pdfInvoiceKey(bytes),
+      }
     }
     if (/\.ofd$/i.test(name)) {
       let info
@@ -722,12 +821,16 @@ import Icon from '../components/Icon.astro'
         throw ofdError(error)
       }
       if (!info.pages?.length) throw new Error('OFD 没有页面')
-      return { id: ++seq, file, name, kind: 'ofd', pages: info.pages.length }
+      const item = { id: ++seq, file, name, kind: 'ofd', pages: info.pages.length }
+      item.hash = await fileHash(await file.arrayBuffer())
+      item.invoiceKey = await ofdInvoiceKey(item)
+      return item
     }
     if (file.type.startsWith('image/')) {
+      const bytes = await file.arrayBuffer()
       const bitmap = await decodeImage(file)
       bitmap.close?.()
-      return { id: ++seq, file, name, kind: 'image', pages: 1 }
+      return { id: ++seq, file, name, kind: 'image', pages: 1, hash: await fileHash(bytes) }
     }
     throw new Error('只支持 PDF、OFD 和图片')
   }
@@ -1992,6 +2095,20 @@ import Icon from '../components/Icon.astro'
   }
   .file-list :global(.file-row.is-dragging) {
     opacity: 0.4;
+  }
+  .file-list :global(.file-row.is-dup) {
+    animation: dup-flash 2s ease-out;
+  }
+  @keyframes dup-flash {
+    0%,
+    30% {
+      background: rgba(9, 88, 217, 0.12);
+      box-shadow: inset 0 0 0 1px rgba(9, 88, 217, 0.45);
+    }
+    100% {
+      background: transparent;
+      box-shadow: inset 0 0 0 1px transparent;
+    }
   }
   .file-list :global(.file-row.drop-before)::before,
   .file-list :global(.file-row.drop-after)::after {
