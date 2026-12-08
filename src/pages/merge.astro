@@ -325,8 +325,6 @@ import Icon from '../components/Icon.astro'
   async function getOfdEngine() {
     if (!ofdEngine) {
       ofdEngine = (async () => {
-        const loadHint = '首次处理 OFD 需要加载渲染组件（约 13 MB），只会下载一次'
-        notice(loadHint)
         const engine = new OfdEngine()
         await engine.ready
         // OFD 发票不内嵌字体，只声明宋体/黑体等系统字体；不注册回退字体票面文字会整页消失。
@@ -339,7 +337,6 @@ import Icon from '../components/Icon.astro'
           weight: 400,
           italic: false,
         }, [font])
-        if (noticeEl.textContent === loadHint) notice('')
         return engine
       })().catch((error) => {
         ofdEngine = null
