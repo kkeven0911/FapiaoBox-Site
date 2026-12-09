@@ -671,7 +671,7 @@
     color: #e6ebf2;
   }
   .crop-dialog::backdrop {
-    background: rgba(8, 11, 16, 0.35);
+    background: rgba(10, 13, 19, 0.3);
   }
   .crop-stage {
     position: absolute;
@@ -693,9 +693,9 @@
   .crop-mask i {
     position: absolute;
     display: block;
-    background: rgba(16, 20, 28, 0.28);
-    backdrop-filter: blur(16px) saturate(120%);
-    -webkit-backdrop-filter: blur(16px) saturate(120%);
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(20px) saturate(140%);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
   }
   .crop-stage canvas {
     display: block;

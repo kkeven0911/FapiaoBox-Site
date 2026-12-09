@@ -72,24 +72,35 @@ export function drawCropBox(frac) {
     cropBox.style.width = `${width}px`
     cropBox.style.height = `${height}px`
     cropBox.hidden = false
+  }
 
-    // 选框外整屏做磨砂：四块面板各自 backdrop-filter，中间留出清晰区域
+  /** 纸面以外（四周留白区域）做磨砂；纸面本身保持清晰 */
+  function updateFrost() {
+    if (cropCanvas.width < 10) {
+      cropMask.hidden = true
+      return
+    }
+    const stageRect = cropStage.getBoundingClientRect()
+    const rect = cropCanvas.getBoundingClientRect()
     const stageW = cropStage.clientWidth
     const stageH = cropStage.clientHeight
-    maskTop.style.cssText = `left:0;top:0;width:${stageW}px;height:${y}px`
-    maskBottom.style.cssText = `left:0;top:${y + height}px;width:${stageW}px;height:${Math.max(0, stageH - y - height)}px`
-    maskLeft.style.cssText = `left:0;top:${y}px;width:${x}px;height:${height}px`
-    maskRight.style.cssText = `left:${x + width}px;top:${y}px;width:${Math.max(0, stageW - x - width)}px;height:${height}px`
+    const left = Math.max(0, Math.round(rect.left - stageRect.left))
+    const top = Math.max(0, Math.round(rect.top - stageRect.top))
+    const width = Math.round(rect.width)
+    const height = Math.round(rect.height)
+    maskTop.style.cssText = `left:0;top:0;width:${stageW}px;height:${top}px`
+    maskBottom.style.cssText = `left:0;top:${top + height}px;width:${stageW}px;height:${Math.max(0, stageH - top - height)}px`
+    maskLeft.style.cssText = `left:0;top:${top}px;width:${left}px;height:${height}px`
+    maskRight.style.cssText = `left:${left + width}px;top:${top}px;width:${Math.max(0, stageW - left - width)}px;height:${height}px`
     cropMask.hidden = false
   }
 
   function hideCropBox() {
     cropBox.hidden = true
-    cropMask.hidden = true
   }
 
 export function enableCropSave() {
-    cropSaveBtn.disabled = cropDirty.size === 0
+    cropSaveBtn.disabled = !(cropDirty.size || cropFrac[cropPageIndex])
   }
 
 export function boxToFrac(box) {
@@ -123,7 +134,7 @@ export function defaultCropFrac() {
       rows[y] = count
     }
     const minInk = Math.max(2, Math.round(width * 0.002))
-    const gap = Math.max(3, Math.round(height * 0.012))
+    const gap = Math.max(3, Math.round(height * 0.026))
     const runs = []
     let start = -1
     let blank = 0
@@ -147,7 +158,7 @@ export function defaultCropFrac() {
     for (const [from, to] of runs) {
       let ink = 0
       for (let y = from; y <= to; y += 1) ink += rows[y]
-      const score = ink * Math.sqrt(to - from + 1)
+      const score = (to - from + 1) * Math.sqrt(ink)
       if (score > bestScore) {
         bestScore = score
         best = [from, to]
@@ -196,6 +207,7 @@ export function defaultCropFrac() {
       ctx.drawImage(bitmap, 0, 0, cropCanvas.width, cropCanvas.height)
       bitmap.close?.()
       cropViewport = null
+      updateFrost()
       return
     }
 
@@ -220,6 +232,7 @@ export function defaultCropFrac() {
     ctx.fillStyle = '#fff'
     ctx.fillRect(0, 0, cropCanvas.width, cropCanvas.height)
     await page.render({ canvasContext: ctx, viewport: cropViewport }).promise
+    updateFrost()
   }
 
 export async function loadCropPage(index) {
@@ -245,11 +258,8 @@ export async function loadCropPage(index) {
         else if (saved?.box) frac = boxToFrac(saved.box)
       }
       if (!frac) {
-        frac = defaultCropFrac()
-        if (frac && !isFullPage(frac)) {
-          cropFrac[cropPageIndex] = frac
-          cropDirty.add(cropPageIndex)
-        }
+        const suggestion = defaultCropFrac()
+        if (suggestion && !isFullPage(suggestion)) frac = suggestion
       }
       if (frac && frac.x1 - frac.x0 > 0.01 && frac.y1 - frac.y0 > 0.01) {
         cropFrac[cropPageIndex] = frac
@@ -274,6 +284,7 @@ export async function openCrop(item) {
     cropPageNoEl.textContent = `1 / ${item.pages}`
     cropPager.hidden = item.pages < 2
     hideCropBox()
+    cropMask.hidden = true
     cropState.hidden = false
     cropState.textContent = '正在载入…'
     cropSaveBtn.disabled = true
@@ -317,7 +328,8 @@ export async function fracToBox(index, frac) {
 export async function saveCrop() {
     const item = cropItem
     if (!item) return
-    const pages = [...cropDirty]
+    // 确认=保存动过的页；没动过就保存当前页的默认框
+    const pages = cropDirty.size ? [...cropDirty] : cropFrac[cropPageIndex] ? [cropPageIndex] : []
     if (!pages.length) {
       closeCrop()
       return
