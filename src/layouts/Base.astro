@@ -54,7 +54,7 @@ const ogImage = new URL('/og.png', site)
     {jsonLd && (
       <script type="application/ld+json" set:html={JSON.stringify(jsonLd)}></script>
     )}
-    {ads.enabled && ads.publisherId && (
+    {!bare && ads.enabled && ads.publisherId && (
       <script
         is:inline
         async

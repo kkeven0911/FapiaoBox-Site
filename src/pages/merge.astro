@@ -96,14 +96,6 @@ import Icon from '../components/Icon.astro'
               <span>清单标题</span>
               <input type="text" id="summaryTitle" value="发票汇总清单" maxlength="40" aria-label="清单标题" />
             </div>
-            <div class="cfg-row">
-              <span>页面边距</span>
-              <div class="stepper">
-                <button type="button" id="marginMinus" aria-label="减小页面边距">−</button>
-                <output id="marginValue">10 mm</output>
-                <button type="button" id="marginPlus" aria-label="增大页面边距">+</button>
-              </div>
-            </div>
           </section>
         </div>
 
@@ -195,15 +187,14 @@ import Icon from '../components/Icon.astro'
 
 <script>
   import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
-  import { PDFDocument, StandardFonts, degrees, rgb } from 'pdf-lib'
 
   const A4 = [595.28, 841.89]
-  const CELL_PAD = 6
   const MAX_FILES = 40
   const MAX_BYTES = 30 * 1024 * 1024
-  const MARGIN_MIN = 5
-  const MARGIN_MAX = 30
   const MM = 2.8346
+  // 版式固定：上下不设边距，按每页张数把纸高等分，裁切线落在等分处；
+  // 左右各留 4mm 打印安全边距，票面在格内等比居中、尽量填满。
+  const SAFE = 4 * MM
   const ZOOMS = [0.75, 1, 1.25, 1.5, 2]
   const THUMB_WIDTH = 160
   // OFD 引擎来自 zc310/ofd（Apache-2.0）的 ofd-wasm-web 构建；wasm 29MB 超过
@@ -246,7 +237,6 @@ import Icon from '../components/Icon.astro'
   const zoomValue = document.getElementById('zoomValue')
   const modeScroll = document.getElementById('modeScroll')
   const modePage = document.getElementById('modePage')
-  const marginValue = document.getElementById('marginValue')
   const statFiles = document.getElementById('statFiles')
   const statPages = document.getElementById('statPages')
   const statPer = document.getElementById('statPer')
@@ -262,7 +252,6 @@ import Icon from '../components/Icon.astro'
   /** @type {{id:number,file:File,name:string,kind:'pdf'|'ofd'|'image',pages:number,hash?:string,invoiceKey?:string,invoices?:{number:string,goods:string,buyer:string,seller:string,amount:string,date:string}[]}[]} */
   let items = []
   let seq = 0
-  let marginMm = 10
   let zoomIndex = 1
   let pdfLib = null
   let ofdEngine = null
@@ -307,6 +296,13 @@ import Icon from '../components/Icon.astro'
       pdfLib = pdfjs
     }
     return pdfLib
+  }
+
+  // pdf-lib 约 400KB，首屏用不到；等真正添加文件/合并时再加载，避免拖慢进入页面。
+  let pdfLibLoading = null
+  function getPdfLib() {
+    if (!pdfLibLoading) pdfLibLoading = import('pdf-lib')
+    return pdfLibLoading
   }
 
   /* ---------- OFD 引擎 ---------- */
@@ -1149,6 +1145,7 @@ import Icon from '../components/Icon.astro'
     const name = file.name
     if (file.type === 'application/pdf' || /\.pdf$/i.test(name)) {
       const bytes = await file.arrayBuffer()
+      const { PDFDocument } = await getPdfLib()
       let doc
       try {
         doc = await PDFDocument.load(bytes, { updateMetadata: false })
@@ -1249,6 +1246,7 @@ import Icon from '../components/Icon.astro'
   }
 
   async function embedPdf(out, bytes) {
+    const { PDFDocument } = await getPdfLib()
     const src = await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false })
     const pages = src.getPages()
     const boxes = pages.map(visibleBox)
@@ -1278,7 +1276,7 @@ import Icon from '../components/Icon.astro'
    * PDF 的 /Rotate 是顺时针，pdf-lib 的 rotate 是逆时针，要换成 360 - angle；
    * 旋转后视觉尺寸互换，位置也得跟着挪，否则内容会跑到纸外面。
    */
-  function placed(entry, box) {
+  function placed(entry, box, degrees) {
     const rot = (((Math.round(entry.rot / 90) * 90) % 360) + 360) % 360
     const swap = rot === 90 || rot === 270
     const outW = swap ? entry.h : entry.w
@@ -1298,18 +1296,17 @@ import Icon from '../components/Icon.astro'
   }
 
   async function merge(options) {
+    const { PDFDocument, StandardFonts, degrees, rgb } = await getPdfLib()
     const per = [1, 2, 3, 4].includes(options.per) ? options.per : 3
-    const { cuts, stroke, serial, margin } = options
+    const { cuts, stroke, serial } = options
     const out = await PDFDocument.create()
     const cols = per === 4 ? 2 : 1
     const rows = per === 4 ? 2 : per
     // 一页一张、一页四张都用横向 A4：发票本身是横版，单张铺满整页更省纸
     const [pageW, pageH] = per === 1 || per === 4 ? [A4[1], A4[0]] : A4
-    const marginPt = margin * MM
-    const innerW = pageW - marginPt * 2
-    const innerH = pageH - marginPt * 2
-    const cellW = innerW / cols
-    const cellH = innerH / rows
+    // 上下不设边距：按每页张数把纸高等分，裁切线正好落在等分处
+    const cellW = pageW / cols
+    const cellH = pageH / rows
     const dashColor = rgb(0.78, 0.8, 0.84)
     const strokeColor = rgb(0.85, 0.86, 0.88)
     const font = serial ? await out.embedFont(StandardFonts.Helvetica) : null
@@ -1331,7 +1328,7 @@ import Icon from '../components/Icon.astro'
           if (cuts) {
             // 裁切线横贯整张纸，两端不留白，方便沿纸边直接裁
             for (let r = 1; r < rows; r += 1) {
-              const y = pageH - marginPt - cellH * r
+              const y = pageH - cellH * r
               page.drawLine({
                 start: { x: 0, y },
                 end: { x: pageW, y },
@@ -1341,7 +1338,7 @@ import Icon from '../components/Icon.astro'
               })
             }
             for (let c = 1; c < cols; c += 1) {
-              const x = marginPt + cellW * c
+              const x = cellW * c
               page.drawLine({
                 start: { x, y: 0 },
                 end: { x, y: pageH },
@@ -1357,12 +1354,12 @@ import Icon from '../components/Icon.astro'
         const col = index % cols
         const row = Math.floor(index / cols)
         const box = {
-          x: marginPt + cellW * col + CELL_PAD,
-          y: pageH - marginPt - cellH * (row + 1) + CELL_PAD,
-          w: cellW - CELL_PAD * 2,
-          h: cellH - CELL_PAD * 2,
+          x: cellW * col + SAFE,
+          y: pageH - cellH * (row + 1) + SAFE,
+          w: cellW - SAFE * 2,
+          h: cellH - SAFE * 2,
         }
-        const { draw, rect } = placed(entry, box)
+        const { draw, rect } = placed(entry, box, degrees)
         if (entry.kind === 'image') page.drawImage(entry.ref, draw)
         else page.drawPage(entry.ref, draw)
 
@@ -1599,7 +1596,6 @@ import Icon from '../components/Icon.astro'
       stroke: document.getElementById('stroke').checked,
       serial: document.getElementById('serial').checked,
       summary: document.getElementById('summary').checked,
-      margin: marginMm,
     }
     pushBusy('正在排版…')
 
@@ -1687,14 +1683,6 @@ import Icon from '../components/Icon.astro'
   }
   document.getElementById('zoomOut').addEventListener('click', () => setZoom(zoomIndex - 1))
   document.getElementById('zoomIn').addEventListener('click', () => setZoom(zoomIndex + 1))
-
-  const setMargin = (value) => {
-    marginMm = Math.min(MARGIN_MAX, Math.max(MARGIN_MIN, value))
-    marginValue.textContent = `${marginMm} mm`
-    schedule()
-  }
-  document.getElementById('marginMinus').addEventListener('click', () => setMargin(marginMm - 1))
-  document.getElementById('marginPlus').addEventListener('click', () => setMargin(marginMm + 1))
 
   document.querySelectorAll('input[name="per"], #cut, #stroke, #serial, #summary').forEach((el) => {
     el.addEventListener('change', () => {
@@ -1864,11 +1852,11 @@ import Icon from '../components/Icon.astro'
     navigation: auto;
   }
   ::view-transition-new(root) {
-    animation: 280ms cubic-bezier(0.22, 0.61, 0.36, 1) both merge-enter;
+    animation: 220ms cubic-bezier(0.22, 0.61, 0.36, 1) both merge-enter;
     transform-origin: calc(100% - 72px) 46px;
   }
   ::view-transition-old(root) {
-    animation: 160ms var(--ease) both merge-leave;
+    animation: 140ms var(--ease) both merge-leave;
   }
   @keyframes merge-enter {
     from {
@@ -2275,34 +2263,6 @@ import Icon from '../components/Icon.astro'
     border-color: transparent;
     outline: 2px solid var(--primary);
     outline-offset: 1px;
-  }
-
-  .stepper {
-    display: inline-flex;
-    align-items: center;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    background: var(--bg);
-  }
-  .stepper button {
-    width: 26px;
-    height: 26px;
-    border: 0;
-    background: transparent;
-    color: var(--muted);
-    font-size: 13px;
-    line-height: 1;
-    cursor: pointer;
-  }
-  .stepper button:hover {
-    color: var(--ink);
-  }
-  .stepper output {
-    min-width: 46px;
-    color: var(--ink);
-    font-size: 12px;
-    text-align: center;
-    font-variant-numeric: tabular-nums;
   }
 
   .rail-actions {
