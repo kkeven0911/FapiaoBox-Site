@@ -24,9 +24,6 @@ const jsonLd = {
   description="发票匣子是一款 Windows 本地发票管理工具：从邮箱、文件、二维码、链接提取发票，PDF、OFD、XML、图片和压缩包直接导入；核对后勾选成单，金额自动合计，合并打印到 A4。数据默认只存本机。"
   jsonLd={jsonLd}
 >
-  <Fragment slot="head">
-    <style is:inline>@view-transition { navigation: auto }</style>
-  </Fragment>
   <div class="home-v2">
 <section class="hero-carousel" id="top" aria-label="核心功能轮播">
       <div class="slides">
@@ -1539,33 +1536,3 @@ const carousel = document.querySelector('.hero-carousel')
     }
 </style>
 
-<style is:global>
-  /* 首页 ↔ 在线合并页的跨文档过渡；只有两端都 opt-in 的页面之间生效 */
-  @view-transition {
-    navigation: auto;
-  }
-  ::view-transition-old(root) {
-    animation: 140ms var(--ease) both home-leave;
-  }
-  ::view-transition-new(root) {
-    animation: 240ms var(--ease) both home-enter;
-  }
-  @keyframes home-leave {
-    to {
-      opacity: 0;
-      transform: scale(0.995);
-    }
-  }
-  @keyframes home-enter {
-    from {
-      opacity: 0;
-      transform: translateY(6px);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    ::view-transition-old(root),
-    ::view-transition-new(root) {
-      animation: none;
-    }
-  }
-</style>
