@@ -1227,6 +1227,9 @@
   gap: 8px;
 }
 .guide-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   height: 30px;
   padding: 0 10px;
   border: 0;
@@ -1240,6 +1243,11 @@
 }
 .guide-btn:hover {
   background: var(--primary-soft);
+}
+.guide-icon {
+  width: 15px;
+  height: 15px;
+  flex: none;
 }
 
 .guide-dialog {
