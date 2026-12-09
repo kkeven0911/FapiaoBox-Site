@@ -40,6 +40,9 @@ import '../features/merge/merge.css'
         </svg>
         <span><b class="use-brand">发票匣子</b>已经为<span id="useWho">商务精英</span>们成功合并 <b id="useCountNum">0</b> <b class="use-unit">次</b>发票文件！</span>
       </p>
+      <div class="appbar-actions">
+        <button type="button" class="guide-btn" id="guideBtn">使用指南</button>
+      </div>
     </header>
 
     <p class="narrow-hint">按电脑屏幕设计，建议用电脑打开。</p>
@@ -200,6 +203,21 @@ import '../features/merge/merge.css'
     <div class="crop-actions">
       <button type="button" class="crop-cancel" id="cropCancel">取消</button>
       <button type="button" class="crop-confirm" id="cropSave" disabled>确认</button>
+    </div>
+  </dialog>
+
+  <dialog class="guide-dialog" id="guideDialog" tabindex="-1" aria-label="在线合并发票使用指南">
+    <div class="guide-head">
+      <strong>使用指南</strong>
+      <button type="button" class="guide-close" id="guideClose" aria-label="关闭使用指南">×</button>
+    </div>
+    <div class="guide-scroll">
+      <img
+        src="/merge-guide.png"
+        width="2100"
+        height="1230"
+        alt="在线合并发票操作总览：① 添加发票 ② 选择每页张数 ③ 发票合并配置 ④ 预览核对 ⑤ 下载 ⑥ 行程单裁剪"
+      />
     </div>
   </dialog>
 </Base>

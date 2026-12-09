@@ -1239,3 +1239,102 @@
       display: none;
     }
   }
+
+/* 使用指南入口与图片弹窗 */
+.appbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.guide-btn {
+  height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--primary);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.guide-btn:hover {
+  background: var(--primary-soft);
+}
+
+.guide-dialog {
+  width: min(1120px, calc(100vw - 40px));
+  max-width: 1120px;
+  max-height: 92vh;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: #fff;
+  color: var(--ink);
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.35);
+}
+.guide-dialog::backdrop {
+  background: rgba(15, 23, 42, 0.5);
+  backdrop-filter: blur(3px);
+}
+.guide-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.guide-dialog:focus {
+  outline: none;
+}
+.guide-close:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.guide-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 48px;
+  padding: 0 8px 0 18px;
+  border-bottom: 1px solid var(--border);
+  background: #fff;
+}
+.guide-head strong {
+  font-size: 14px;
+  font-weight: 650;
+}
+.guide-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--faint);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+.guide-close:hover {
+  background: #f1f5f9;
+  color: var(--ink);
+}
+.guide-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: #fff;
+}
+.guide-scroll img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+@media (max-width: 1120px) {
+  .guide-dialog {
+    width: calc(100vw - 24px);
+  }
+}
