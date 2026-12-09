@@ -1,8 +1,6 @@
 ---
 import Logo from './Logo.astro'
 import release from '../data/release.json'
-
-const year = new Date().getFullYear()
 ---
 
 <footer class="site-footer">
@@ -46,9 +44,5 @@ const year = new Date().getFullYear()
       </div>
     </div>
 
-    <div class="footer-bottom">
-      <p>© {year} 发票匣子 · Windows 10/11 x64 · v{release.version}</p>
-      <p>本站为产品介绍与下载页面，不收集发票数据。</p>
-    </div>
   </div>
 </footer>

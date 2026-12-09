@@ -78,14 +78,6 @@ import '../features/merge/merge.css'
           <section class="block">
             <h2>发票合并配置</h2>
             <label class="cfg-row">
-              <span>首页显示发票汇总清单</span>
-              <input type="checkbox" id="summary" />
-            </label>
-            <div class="cfg-row cfg-row-stack" id="summaryTitleRow" hidden>
-              <span>清单标题</span>
-              <input type="text" id="summaryTitle" value="发票汇总清单" maxlength="40" aria-label="清单标题" />
-            </div>
-            <label class="cfg-row">
               <span>显示发票虚线分隔线</span>
               <input type="checkbox" id="cut" checked />
             </label>
@@ -164,7 +156,7 @@ import '../features/merge/merge.css'
     </div>
 
     <footer class="appfoot">
-      <span class="foot-copy">© 2026 发票匣子</span>
+      <span aria-hidden="true"></span>
       <span class="foot-privacy">发票文件只在本机浏览器里处理，不上传服务器</span>
       <span class="foot-spacer" aria-hidden="true"></span>
     </footer>
