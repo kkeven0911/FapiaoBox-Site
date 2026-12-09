@@ -180,10 +180,44 @@ import Icon from '../components/Icon.astro'
     <ul id="dupList"></ul>
     <form method="dialog"><button type="submit">知道了</button></form>
   </dialog>
+
+  <dialog class="crop-dialog" id="cropDialog">
+    <div class="crop-head">
+      <strong>裁剪行程单</strong>
+      <span id="cropFileName"></span>
+    </div>
+    <div class="crop-bar">
+      <button type="button" id="cropPrev" aria-label="上一页">‹</button>
+      <span id="cropPageNo">第 1 / 1 页</span>
+      <button type="button" id="cropNext" aria-label="下一页">›</button>
+      <span class="crop-spacer"></span>
+      <button type="button" id="cropAuto">自动裁到内容</button>
+      <button type="button" id="cropReset">重置</button>
+    </div>
+    <div class="crop-stage" id="cropStage">
+      <canvas id="cropCanvas"></canvas>
+      <div class="crop-box" id="cropBox" hidden>
+        <span data-h="nw"></span><span data-h="n"></span><span data-h="ne"></span>
+        <span data-h="w"></span><span data-h="e"></span>
+        <span data-h="sw"></span><span data-h="s"></span><span data-h="se"></span>
+      </div>
+      <p class="crop-state" id="cropState">正在载入…</p>
+    </div>
+    <label class="crop-all" id="cropAllRow" hidden>
+      <input type="checkbox" id="cropAll" /> 同样版式的页一起裁
+    </label>
+    <div class="crop-foot">
+      <span class="crop-note">只影响这次的合并件和预览，原文件不变。</span>
+      <button type="button" id="cropCancel">取消</button>
+      <button type="button" id="cropSave" class="sheet-btn sheet-btn-primary" disabled>保存裁剪</button>
+    </div>
+  </dialog>
 </Base>
 
 <script>
   import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
+  // 票种关键词与桌面端 app/invoice-tools/rules/ticket_keywords.json 同源，改一处记一处。
+  import ticketRules from '../data/ticket-keywords.json'
 
   const A4 = [595.28, 841.89]
   const MAX_FILES = 40
@@ -573,6 +607,65 @@ import Icon from '../components/Icon.astro'
     return info
   }
 
+  /* ---------- 票种识别 ---------- */
+
+  const TYPE_LABELS = {
+    digital_general: '数电普票',
+    digital_special: '数电专票',
+    vat_general: '电子普票',
+    vat_special: '电子专票',
+    flight_itinerary: '航空行程单',
+    railway: '铁路客票',
+    taxi_itinerary: '打车行程单',
+    toll: '通行费',
+    fiscal_receipt: '财政票据',
+    blockchain: '区块链发票',
+    quota_invoice: '定额发票',
+  }
+  const NON_INVOICE = ['报价单', '合同', '协议', '确认单', '对账单']
+
+  const normText = (text) => (text || '').normalize('NFKC').replace(/\s+/g, '')
+
+  /** 关键词命中：精确包含 2，长词容许 1 个字误差 1，其余 0 */
+  function kwHit(text, keyword) {
+    if (!keyword) return 0
+    if (text.includes(keyword)) return 2
+    if (keyword.length < 4) return 0
+    const n = keyword.length
+    for (let i = 0; i + n <= text.length; i += 1) {
+      const slice = text.slice(i, i + n)
+      let diff = 0
+      for (let j = 0; j < n && diff <= 1; j += 1) if (slice[j] !== keyword[j]) diff += 1
+      if (diff <= 1) return 1
+    }
+    return 0
+  }
+
+  /** 长关键词优先，短词（行程单/出租车）只在没有更精确票种时胜出 */
+  function detectType(pageText) {
+    const text = normText(pageText)
+    if (!text) return null
+    for (const word of NON_INVOICE) if (text.includes(word) && !text.includes('发票')) return null
+    let best = null
+    let score = 0
+    for (const rule of ticketRules) {
+      for (const keyword of rule.keywords || []) {
+        const hit = kwHit(text, normText(keyword))
+        const value = normText(keyword).length * (hit === 2 ? 1 : hit === 1 ? 0.6 : 0)
+        if (value > score) {
+          best = rule
+          score = value
+        }
+      }
+    }
+    if (!best) return null
+    return {
+      key: best.key,
+      label: TYPE_LABELS[best.key] || best.label || best.key,
+      conf: Math.min(0.98, Math.round((0.6 + score * 0.05) * 100) / 100),
+    }
+  }
+
   async function pdfMeta(bytes) {
     let task
     try {
@@ -583,8 +676,9 @@ import Icon from '../components/Icon.astro'
         cMapPacked: true,
         standardFontDataUrl: '/pdfjs/standard_fonts/',
       })
-      const doc = await task.promise
+const doc = await task.promise
       const invoices = []
+      const types = []
       let text = ''
       const limit = Math.min(doc.numPages, 20)
       for (let index = 1; index <= limit; index += 1) {
@@ -593,16 +687,18 @@ import Icon from '../components/Icon.astro'
         const entries = content.items
           .filter((item) => typeof item.str === 'string' && item.str.trim())
           .map((item) => ({ x: item.transform[4], y: item.transform[5], w: item.width || 0, str: item.str }))
-        text += ` ${entries.map((entry) => entry.str).join(' ')}`
+        const pageText = entries.map((entry) => entry.str).join(' ')
+        text += ` ${pageText}`
+        types.push(detectType(pageText))
         const info = pageInvoice(entries, page.getViewport({ scale: 1 }).width)
         if (info.number || info.goods || info.buyer || info.seller || info.amount) invoices.push(info)
       }
       const numbers = [...new Set(invoices.map((invoice) => invoice.number).filter((number) => number.length === 20))]
       let invoiceKey = numbers.length === 1 ? numbers[0] : ''
       if (!invoiceKey && invoices.length <= 1) invoiceKey = invoiceKeyFromText(text)
-      return { invoiceKey, invoices }
+      return { invoiceKey, invoices, types }
     } catch {
-      return { invoiceKey: '', invoices: [] }
+      return { invoiceKey: '', invoices: [], types: [] }
     } finally {
       task?.destroy()
     }
@@ -612,7 +708,7 @@ import Icon from '../components/Icon.astro'
     try {
       return await pdfMeta(await ofdPdf(item))
     } catch {
-      return { invoiceKey: '', invoices: [] }
+      return { invoiceKey: '', invoices: [], types: [] }
     }
   }
 
@@ -1043,13 +1139,15 @@ import Icon from '../components/Icon.astro'
         <span class="file-thumb" data-thumb="${item.id}">${src ? `<img src="${src}" alt="" draggable="false" />` : ''}</span>
         <span class="file-main">
           <strong title="${item.name}">${item.name}</strong>
-          <span>${item.kind === 'image' ? '图片' : `${item.pages} 页`} · ${fmtSize(item.file.size)}</span>
+          <span>${item.type ? `<em class="file-type">${item.type.label}</em>` : ''}${item.kind === 'image' ? '图片' : `${item.pages} 页`} · ${fmtSize(item.file.size)}${cropsOf(item) ? ` · 已裁 ${cropsOf(item)} 页` : ''}</span>
         </span>
         <span class="file-tools">
+          <button type="button" data-act="crop" aria-label="裁剪" title="裁剪">裁</button>
           <button type="button" data-act="up" aria-label="上移" ${index === 0 ? 'disabled' : ''}>↑</button>
           <button type="button" data-act="down" aria-label="下移" ${index === items.length - 1 ? 'disabled' : ''}>↓</button>
           <button type="button" data-act="del" aria-label="移除">✕</button>
         </span>`
+      li.querySelector('[data-act="crop"]').addEventListener('click', () => openCrop(item))
       li.querySelector('[data-act="up"]').addEventListener('click', () => move(index, -1))
       li.querySelector('[data-act="down"]').addEventListener('click', () => move(index, 1))
       li.querySelector('[data-act="del"]').addEventListener('click', () => remove(index))
@@ -1160,6 +1258,8 @@ import Icon from '../components/Icon.astro'
         hash: await fileHash(bytes),
         invoiceKey: meta.invoiceKey,
         invoices: meta.invoices,
+        types: meta.types,
+        type: meta.types.find(Boolean) ?? null,
       }
     }
     if (/\.ofd$/i.test(name)) {
@@ -1176,6 +1276,8 @@ import Icon from '../components/Icon.astro'
       const meta = await ofdMeta(item)
       item.invoiceKey = meta.invoiceKey
       item.invoices = meta.invoices
+      item.types = meta.types
+      item.type = meta.types.find(Boolean) ?? null
       return item
     }
     if (file.type.startsWith('image/')) {
@@ -1199,17 +1301,34 @@ import Icon from '../components/Icon.astro'
    * 图片统一走 canvas：EXIF 方向烘焙进去（手机拍的票不会歪），WebP 等也能转；
    * PNG 小图保留无损，其余转 JPEG，避免重编码后体积失控。
    */
-  async function imageBytes(file) {
+  async function imageBytes(file, frac) {
     const bitmap = await decodeImage(file)
     const scale = Math.min(1, 2600 / Math.max(bitmap.width, bitmap.height))
-    const canvas = document.createElement('canvas')
-    canvas.width = Math.round(bitmap.width * scale)
-    canvas.height = Math.round(bitmap.height * scale)
-    const ctx = canvas.getContext('2d')
-    ctx.fillStyle = '#fff'
-    ctx.fillRect(0, 0, canvas.width, canvas.height)
-    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+    const source = document.createElement('canvas')
+    source.width = Math.round(bitmap.width * scale)
+    source.height = Math.round(bitmap.height * scale)
+    const sctx = source.getContext('2d')
+    sctx.fillStyle = '#fff'
+    sctx.fillRect(0, 0, source.width, source.height)
+    sctx.drawImage(bitmap, 0, 0, source.width, source.height)
     bitmap.close?.()
+
+    let canvas = source
+    if (frac) {
+      const sx = Math.round(frac.x0 * source.width)
+      const sy = Math.round(frac.y0 * source.height)
+      const sw = Math.round((frac.x1 - frac.x0) * source.width)
+      const sh = Math.round((frac.y1 - frac.y0) * source.height)
+      if (sw >= 8 && sh >= 8) {
+        canvas = document.createElement('canvas')
+        canvas.width = sw
+        canvas.height = sh
+        const ctx = canvas.getContext('2d')
+        ctx.fillStyle = '#fff'
+        ctx.fillRect(0, 0, sw, sh)
+        ctx.drawImage(source, sx, sy, sw, sh, 0, 0, sw, sh)
+      }
+    }
 
     const keepPng = file.type === 'image/png' && canvas.width * canvas.height <= 4_000_000
     const type = keepPng ? 'image/png' : 'image/jpeg'
@@ -1217,6 +1336,369 @@ import Icon from '../components/Icon.astro'
     if (!blob) throw new Error('图片转换失败')
     return { bytes: new Uint8Array(await blob.arrayBuffer()), type }
   }
+
+  /* ---------- 裁剪 ---------- */
+
+  const cropDialog = document.getElementById('cropDialog')
+  const cropStage = document.getElementById('cropStage')
+  const cropCanvas = document.getElementById('cropCanvas')
+  const cropBox = document.getElementById('cropBox')
+  const cropState = document.getElementById('cropState')
+  const cropFileNameEl = document.getElementById('cropFileName')
+  const cropPageNoEl = document.getElementById('cropPageNo')
+  const cropSaveBtn = document.getElementById('cropSave')
+  const cropAllRow = document.getElementById('cropAllRow')
+  const cropAllInput = document.getElementById('cropAll')
+  const cropPrev = document.getElementById('cropPrev')
+  const cropNext = document.getElementById('cropNext')
+
+  let cropItem = null
+  let cropPageIndex = 0
+  let cropDoc = null
+  let cropViewport = null
+  let cropFrac = {}
+  let cropDirty = new Set()
+  let cropDrag = null
+  let cropLoadingToken = 0
+
+  const clamp01 = (value) => Math.min(1, Math.max(0, value))
+
+  /** 已设置裁剪的页数 */
+  function cropsOf(item) {
+    return item.crops ? Object.keys(item.crops).length : 0
+  }
+
+  function isFullPage(frac) {
+    return frac.x0 <= 0.002 && frac.y0 <= 0.002 && frac.x1 >= 0.998 && frac.y1 >= 0.998
+  }
+
+  function stagePoint(event) {
+    const rect = cropCanvas.getBoundingClientRect()
+    return {
+      x: clamp01((event.clientX - rect.left) / Math.max(1, rect.width)),
+      y: clamp01((event.clientY - rect.top) / Math.max(1, rect.height)),
+    }
+  }
+
+  function drawCropBox(frac) {
+    const stageRect = cropStage.getBoundingClientRect()
+    const rect = cropCanvas.getBoundingClientRect()
+    cropBox.style.left = `${rect.left - stageRect.left + frac.x0 * rect.width}px`
+    cropBox.style.top = `${rect.top - stageRect.top + frac.y0 * rect.height}px`
+    cropBox.style.width = `${Math.max(1, (frac.x1 - frac.x0) * rect.width)}px`
+    cropBox.style.height = `${Math.max(1, (frac.y1 - frac.y0) * rect.height)}px`
+    cropBox.hidden = false
+  }
+
+  function enableCropSave() {
+    cropSaveBtn.disabled = !(cropDirty.size || (cropAllInput.checked && cropFrac[cropPageIndex]))
+  }
+
+  /** 已存的 PDF 裁剪框换算回画布上的比例（旋转页也由 viewport 处理） */
+  function boxToFrac(box) {
+    const viewport = cropViewport
+    if (!viewport) return null
+    const a = viewport.convertToViewportPoint(box.left, box.top)
+    const b = viewport.convertToViewportPoint(box.right, box.bottom)
+    const x0 = Math.min(a[0], b[0]) / viewport.width
+    const y0 = Math.min(a[1], b[1]) / viewport.height
+    const x1 = Math.max(a[0], b[0]) / viewport.width
+    const y1 = Math.max(a[1], b[1]) / viewport.height
+    return { x0: clamp01(x0), y0: clamp01(y0), x1: clamp01(x1), y1: clamp01(y1) }
+  }
+
+  async function renderCropPage(index) {
+    const item = cropItem
+    const maxW = Math.max(320, cropStage.clientWidth - 16)
+    const maxH = Math.max(260, Math.round(window.innerHeight * 0.56))
+    const ctx = cropCanvas.getContext('2d')
+
+    if (item.kind === 'image') {
+      const bitmap = await decodeImage(item.file)
+      const scale = Math.min(1, maxW / bitmap.width, maxH / bitmap.height)
+      cropCanvas.width = Math.round(bitmap.width * scale)
+      cropCanvas.height = Math.round(bitmap.height * scale)
+      ctx.fillStyle = '#fff'
+      ctx.fillRect(0, 0, cropCanvas.width, cropCanvas.height)
+      ctx.drawImage(bitmap, 0, 0, cropCanvas.width, cropCanvas.height)
+      bitmap.close?.()
+      cropViewport = null
+      return
+    }
+
+    if (!cropDoc) {
+      const bytes = item.kind === 'ofd' ? await ofdPdf(item) : new Uint8Array(await item.file.arrayBuffer())
+      const pdfjs = await getPdfjs()
+      cropDoc = await pdfjs.getDocument({
+        data: bytes.slice(0),
+        cMapUrl: '/pdfjs/cmaps/',
+        cMapPacked: true,
+        standardFontDataUrl: '/pdfjs/standard_fonts/',
+      }).promise
+    }
+    const page = await cropDoc.getPage(index + 1)
+    const base = page.getViewport({ scale: 1 })
+    const scale = Math.min(maxW / base.width, maxH / base.height)
+    cropViewport = page.getViewport({ scale })
+    cropCanvas.width = Math.round(cropViewport.width)
+    cropCanvas.height = Math.round(cropViewport.height)
+    ctx.fillStyle = '#fff'
+    ctx.fillRect(0, 0, cropCanvas.width, cropCanvas.height)
+    await page.render({ canvasContext: ctx, viewport: cropViewport }).promise
+  }
+
+  async function loadCropPage(index) {
+    const item = cropItem
+    if (!item) return
+    const token = ++cropLoadingToken
+    cropPageIndex = Math.min(item.pages - 1, Math.max(0, index))
+    cropPageNoEl.textContent = `第 ${cropPageIndex + 1} / ${item.pages} 页`
+    cropPrev.disabled = cropPageIndex === 0
+    cropNext.disabled = cropPageIndex === item.pages - 1
+    cropState.hidden = false
+    cropState.textContent = '正在载入…'
+    cropBox.hidden = true
+    cropSaveBtn.disabled = true
+    try {
+      await renderCropPage(cropPageIndex)
+      if (token !== cropLoadingToken) return
+      cropState.hidden = true
+      let frac = cropFrac[cropPageIndex]
+      if (!frac) {
+        const saved = item.crops?.[cropPageIndex]
+        if (saved?.frac) frac = saved.frac
+        else if (saved?.box) frac = boxToFrac(saved.box)
+      }
+      if (frac && frac.x1 - frac.x0 > 0.01 && frac.y1 - frac.y0 > 0.01) {
+        cropFrac[cropPageIndex] = frac
+        drawCropBox(frac)
+      }
+      enableCropSave()
+    } catch {
+      if (token !== cropLoadingToken) return
+      cropState.hidden = false
+      cropState.textContent = '这一页打不开，不能裁剪'
+    }
+  }
+
+  async function openCrop(item) {
+    if (!item) return
+    cropItem = item
+    cropPageIndex = 0
+    cropFrac = {}
+    cropDirty = new Set()
+    cropViewport = null
+    cropDoc = null
+    cropFileNameEl.textContent = item.name
+    cropAllRow.hidden = item.pages < 2
+    cropAllInput.checked = false
+    cropPageNoEl.textContent = `第 1 / ${item.pages} 页`
+    cropBox.hidden = true
+    cropState.hidden = false
+    cropState.textContent = '正在载入…'
+    cropSaveBtn.disabled = true
+    if (typeof cropDialog.showModal === 'function') {
+      if (!cropDialog.open) cropDialog.showModal()
+    } else cropDialog.setAttribute('open', '')
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    await loadCropPage(0)
+  }
+
+  function closeCrop() {
+    cropItem = null
+    cropDrag = null
+    cropFrac = {}
+    cropDirty = new Set()
+    cropViewport = null
+    cropBox.hidden = true
+    try {
+      cropDoc?.destroy()
+    } catch {
+      /* 文档销毁失败不影响下一次打开 */
+    }
+    cropDoc = null
+    if (cropDialog.open) cropDialog.close()
+  }
+
+  /** 画布上的比例换算成 PDF 用户坐标，写入合并用的裁切框 */
+  async function fracToBox(index, frac) {
+    if (!cropDoc) return null
+    const page = await cropDoc.getPage(index + 1)
+    const base = page.getViewport({ scale: 1 })
+    const a = base.convertToPdfPoint(frac.x0 * base.width, frac.y0 * base.height)
+    const b = base.convertToPdfPoint(frac.x1 * base.width, frac.y1 * base.height)
+    return {
+      left: Math.min(a[0], b[0]),
+      bottom: Math.min(a[1], b[1]),
+      right: Math.max(a[0], b[0]),
+      top: Math.max(a[1], b[1]),
+    }
+  }
+
+  async function saveCrop() {
+    const item = cropItem
+    if (!item) return
+    const useAll = !!(cropAllInput.checked && !cropAllRow.hidden && cropFrac[cropPageIndex])
+    const pages = useAll ? Array.from({ length: item.pages }, (_, index) => index) : [...cropDirty]
+    if (!pages.length) {
+      closeCrop()
+      return
+    }
+    cropSaveBtn.disabled = true
+    const next = { ...(item.crops || {}) }
+    for (const index of pages) {
+      const frac = useAll ? cropFrac[cropPageIndex] : cropFrac[index]
+      if (!frac || isFullPage(frac)) {
+        delete next[index]
+        continue
+      }
+      if (item.kind === 'image') {
+        next[index] = { frac: { ...frac } }
+        continue
+      }
+      try {
+        const box = await fracToBox(index, frac)
+        if (box) next[index] = { box }
+      } catch {
+        /* 单页换算失败就保留原状 */
+      }
+    }
+    item.crops = Object.keys(next).length ? next : null
+    closeCrop()
+    renderList()
+    schedule()
+  }
+
+  /** 自动裁到内容：用屏幕上的渲染像素求非白外接框，加 0.4% 内边距 */
+  function autoTrimCrop() {
+    if (!cropCanvas.width || cropCanvas.height < 10) return
+    const ctx = cropCanvas.getContext('2d')
+    const { width, height } = cropCanvas
+    const data = ctx.getImageData(0, 0, width, height).data
+    let minX = width
+    let minY = height
+    let maxX = -1
+    let maxY = -1
+    for (let y = 0; y < height; y += 1) {
+      const row = y * width * 4
+      for (let x = 0; x < width; x += 1) {
+        const i = row + x * 4
+        if (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2] < 243) {
+          if (x < minX) minX = x
+          if (x > maxX) maxX = x
+          if (y < minY) minY = y
+          if (y > maxY) maxY = y
+        }
+      }
+    }
+    if (maxX < 0) return
+    const padX = Math.max(1, Math.round(width * 0.004))
+    const padY = Math.max(1, Math.round(height * 0.004))
+    const frac = {
+      x0: clamp01((minX - padX) / width),
+      y0: clamp01((minY - padY) / height),
+      x1: clamp01((maxX + 1 + padX) / width),
+      y1: clamp01((maxY + 1 + padY) / height),
+    }
+    if (frac.x1 - frac.x0 < 0.02 || frac.y1 - frac.y0 < 0.02) return
+    cropFrac[cropPageIndex] = frac
+    cropDirty.add(cropPageIndex)
+    drawCropBox(frac)
+    enableCropSave()
+  }
+
+  cropStage.addEventListener('pointerdown', (event) => {
+    if (!cropItem || !cropState.hidden || event.button !== 0) return
+    const handle = event.target.closest?.('[data-h]')
+    const inside = cropBox.contains(event.target)
+    if (!handle && !inside && event.target !== cropCanvas) return
+    event.preventDefault()
+    const point = stagePoint(event)
+    const mode = handle ? handle.dataset.h : inside ? 'move' : 'new'
+    const base = mode === 'new' ? { x0: point.x, y0: point.y, x1: point.x, y1: point.y } : { ...cropFrac[cropPageIndex] }
+    if (mode === 'new') {
+      cropFrac[cropPageIndex] = base
+      cropDirty.add(cropPageIndex)
+    }
+    cropDrag = { mode, sx: point.x, sy: point.y, base }
+    cropStage.setPointerCapture?.(event.pointerId)
+    drawCropBox(base)
+  })
+
+  cropStage.addEventListener('pointermove', (event) => {
+    if (!cropDrag) return
+    const point = stagePoint(event)
+    const dx = point.x - cropDrag.sx
+    const dy = point.y - cropDrag.sy
+    const base = cropDrag.base
+    let next
+    if (cropDrag.mode === 'new') {
+      next = {
+        x0: Math.min(cropDrag.sx, point.x),
+        y0: Math.min(cropDrag.sy, point.y),
+        x1: Math.max(cropDrag.sx, point.x),
+        y1: Math.max(cropDrag.sy, point.y),
+      }
+    } else if (cropDrag.mode === 'move') {
+      const width = base.x1 - base.x0
+      const height = base.y1 - base.y0
+      const x0 = Math.min(1 - width, Math.max(0, base.x0 + dx))
+      const y0 = Math.min(1 - height, Math.max(0, base.y0 + dy))
+      next = { x0, y0, x1: x0 + width, y1: y0 + height }
+    } else {
+      next = { ...base }
+      if (cropDrag.mode.includes('w')) next.x0 = clamp01(base.x0 + dx)
+      if (cropDrag.mode.includes('e')) next.x1 = clamp01(base.x1 + dx)
+      if (cropDrag.mode.includes('n')) next.y0 = clamp01(base.y0 + dy)
+      if (cropDrag.mode.includes('s')) next.y1 = clamp01(base.y1 + dy)
+      if (next.x1 - next.x0 < 0.03) {
+        if (cropDrag.mode.includes('w')) next.x0 = next.x1 - 0.03
+        else next.x1 = next.x0 + 0.03
+      }
+      if (next.y1 - next.y0 < 0.03) {
+        if (cropDrag.mode.includes('n')) next.y0 = next.y1 - 0.03
+        else next.y1 = next.y0 + 0.03
+      }
+    }
+    cropFrac[cropPageIndex] = next
+    cropDirty.add(cropPageIndex)
+    drawCropBox(next)
+    enableCropSave()
+  })
+
+  const endCropDrag = () => {
+    if (!cropDrag) return
+    const frac = cropFrac[cropPageIndex]
+    cropDrag = null
+    if (frac && (frac.x1 - frac.x0 < 0.03 || frac.y1 - frac.y0 < 0.03)) {
+      delete cropFrac[cropPageIndex]
+      cropDirty.add(cropPageIndex)
+      cropBox.hidden = true
+    }
+    enableCropSave()
+  }
+  cropStage.addEventListener('pointerup', endCropDrag)
+  cropStage.addEventListener('pointercancel', endCropDrag)
+
+  cropPrev.addEventListener('click', () => void loadCropPage(cropPageIndex - 1))
+  cropNext.addEventListener('click', () => void loadCropPage(cropPageIndex + 1))
+  document.getElementById('cropAuto').addEventListener('click', autoTrimCrop)
+  document.getElementById('cropReset').addEventListener('click', () => {
+    delete cropFrac[cropPageIndex]
+    cropDirty.add(cropPageIndex)
+    cropBox.hidden = true
+    enableCropSave()
+  })
+  document.getElementById('cropCancel').addEventListener('click', closeCrop)
+  cropAllInput.addEventListener('change', enableCropSave)
+  cropSaveBtn.addEventListener('click', () => void saveCrop())
+  cropDialog.addEventListener('cancel', (event) => {
+    event.preventDefault()
+    closeCrop()
+  })
+  window.addEventListener('resize', () => {
+    if (cropItem && cropFrac[cropPageIndex]) drawCropBox(cropFrac[cropPageIndex])
+  })
 
   /* ---------- 合并 ---------- */
 
@@ -1242,11 +1724,22 @@ import Icon from '../components/Icon.astro'
     return { left, bottom, right, top }
   }
 
-  async function embedPdf(out, bytes) {
+  async function embedPdf(out, bytes, crops) {
     const { PDFDocument } = await getPdfLib()
     const src = await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false })
     const pages = src.getPages()
-    const boxes = pages.map(visibleBox)
+    const boxes = pages.map((page, index) => {
+      const visible = visibleBox(page)
+      const cut = crops?.[index]?.box
+      if (!cut) return visible
+      const box = {
+        left: Math.max(visible.left, cut.left),
+        bottom: Math.max(visible.bottom, cut.bottom),
+        right: Math.min(visible.right, cut.right),
+        top: Math.min(visible.top, cut.top),
+      }
+      return box.right - box.left > 20 && box.top - box.bottom > 20 ? box : visible
+    })
     const embedded = await out.embedPages(pages, boxes)
     return embedded.map((ref, index) => ({
       kind: 'page',
@@ -1259,12 +1752,12 @@ import Icon from '../components/Icon.astro'
 
   async function embedItem(out, item) {
     if (item.kind === 'pdf') {
-      return embedPdf(out, await item.file.arrayBuffer())
+      return embedPdf(out, await item.file.arrayBuffer(), item.crops)
     }
     if (item.kind === 'ofd') {
-      return embedPdf(out, await ofdPdf(item))
+      return embedPdf(out, await ofdPdf(item), item.crops)
     }
-    const { bytes, type } = await imageBytes(item.file)
+    const { bytes, type } = await imageBytes(item.file, item.crops?.[0]?.frac)
     const ref = type === 'image/png' ? await out.embedPng(bytes) : await out.embedJpg(bytes)
     return [{ kind: 'image', ref, w: ref.width, h: ref.height, rot: 0 }]
   }
@@ -1350,10 +1843,11 @@ import Icon from '../components/Icon.astro'
         const index = slot % per
         const col = index % cols
         const row = Math.floor(index / cols)
+        const serialPad = serial ? 14 : 0
         const box = {
-          x: cellW * col + SAFE,
+          x: cellW * col + SAFE + serialPad,
           y: pageH - cellH * (row + 1) + SAFE,
-          w: cellW - SAFE * 2,
+          w: cellW - SAFE * 2 - serialPad * 2,
           h: cellH - SAFE * 2,
         }
         const { draw, rect } = placed(entry, box, degrees)
@@ -1371,12 +1865,27 @@ import Icon from '../components/Icon.astro'
           })
         }
         if (serial && font) {
-          page.drawText(String(slot + 1), {
-            x: rect.x + 3,
-            y: rect.y + rect.h - 11,
-            size: 8,
+          const badge = rgb(0.42, 0.47, 0.53)
+          const radius = 8
+          const centerX = rect.x - radius - 4
+          const centerY = Math.min(rect.y + rect.h - radius - 2, pageH - radius - 3)
+          page.drawCircle({
+            x: centerX,
+            y: centerY,
+            size: radius,
+            color: rgb(1, 1, 1),
+            borderColor: badge,
+            borderWidth: 0.8,
+          })
+          const label = String(slot + 1)
+          const size = label.length > 1 ? 6.5 : 7.5
+          const width = font.widthOfTextAtSize(label, size)
+          page.drawText(label, {
+            x: centerX - width / 2,
+            y: centerY - size * 0.34,
+            size,
             font,
-            color: rgb(0.55, 0.58, 0.62),
+            color: badge,
           })
         }
         slot += 1
@@ -2485,6 +2994,191 @@ import Icon from '../components/Icon.astro'
     to {
       background-position: -200% 0;
     }
+  }
+
+  :global(.file-type) {
+    display: inline-block;
+    margin-right: 5px;
+    padding: 0 4px;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    color: var(--muted);
+    font-size: 10px;
+    font-style: normal;
+    line-height: 14px;
+    vertical-align: 1px;
+  }
+
+  .crop-dialog {
+    width: min(920px, 94vw);
+    max-width: 94vw;
+    max-height: 94vh;
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 24px 64px rgba(16, 24, 40, 0.24);
+  }
+  .crop-dialog::backdrop {
+    background: rgba(16, 24, 40, 0.45);
+  }
+  .crop-head {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 14px 16px 2px;
+  }
+  .crop-head strong {
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .crop-head span {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--faint);
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .crop-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px 2px;
+  }
+  .crop-bar button {
+    height: 26px;
+    padding: 0 9px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .crop-bar button:hover:not(:disabled) {
+    color: var(--ink);
+  }
+  .crop-bar button:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  #cropPrev,
+  #cropNext {
+    width: 26px;
+    padding: 0;
+    font-size: 14px;
+  }
+  #cropPageNo {
+    min-width: 78px;
+    color: var(--muted);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+  .crop-spacer {
+    flex: 1;
+  }
+  .crop-stage {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 300px;
+    max-height: 58vh;
+    margin: 8px 16px;
+    padding: 8px;
+    overflow: hidden;
+    border-radius: 8px;
+    background: #eef1f5;
+  }
+  .crop-stage canvas {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    background: #fff;
+    box-shadow: 0 2px 10px rgba(16, 24, 40, 0.12);
+  }
+  .crop-box {
+    position: absolute;
+    border: 1px solid var(--primary);
+    box-shadow: 0 0 0 9999px rgba(16, 24, 40, 0.4);
+    cursor: move;
+    touch-action: none;
+  }
+  .crop-box[hidden] {
+    display: none;
+  }
+  .crop-box span {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border: 1px solid var(--primary);
+    border-radius: 2px;
+    background: #fff;
+  }
+  .crop-box span[data-h='nw'] { top: -5px; left: -5px; cursor: nwse-resize; }
+  .crop-box span[data-h='n'] { top: -5px; left: calc(50% - 5px); cursor: ns-resize; }
+  .crop-box span[data-h='ne'] { top: -5px; right: -5px; cursor: nesw-resize; }
+  .crop-box span[data-h='w'] { top: calc(50% - 5px); left: -5px; cursor: ew-resize; }
+  .crop-box span[data-h='e'] { top: calc(50% - 5px); right: -5px; cursor: ew-resize; }
+  .crop-box span[data-h='sw'] { bottom: -5px; left: -5px; cursor: nesw-resize; }
+  .crop-box span[data-h='s'] { bottom: -5px; left: calc(50% - 5px); cursor: ns-resize; }
+  .crop-box span[data-h='se'] { right: -5px; bottom: -5px; cursor: nwse-resize; }
+  .crop-state {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    color: var(--muted);
+    font-size: 12.5px;
+  }
+  .crop-state[hidden] {
+    display: none;
+  }
+  .crop-all {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 18px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .crop-all[hidden] {
+    display: none;
+  }
+  .crop-foot {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px 14px;
+  }
+  .crop-note {
+    flex: 1;
+    color: var(--faint);
+    font-size: 12px;
+  }
+  .crop-foot button {
+    height: 30px;
+    padding: 0 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .crop-foot .sheet-btn-primary {
+    border-color: transparent;
+    background: var(--primary);
+    color: #fff;
+  }
+  .crop-foot .sheet-btn-primary:disabled {
+    opacity: 0.45;
+    cursor: default;
   }
 
   .dup-dialog {
