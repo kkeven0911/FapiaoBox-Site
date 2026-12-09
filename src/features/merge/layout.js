@@ -94,13 +94,6 @@ export async function merge(options) {
     const strokeColor = rgb(0.85, 0.86, 0.88)
     const font = serial ? await out.embedFont(StandardFonts.Helvetica) : null
 
-    if (options.summary) {
-      const { summaryBytes } = await import('./summary.js')
-      const image = await out.embedPng(await summaryBytes(per))
-      const summaryPage = out.addPage([pageW, pageH])
-      summaryPage.drawImage(image, { x: 0, y: 0, width: pageW, height: pageH })
-    }
-
     let slot = 0
     let page = null
 

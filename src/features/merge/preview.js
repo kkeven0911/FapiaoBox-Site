@@ -227,7 +227,6 @@ export async function build() {
       cuts: document.getElementById('cut').checked,
       stroke: document.getElementById('stroke').checked,
       serial: document.getElementById('serial').checked,
-      summary: document.getElementById('summary').checked,
     }
     pushBusy('正在排版…')
     try {
