@@ -608,6 +608,14 @@
     background-image: radial-gradient(rgba(16, 24, 40, 0.055) 1px, transparent 1px);
     background-size: 16px 16px;
   }
+  /* 按页模式只显示整页，不需要滚动条；放大后仍可用滚轮/触控板滚动 */
+  .stage-body[data-mode='page'] {
+    scrollbar-width: none;
+  }
+  .stage-body[data-mode='page']::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+  }
   .stage-body .preview-stack {
     display: flex;
     flex-direction: column;
@@ -694,7 +702,6 @@
     position: absolute;
     display: block;
     background: rgba(255, 255, 255, 0.2);
-    backdrop-filter: blur(20px) saturate(140%);
   }
   .crop-stage canvas {
     display: block;
@@ -992,10 +999,14 @@
   .file-list .file-row {
     position: relative;
     display: grid;
-    grid-template-columns: 38px minmax(0, 1fr) auto;
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    grid-template-areas:
+      'thumb name name'
+      'thumb meta tools';
     align-items: center;
-    gap: 9px;
-    padding: 7px;
+    column-gap: 10px;
+    row-gap: 3px;
+    padding: 8px 7px;
     border: 1px solid transparent;
     border-radius: var(--radius-sm);
     cursor: grab;
@@ -1038,11 +1049,12 @@
     bottom: -2px;
   }
   .file-thumb {
+    grid-area: thumb;
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 38px;
-    height: 50px;
+    width: 40px;
+    height: 52px;
     overflow: hidden;
     border: 1px solid var(--border);
     border-radius: 4px;
@@ -1053,47 +1065,66 @@
     height: 100%;
     object-fit: contain;
   }
-  .file-main {
-    min-width: 0;
-  }
-  .file-main strong {
+  .file-name {
+    grid-area: name;
     display: block;
     overflow: hidden;
+    min-width: 0;
     color: var(--ink);
     font-size: 12.5px;
     font-weight: 500;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .file-main span {
+  .file-meta {
+    grid-area: meta;
     display: block;
-    margin-top: 2px;
+    overflow: hidden;
+    min-width: 0;
     color: var(--faint);
     font-size: 11px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .file-tools {
+    grid-area: tools;
     display: flex;
-    gap: 1px;
-    opacity: 0;
-    transition: opacity 120ms ease-out;
-  }
-  .file-list .file-row:hover .file-tools,
-  .file-list .file-row:focus-within .file-tools {
-    opacity: 1;
+    align-items: center;
+    justify-self: end;
+    gap: 2px;
   }
   .file-tools button {
-    width: 20px;
-    height: 20px;
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    background: var(--surface);
+    height: 24px;
+    padding: 0 4px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
     color: var(--muted);
-    font-size: 10.5px;
+    font-size: 11.5px;
     line-height: 1;
+    white-space: nowrap;
     cursor: pointer;
   }
+  .file-tools button[data-act='crop'] {
+    background: rgba(9, 88, 217, 0.06);
+    color: var(--primary);
+  }
+  .file-tools button[data-act='crop']:hover {
+    background: rgba(9, 88, 217, 0.12);
+  }
+  .file-tools button:hover:not(:disabled) {
+    background: var(--bg);
+    color: var(--ink);
+  }
+  .file-tools button[data-act='del'] {
+    color: #b42318;
+  }
+  .file-tools button[data-act='del']:hover {
+    background: rgba(180, 35, 24, 0.08);
+    color: #b42318;
+  }
   .file-tools button:disabled {
-    opacity: 0.35;
+    opacity: 0.3;
     cursor: default;
   }
   .list-hint {

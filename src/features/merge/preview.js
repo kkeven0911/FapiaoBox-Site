@@ -119,8 +119,17 @@ export async function buildStack() {
       previewStack.hidden = true
       return
     }
-    const availableW = Math.max(240, stageBody.clientWidth - 48)
-    const availableH = Math.max(240, stageBody.clientHeight - 48)
+    // 用真实内边距算可用区，否则按页模式会比可视区高出一截，白白多出滚动条
+    const bodyStyle = getComputedStyle(stageBody)
+    const stackStyle = getComputedStyle(previewStack)
+    const padX = parseFloat(bodyStyle.paddingLeft) + parseFloat(bodyStyle.paddingRight)
+    const padY =
+      parseFloat(bodyStyle.paddingTop) +
+      parseFloat(bodyStyle.paddingBottom) +
+      parseFloat(stackStyle.paddingTop) +
+      parseFloat(stackStyle.paddingBottom)
+    const availableW = Math.max(240, stageBody.clientWidth - padX)
+    const availableH = Math.max(240, stageBody.clientHeight - padY)
     const dpr = Math.min(1.75, window.devicePixelRatio || 1)
     const pages = previewDoc.numPages
     const target = Math.min(Math.max(1, currentPage), pages)
@@ -168,8 +177,17 @@ export async function renderSinglePage(number = currentPage) {
     }
     const pages = previewDoc.numPages
     const target = Math.min(Math.max(1, number), pages)
-    const availableW = Math.max(240, stageBody.clientWidth - 48)
-    const availableH = Math.max(240, stageBody.clientHeight - 48)
+    // 用真实内边距算可用区，否则按页模式会比可视区高出一截，白白多出滚动条
+    const bodyStyle = getComputedStyle(stageBody)
+    const stackStyle = getComputedStyle(previewStack)
+    const padX = parseFloat(bodyStyle.paddingLeft) + parseFloat(bodyStyle.paddingRight)
+    const padY =
+      parseFloat(bodyStyle.paddingTop) +
+      parseFloat(bodyStyle.paddingBottom) +
+      parseFloat(stackStyle.paddingTop) +
+      parseFloat(stackStyle.paddingBottom)
+    const availableW = Math.max(240, stageBody.clientWidth - padX)
+    const availableH = Math.max(240, stageBody.clientHeight - padY)
     const page = await previewDoc.getPage(target)
     if (token !== stackEpoch) return
     const base = page.getViewport({ scale: 1 })
@@ -278,6 +296,7 @@ export const setPreviewMode = (mode) => {
     previewMode = mode
     modeScroll.setAttribute('aria-pressed', String(mode === 'scroll'))
     modePage.setAttribute('aria-pressed', String(mode === 'page'))
+    stageBody.dataset.mode = mode
     buildPreview()
   }
 modeScroll.addEventListener('click', () => setPreviewMode('scroll'))

@@ -60,19 +60,13 @@ export function renderList() {
       li.dataset.id = String(item.id)
       li.innerHTML = `
         <span class="file-thumb" data-thumb="${item.id}">${src ? `<img src="${src}" alt="" draggable="false" />` : ''}</span>
-        <span class="file-main">
-          <strong title="${item.name}">${item.name}</strong>
-          <span>${item.type ? `<em class="file-type">${item.type.label}</em>` : ''}${item.kind === 'image' ? '图片' : `${item.pages} 页`} · ${fmtSize(item.file.size)}${cropsOf(item) ? ` · 已裁 ${cropsOf(item)} 页` : ''}</span>
-        </span>
+        <strong class="file-name" title="${item.name}（${fmtSize(item.file.size)}）">${item.name}</strong>
+        <span class="file-meta">${item.type ? `<em class="file-type">${item.type.label}</em>` : ''}${item.kind === 'image' ? '图片' : `${item.pages} 页`}${cropsOf(item) ? ` · 已裁 ${cropsOf(item)} 页` : ''}</span>
         <span class="file-tools">
-          <button type="button" data-act="crop" aria-label="裁剪" title="裁剪">裁</button>
-          <button type="button" data-act="up" aria-label="上移" ${index === 0 ? 'disabled' : ''}>↑</button>
-          <button type="button" data-act="down" aria-label="下移" ${index === items.length - 1 ? 'disabled' : ''}>↓</button>
-          <button type="button" data-act="del" aria-label="移除">✕</button>
+          <button type="button" data-act="crop" title="裁剪">裁剪</button>
+          <button type="button" data-act="del" title="移除">移除</button>
         </span>`
       li.querySelector('[data-act="crop"]').addEventListener('click', () => void openCropLazy(item))
-      li.querySelector('[data-act="up"]').addEventListener('click', () => move(index, -1))
-      li.querySelector('[data-act="down"]').addEventListener('click', () => move(index, 1))
       li.querySelector('[data-act="del"]').addEventListener('click', () => remove(index))
       fileList.append(li)
     })
@@ -80,14 +74,7 @@ export function renderList() {
     updateStats()
   }
 
-export function move(index, delta) {
-    const next = index + delta
-    if (next < 0 || next >= items.length) return
-    const [item] = items.splice(index, 1)
-    items.splice(next, 0, item)
-    renderList()
-    schedule()
-  }
+
 
 export function remove(index) {
     const [item] = items.splice(index, 1)
