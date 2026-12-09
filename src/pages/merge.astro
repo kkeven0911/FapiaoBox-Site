@@ -9,6 +9,9 @@ import Icon from '../components/Icon.astro'
   title="在线合并发票 — 发票匣子"
   description="上传发票 PDF、OFD 或图片，每页排 1–4 张，带裁切线，生成可打印的 A4 PDF。合并全部在浏览器里完成，文件不上传服务器。"
 >
+  <Fragment slot="head">
+    <style is:inline>@view-transition { navigation: auto }</style>
+  </Fragment>
   <div class="app">
     <header class="appbar">
       <a class="app-brand" href="/" aria-label="返回发票匣子首页">
@@ -1855,6 +1858,38 @@ import Icon from '../components/Icon.astro'
   updateStats(0)
 </script>
 
+<style is:global>
+  /* 首页 ↔ 在线合并页的跨文档过渡；入场方向对准顶栏右侧按钮 */
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-new(root) {
+    animation: 280ms cubic-bezier(0.22, 0.61, 0.36, 1) both merge-enter;
+    transform-origin: calc(100% - 72px) 46px;
+  }
+  ::view-transition-old(root) {
+    animation: 160ms var(--ease) both merge-leave;
+  }
+  @keyframes merge-enter {
+    from {
+      opacity: 0.55;
+      transform: translateY(8px) scale(0.985);
+    }
+  }
+  @keyframes merge-leave {
+    to {
+      opacity: 0;
+      transform: scale(0.995);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation: none;
+    }
+  }
+</style>
+
 <style>
   .app {
     display: grid;
@@ -2898,6 +2933,21 @@ import Icon from '../components/Icon.astro'
     }
     .foot-spacer {
       display: none;
+    }
+  }
+
+  /* 不支持跨文档过渡的浏览器：落地页做一次轻入场，避免直接切换 */
+  @supports not (view-transition-name: none) {
+    @media (prefers-reduced-motion: no-preference) {
+      .app {
+        animation: app-enter 200ms var(--ease) both;
+      }
+    }
+  }
+  @keyframes app-enter {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
     }
   }
 </style>

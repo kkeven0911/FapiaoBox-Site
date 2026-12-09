@@ -19,6 +19,11 @@ export default defineConfig({
   build: {
     format: 'directory',
   },
+  // 悬浮「在线合并发票」时预取 /merge/，让跨文档过渡几乎立刻开始。
+  prefetch: {
+    prefetchAll: false,
+    defaultStrategy: 'hover',
+  },
   integrations: [
     sitemap({
       serialize(item) {
