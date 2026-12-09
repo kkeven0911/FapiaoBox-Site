@@ -190,8 +190,9 @@ export function defaultCropFrac() {
 
   export async function renderCropPage(index) {
     const item = cropItem
-    const availW = Math.max(160, cropStage.clientWidth - 56)
-    const availH = Math.max(160, cropStage.clientHeight - 56)
+    const stageStyle = getComputedStyle(cropStage)
+    const availW = Math.max(160, cropStage.clientWidth - parseFloat(stageStyle.paddingLeft) - parseFloat(stageStyle.paddingRight))
+    const availH = Math.max(160, cropStage.clientHeight - parseFloat(stageStyle.paddingTop) - parseFloat(stageStyle.paddingBottom))
     const dpr = Math.min(2, window.devicePixelRatio || 1)
     const ctx = cropCanvas.getContext('2d')
 
@@ -440,6 +441,7 @@ cropNext.addEventListener('click', () => void loadCropPage(cropPageIndex + 1))
 
 
 cropSaveBtn.addEventListener('click', () => void saveCrop())
+document.getElementById('cropCancel').addEventListener('click', closeCrop)
 
 cropDialog.addEventListener('cancel', (event) => {
     event.preventDefault()

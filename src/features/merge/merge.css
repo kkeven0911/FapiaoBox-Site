@@ -687,6 +687,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    padding: 20px 28px 76px;
     overflow: hidden;
     background: transparent;
   }
@@ -775,18 +776,43 @@
     opacity: 0.35;
     cursor: default;
   }
-  .crop-confirm {
+  .crop-actions {
     position: absolute;
-    right: 22px;
-    bottom: 18px;
-    height: 38px;
-    padding: 0 24px;
-    border: 0;
+    left: 50%;
+    bottom: 16px;
+    display: flex;
+    gap: 10px;
+    padding: 6px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 12px 34px rgba(16, 24, 40, 0.22);
+    transform: translateX(-50%);
+  }
+  .crop-actions button {
+    height: 42px;
+    padding: 0 26px;
     border-radius: 10px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .crop-cancel {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--ink);
+  }
+  .crop-cancel:hover {
+    border-color: var(--border-strong);
+    background: var(--bg);
+  }
+  .crop-confirm {
+    min-width: 112px;
+    border: 0;
     background: var(--primary);
     color: #fff;
-    font-size: 13.5px;
-    cursor: pointer;
+    font-weight: 600;
+  }
+  .crop-confirm:hover:not(:disabled) {
+    filter: brightness(1.06);
   }
   .crop-confirm:disabled {
     opacity: 0.4;
