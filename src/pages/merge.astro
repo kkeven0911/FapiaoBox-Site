@@ -110,6 +110,9 @@ import Icon from '../components/Icon.astro'
             <span class="paper-tag" id="paperTag" hidden>A4 横向</span>
           </div>
           <div class="stage-tools">
+            <div class="pager" id="pager" hidden>
+              <span id="pageNo">1 / 1</span>
+            </div>
             <div class="view-mode" role="group" aria-label="预览方式">
               <button type="button" id="modeScroll" aria-pressed="false">连续</button>
               <button type="button" id="modePage" aria-pressed="true">按页</button>
@@ -137,13 +140,7 @@ import Icon from '../components/Icon.astro'
 
         <button type="button" class="page-arrow page-arrow-prev" id="prevPage" aria-label="上一页" hidden>‹</button>
         <button type="button" class="page-arrow page-arrow-next" id="nextPage" aria-label="下一页" hidden>›</button>
-
-        <div class="stage-foot">
-          <div class="pager" id="pager" hidden>
-            <span id="pageNo">1 / 1</span>
-          </div>
-          <p class="notice" id="notice" role="status" aria-live="polite" hidden></p>
-        </div>
+        <p class="notice" id="notice" role="status" aria-live="polite" hidden></p>
       </section>
 
       <aside class="rail rail-right">
@@ -2354,8 +2351,9 @@ const doc = await task.promise
 
 <style>
   .app {
+    position: relative;
     display: grid;
-    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr);
     height: 100svh;
     background: var(--bg);
   }
@@ -2483,6 +2481,7 @@ const doc = await task.promise
     display: flex;
     flex-direction: column;
     min-height: 0;
+    padding-bottom: 34px;
     background: var(--surface);
   }
   .rail-left {
@@ -2955,7 +2954,7 @@ const doc = await task.promise
     display: flex;
     flex: 1;
     min-height: 0;
-    padding: 20px;
+    padding: 20px 20px 54px;
     overflow: auto;
     background-color: #eef1f5;
     background-image: radial-gradient(rgba(16, 24, 40, 0.055) 1px, transparent 1px);
@@ -3327,8 +3326,20 @@ const doc = await task.promise
     display: none;
   }
   .notice {
+    position: absolute;
+    left: 50%;
+    bottom: 44px;
+    z-index: 8;
+    max-width: min(920px, calc(100% - 32px));
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 4px 16px rgba(16, 24, 40, 0.12);
     color: #b42318;
     font-size: 12px;
+    line-height: 1.5;
+    transform: translateX(-50%);
   }
   .notice[hidden] {
     display: none;
@@ -3492,6 +3503,11 @@ const doc = await task.promise
   }
 
   .appfoot {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 7;
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
@@ -3499,9 +3515,11 @@ const doc = await task.promise
     height: 34px;
     padding: 0 18px;
     border-top: 1px solid var(--border);
-    background: var(--surface);
+    background: rgba(250, 251, 252, 0.88);
+    backdrop-filter: blur(10px);
     color: var(--faint);
     font-size: 11px;
+    pointer-events: none;
   }
   .foot-privacy {
     color: var(--primary);
