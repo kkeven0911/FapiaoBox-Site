@@ -1,8 +1,4 @@
 const button = document.getElementById('favBtn')
-const dialog = document.getElementById('favDialog')
-const closeButton = document.getElementById('favClose')
-const doneButton = document.getElementById('favDone')
-const status = document.getElementById('favStatus')
 
 const SITE_URL = `${location.origin}/`
 
@@ -29,35 +25,18 @@ async function copySiteLink() {
   }
 }
 
-function openDialog(copied) {
-  if (!dialog) return
-  if (status) {
-    status.textContent = copied
-      ? '本站链接已复制，去收藏夹粘贴即可'
-      : '复制失败，请手动复制地址栏里的网址'
-  }
-  if (typeof dialog.showModal === 'function') {
-    if (!dialog.open) dialog.showModal()
-  } else {
-    dialog.setAttribute('open', '')
-  }
-  dialog.focus()
-}
-
-function closeDialog() {
-  if (!dialog) return
-  if (typeof dialog.close === 'function' && dialog.open) dialog.close()
-  else dialog.removeAttribute('open')
-}
-
-if (button && dialog) {
+if (button) {
   button.addEventListener('click', async () => {
     const copied = await copySiteLink()
-    openDialog(copied)
-  })
-  closeButton?.addEventListener('click', closeDialog)
-  doneButton?.addEventListener('click', closeDialog)
-  dialog.addEventListener('click', (event) => {
-    if (event.target === dialog) closeDialog()
+    alert(
+      [
+        '请按 Ctrl+D（Mac 用户按 Cmd+D）收藏本站！',
+        '',
+        copied
+          ? '本站链接已复制，也可以粘贴到收藏夹。'
+          : '复制失败，请手动复制地址栏里的网址。',
+        '下次打开收藏可直接使用工具 😉',
+      ].join('\n'),
+    )
   })
 }
