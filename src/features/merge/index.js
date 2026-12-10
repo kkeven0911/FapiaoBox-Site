@@ -6,6 +6,7 @@ import './input.js'
 import './per-tip.js'
 import './count.js'
 import './guide.js'
+import './favorite.js'
 
 renderList()
 setZoom(1)

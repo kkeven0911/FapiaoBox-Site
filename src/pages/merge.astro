@@ -41,6 +41,12 @@ import '../features/merge/merge.css'
         <span><b class="use-brand">发票匣子</b>已经为<span id="useWho">商务精英</span>们成功合并 <b id="useCountNum">0</b> <b class="use-unit">次</b>发票文件！</span>
       </p>
       <div class="appbar-actions">
+          <button type="button" class="fav-btn" id="favBtn" >
+            <svg class="fav-icon" viewBox="0 0 1024 1024" aria-hidden="true" focusable="false">
+              <path d="M518.048 506.56l72.576 126.912 108.896-96.672 139.104-30.24-60.48-132.928 18.144-145.024-145.152 18.144-133.088-60.448-30.24 138.976-96.768 108.8 127.008 72.48z m-139.136 60.448l-175.392-102.72 175.392-193.376L433.376 17.12l235.904 108.768 260.096-30.208-30.24 259.84L1008 591.168l-254.048 54.4-193.568 175.232-96.768-169.184-362.944 362.56L16 929.568l362.912-362.56z" fill="currentColor" />
+            </svg>
+            收藏本站
+          </button>
         <button type="button" class="guide-btn" id="guideBtn">
           <svg class="guide-icon" viewBox="0 0 1024 1024" aria-hidden="true" focusable="false">
             <path d="M511.333 63.333c-247.424 0-448 200.576-448 448s200.576 448 448 448 448-200.576 448-448-200.576-448-448-448z m271.529 719.529c-35.286 35.287-76.359 62.983-122.078 82.321-47.3 20.006-97.583 30.15-149.451 30.15-51.868 0-102.15-10.144-149.451-30.15-45.719-19.337-86.792-47.034-122.078-82.321-35.287-35.286-62.983-76.359-82.321-122.078-20.006-47.3-30.15-97.583-30.15-149.451s10.144-102.15 30.15-149.451c19.337-45.719 47.034-86.792 82.321-122.078 35.286-35.287 76.359-62.983 122.078-82.321 47.3-20.006 97.583-30.15 149.451-30.15 51.868 0 102.15 10.144 149.451 30.15 45.719 19.337 86.792 47.034 122.078 82.321 35.287 35.286 62.983 76.359 82.321 122.078 20.006 47.3 30.15 97.583 30.15 149.451s-10.144 102.15-30.15 149.451c-19.337 45.719-47.034 86.792-82.321 122.078z" fill="currentColor" />
@@ -218,6 +224,23 @@ import '../features/merge/merge.css'
         height="1230"
         alt="在线合并发票操作总览：① 添加发票 ② 行程单裁剪 ③ 选择每页张数 ④ 发票合并配置 ⑤ 预览核对 ⑥ 下载"
       />
+    </div>
+  </dialog>
+
+  <dialog class="fav-dialog" id="favDialog" tabindex="-1" aria-label="收藏本站">
+    <div class="fav-head">
+      <strong>收藏本站</strong>
+      <button type="button" class="fav-close" id="favClose" aria-label="关闭收藏提示">×</button>
+    </div>
+    <div class="fav-body">
+      <p class="fav-status" id="favStatus" role="status">链接已复制，去收藏夹粘贴即可</p>
+      <p class="fav-lead">把本站加入浏览器收藏夹：</p>
+      <div class="fav-row"><span>Windows</span><span><kbd>Ctrl</kbd> + <kbd>D</kbd></span></div>
+      <div class="fav-row"><span>macOS</span><span><kbd>⌘</kbd> + <kbd>D</kbd></span></div>
+      <p class="fav-muted">也可以点地址栏右侧的 ☆，或用浏览器菜单里的「收藏」。</p>
+    </div>
+    <div class="fav-actions">
+      <button type="button" class="fav-done" id="favDone">知道了</button>
     </div>
   </dialog>
 </Base>
