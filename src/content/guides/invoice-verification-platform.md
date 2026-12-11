@@ -2,7 +2,7 @@
 title: "全国增值税发票查验平台怎么查发票"
 description: "数电票要填哪四项、查验结果怎么看、查无此票或信息不一致时怎么处理，以及查验记录怎么留。"
 category: "发票查验"
-updatedAt: "2026-10-13"
+updatedAt: "2026-12-11"
 order: 12
 ---
 
@@ -15,7 +15,7 @@ order: 12
 
 ## 先打开正确的网站
 
-官方入口是 **https://inv-veri.chinatax.gov.cn**。第一次使用，页面可能会提示安装根证书；按页面说明操作，不要从来历不明的“查验助手”或第三方网站输入发票信息。
+官方入口是[全国增值税发票查验平台](https://inv-veri.chinatax.gov.cn/fpcygzfw/national-invoice-check)。第一次使用，页面可能会提示安装根证书；按页面说明操作，不要从来历不明的“查验助手”或第三方网站输入发票信息。
 
 查验平台不需要登录，也不收费。任何要求你付费、关注公众号或上传身份证才能查验的，都不是官方渠道。
 
@@ -69,7 +69,7 @@ order: 12
 
 ## 官方入口
 
-- [全国增值税发票查验平台](https://inv-veri.chinatax.gov.cn)
+- [全国增值税发票查验平台（直接进入查验页）](https://inv-veri.chinatax.gov.cn/fpcygzfw/national-invoice-check)
 - [国家税务总局关于推广应用全面数字化电子发票的公告（2024 年第 11 号）](https://www.gov.cn/zhengce/zhengceku/202411/content_6989164.htm)
 
 相关阅读：[发票号码、发票代码、校验码分别看哪里](/guides/invoice-number-code-check-code/)、[红冲发票、作废发票怎么识别和报销](/guides/red-invoice-void-invoice/)。

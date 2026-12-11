@@ -1227,6 +1227,9 @@
   gap: 8px;
 }
 .appbar-actions .tool-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   padding: 0 2px;
   color: var(--primary);
   font-size: 12.5px;
@@ -1235,6 +1238,15 @@
 }
 .appbar-actions .tool-link:hover {
   color: var(--primary-hover);
+}
+.appbar-actions .tool-icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: currentColor;
+}
+.appbar-actions .tool-icon.tool-icon-stroke {
+  fill: none;
 }
 .guide-btn {
   display: inline-flex;
