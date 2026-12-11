@@ -17,7 +17,7 @@ const pageHeadings = [
 <DocLayout
   title={entry.data.title}
   description="本站与应用分别如何处理数据。"
-  updatedAt="2026-12-08"
+  updatedAt="2026-12-10"
   headings={pageHeadings}
   section="隐私说明"
 >
@@ -28,6 +28,7 @@ const pageHeadings = [
   <ul>
     <li>「在线合并发票」在浏览器里完成：文件不上传到本站或第三方，页面关闭后内存中的内容随之释放，合并结果只存在你自己的电脑上。</li>
     <li>「在线合并发票」页会统计匿名的成功合并次数，只用于页面上的使用计数：不记录文件、发票内容或账号；IP 与浏览器标识只以当日哈希参与小时级防刷，不保留原始地址。</li>
+    <li>「XML 发票阅读器」在浏览器里解析和导出：数电票 XML 不上传，票面排版、PDF 和表格生成都在本机完成。生成 PDF 时会从 Cloudflare R2 下载中文字体文件，这个请求不包含任何发票内容。</li>
     <li>本站使用 Google AdSense 展示广告；Google 可能设置广告 Cookie，详见下方「广告与 Cookie」。</li>
     <li>托管服务商可能为安全与防滥用记录访问 IP、User-Agent、请求时间；保留期以托管商政策为准。</li>
     <li>官网直链由 Cloudflare R2 提供，点击后从 Cloudflare 下载安装包；不涉及发票数据。GitHub / GitCode 备用源会跳转到对应平台，适用对方的隐私政策。</li>
