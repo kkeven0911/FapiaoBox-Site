@@ -1,0 +1,107 @@
+---
+import Base from '../../layouts/Base.astro'
+import Icon from '../../components/Icon.astro'
+import release from '../../data/release.json'
+
+const downloadMB = Math.round(release.sizeBytes / 1024 / 1024)
+---
+
+<Base
+  locale="en"
+  title="About FapiaoBox"
+  description="What FapiaoBox is, who maintains it, how to get in touch, and where the app keeps its data."
+  zhPath="/about/"
+>
+  <header class="doc-header">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/en/">Home</a>
+        <span>/</span>
+        <span>About</span>
+      </nav>
+      <h1>About FapiaoBox</h1>
+      <p>
+        A local Windows app for Chinese e-invoices: collect from email, files, QR codes and links, check
+        the fields, build reimbursement claims, and print on A4.
+      </p>
+      <div class="hero-actions" style="margin-top:22px">
+        <a class="button button-primary" href="/en/download/">
+          <Icon name="download" size={18} />
+          Download v{release.version}
+        </a>
+        <a class="button button-secondary" href="/en/guides/">Browse the guides</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="section section-tight">
+    <div class="container about-grid">
+      <div class="about-card">
+        <h2>Why it exists</h2>
+        <p>
+          After a business trip, invoices are spread across a mailbox, a photo roll and a chat thread; the
+          itinerary finance wants is in another email; at month end, dozens of invoices have to be laid
+          out on A4, cut and pasted.
+        </p>
+        <p>
+          FapiaoBox puts collection, checking, claiming and printing into one local tool. There is no
+          account system and no cloud sync; opening the app takes you straight to the invoice library.
+        </p>
+      </div>
+
+      <div class="about-card">
+        <h2>Current version</h2>
+        <ul class="about-list">
+          <li><span>Version</span><strong>v{release.version}</strong></li>
+          <li><span>Released</span><strong>{release.releasedAt}</strong></li>
+          <li><span>System</span><strong>Windows 10 / 11 x64</strong></li>
+          <li><span>Installer</span><strong>About {downloadMB} MB</strong></li>
+          <li><span>Runtime</span><strong>Included</strong></li>
+          <li><span>Interface</span><strong>Chinese</strong></li>
+        </ul>
+      </div>
+
+      <div class="about-card">
+        <h2>Who maintains it</h2>
+        <p>FapiaoBox@Dengmeng</p>
+        <p>
+          Contact: <a href="mailto:dorothywild368@gmail.com" style="color:var(--primary)">dorothywild368@gmail.com</a>
+        </p>
+        <p>
+          Installation problems, data migration and feature requests can all go by email. For a bug,
+          include the version number and the steps that reproduce it.
+        </p>
+      </div>
+
+      <div class="about-card">
+        <h2>Third-party components</h2>
+        <p>
+          The online merge tool renders OFD with
+          <a href="https://github.com/zc310/ofd" rel="noopener" style="color:var(--primary)">zc310/ofd</a>
+          (Apache-2.0). The fallback font is Noto Sans SC (SIL OFL 1.1).
+        </p>
+        <p>
+          <a href="/ofd/THIRD_PARTY_NOTICES.md" style="color:var(--primary)">Third-party notices</a> ·
+          <a href="/ofd/OFL.txt" style="color:var(--primary)">Font licence</a>
+        </p>
+      </div>
+
+      <div class="about-card">
+        <h2>Data and terms</h2>
+        <p>
+          By default, the app keeps invoices, claims, backups and settings in <span class="inline-code">data/</span>,
+          <span class="inline-code">bak/</span> and <span class="inline-code">config/</span> inside the install folder. This website uses only the
+          cookies needed to remember your language choice and to serve ads; it does not collect invoice
+          data.
+        </p>
+        <p>
+          <a href="/en/privacy/" style="color:var(--primary)">Privacy notice</a> ·
+          <a href="/en/terms/" style="color:var(--primary)">Terms of Service</a>
+        </p>
+        <p style="color:var(--faint);font-size:12px">
+          The Chinese versions of the privacy notice and terms prevail.
+        </p>
+      </div>
+    </div>
+  </section>
+</Base>

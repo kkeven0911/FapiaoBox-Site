@@ -1,0 +1,171 @@
+---
+import Base from '../../layouts/Base.astro'
+import Icon from '../../components/Icon.astro'
+import release from '../../data/release.json'
+
+const downloadMB = Math.round(release.sizeBytes / 1024 / 1024)
+const installedMB = Math.round(release.installedSizeBytes / 1024 / 1024)
+const releasedAt = new Date(release.releasedAt).toLocaleDateString('en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+})
+---
+
+<Base
+  locale="en"
+  title="Download FapiaoBox"
+  description={`Download FapiaoBox v${release.version}: a Windows 10/11 x64 installer, about ${downloadMB} MB, with its runtime included. Direct download from the official site, plus GitCode / GitHub mirrors and SHA-256 checksums.`}
+  zhPath="/download/"
+>
+  <section class="download-page">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Download</span>
+        <h1 style="font-size:clamp(34px,5vw,56px);line-height:1.08;letter-spacing:-.03em;font-weight:700">
+          Download FapiaoBox
+        </h1>
+        <p class="section-lead">
+          Windows 10/11 x64. The installer includes its runtime; you do not need Python or Node.
+        </p>
+        <p class="doc-header-meta">
+          v{release.version} · released {releasedAt} · about {downloadMB} MB download · about {installedMB} MB installed
+        </p>
+      </div>
+
+      <div class="download-page-grid">
+        <div class="download-panel">
+          <h2>Direct download (recommended)</h2>
+          <div class="version-line">
+            <span>v{release.version}</span>
+            <span>Cloudflare R2</span>
+            <span>No redirect</span>
+          </div>
+          <a class="button button-primary" href={release.directDownloadUrl}>
+            <Icon name="download" size={18} />
+            Download installer
+          </a>
+          <p class="panel-note">
+            The file is served from <span class="inline-code">dl.fapiaobox.download</span> and the download
+            starts immediately. Check the SHA-256 below after it finishes.
+          </p>
+        </div>
+
+        <div class="download-panel">
+          <h2>Other download sources</h2>
+          <div class="mirror-list">
+            <div class="mirror">
+              <div>
+                <strong>GitHub</strong>
+                <span>Direct download</span>
+              </div>
+              <a href={release.githubDownloadUrl} target="_blank" rel="noopener noreferrer">Download</a>
+            </div>
+            <div class="mirror">
+              <div>
+                <strong>GitCode</strong>
+                <span>Release page</span>
+              </div>
+              <a href={release.gitcodeReleaseUrl} target="_blank" rel="noopener noreferrer">Open</a>
+            </div>
+          </div>
+          <p class="panel-note">
+            Mirrors may redirect to the platform; the official direct link does not. GitCode and GitHub
+            carry the same installer.
+          </p>
+        </div>
+      </div>
+
+      <div class="warning">
+        <strong>The installer is not code-signed.</strong> Windows may show an “Unknown publisher”
+        warning. Check the SHA-256 below first; once it matches, choose “More info → Run anyway”.
+        Download only from the official direct link, GitHub or GitCode.
+      </div>
+
+      <div class="download-page-grid" style="margin-top:24px">
+        <div class="download-panel">
+          <h2>Install</h2>
+          <ol class="steps-list">
+            <li>
+              <strong>Download the installer.</strong> The filename is
+              <span class="inline-code">FapiaoBox-Setup-{release.version}.exe</span>, about {downloadMB} MB.
+            </li>
+            <li>
+              <strong>Run it.</strong> If SmartScreen appears, verify the SHA-256 first, then choose
+              “More info → Run anyway”.
+            </li>
+            <li>
+              <strong>Follow the setup wizard.</strong> It installs for the current user by default and
+              does not need administrator rights. Upgrades keep invoices, backups and settings.
+            </li>
+            <li>
+              <strong>Open the app.</strong> There is no login page; the invoice library opens directly.
+              Add a receiving mailbox in Settings when you need one.
+            </li>
+          </ol>
+        </div>
+
+        <div class="download-panel">
+          <h2>Verify</h2>
+          <p class="panel-note" style="margin-top:10px">After downloading, run this in Command Prompt:</p>
+          <div class="checksum" style="margin-top:10px">
+            certutil -hashfile FapiaoBox-Setup-{release.version}.exe SHA256
+          </div>
+          <p class="panel-note">SHA-256:</p>
+          <div class="checksum">{release.sha256}</div>
+          <details style="margin-top:14px">
+            <summary style="cursor:pointer;color:var(--faint);font-size:12px">SHA-512 (used by electron-updater)</summary>
+            <div class="checksum" style="margin-top:8px">{release.sha512}</div>
+          </details>
+          <p class="panel-note">
+            The value should match the official direct link and the GitHub release asset digest. If it
+            does not, do not install the file.
+          </p>
+        </div>
+      </div>
+
+      <div class="warning" style="background:var(--danger-soft);border-color:#fecaca;border-left-color:var(--danger);color:#7f1d1d">
+        <strong>Uninstalling deletes your data.</strong> By default, data, backups and settings live in
+        <span class="inline-code">data/</span>, <span class="inline-code">bak/</span> and
+        <span class="inline-code">config/</span> inside the install folder. The uninstaller removes them.
+        Back up first, or move the data directory outside the install folder in Settings → Data directory.
+      </div>
+
+      <div class="download-page-grid" style="margin-top:24px">
+        <div class="download-panel">
+          <h2>System requirements</h2>
+          <ul class="about-list" style="margin-top:14px">
+            <li><span>System</span><strong>Windows 10 / 11 x64</strong></li>
+            <li><span>Download size</span><strong>About {downloadMB} MB</strong></li>
+            <li><span>Installed size</span><strong>About {installedMB} MB</strong></li>
+            <li><span>Runtime</span><strong>Included; no Python or Node needed</strong></li>
+            <li><span>Administrator rights</span><strong>Not required; installs for the current user</strong></li>
+            <li><span>Interface</span><strong>Chinese</strong></li>
+          </ul>
+        </div>
+
+        <div class="download-panel">
+          <h2>Updates</h2>
+          <p class="panel-note" style="margin-top:10px">
+            The app checks for updates after launch, and you can also check manually in Settings.
+            Downloading, verifying and installing happen inside the app. Updates install silently; the
+            first installation still uses the setup wizard.
+          </p>
+          <p class="panel-note">
+            To stop automatic checks, turn them off in Settings → General. With checks off, the app does
+            not contact GitCode or GitHub on its own.
+          </p>
+          <p class="panel-note">
+            This is a Windows desktop app. If you opened this page on a phone, send the link to your PC
+            before downloading.
+          </p>
+        </div>
+      </div>
+
+      <p style="margin-top:32px;color:var(--faint);font-size:12px">
+        By installing, you accept the <a href="/en/terms/" style="color:var(--primary)">Terms of Service</a>{' '}
+        and <a href="/en/privacy/" style="color:var(--primary)">Privacy Notice</a>.
+      </p>
+    </div>
+  </section>
+</Base>

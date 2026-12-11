@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EInvoice>
+  <Header>
+    <EIid>24992000000012345682</EIid>
+    <Version>1.0</Version>
+    <EInvoiceTag>增值税电子发票</EInvoiceTag>
+    <InherentLabel>
+      <InIssuType><LabelCode>01</LabelCode><LabelName>蓝字发票</LabelName></InIssuType>
+      <GeneralOrSpecialVAT><LabelCode>05</LabelCode><LabelName>航空运输电子客票行程单</LabelName></GeneralOrSpecialVAT>
+    </InherentLabel>
+    <UndefinedLabel>
+      <Label>
+        <LabelType>开具方式</LabelType>
+        <LabelCode>01</LabelCode>
+        <LabelName>电子发票服务平台</LabelName>
+      </Label>
+    </UndefinedLabel>
+  </Header>
+  <EInvoiceData>
+    <SellerInformation>
+      <SellerIdNum>91310000MA1FL0000X</SellerIdNum>
+      <SellerName>某某航空服务有限公司</SellerName>
+      <SellerAddr>某某市某某区某某路 1 号</SellerAddr>
+      <SellerTelNum>021-00000000</SellerTelNum>
+      <SellerBankName>某某银行某某支行</SellerBankName>
+      <SellerBankAccNum>0000000000000000</SellerBankAccNum>
+    </SellerInformation>
+    <BuyerInformation>
+      <BuyerIdNum>91310000MA1FL1111Y</BuyerIdNum>
+      <BuyerName>某某科技有限公司</BuyerName>
+      <BuyerAddr>某某市某某区某某路 2 号</BuyerAddr>
+      <BuyerTelNum>010-00000000</BuyerTelNum>
+      <BuyerBankName></BuyerBankName>
+      <BuyerBankAccNum></BuyerBankAccNum>
+    </BuyerInformation>
+    <BasicInformation>
+      <TotalAmWithoutTax>917.43</TotalAmWithoutTax>
+      <TotalTaxAm>82.57</TotalTaxAm>
+      <TotalTax-includedAmount>1000.00</TotalTax-includedAmount>
+      <TotalTax-includedAmountInChinese>壹仟圆整</TotalTax-includedAmountInChinese>
+      <Drawer>某某</Drawer>
+      <RequestTime>2026-09-28 14:16:05</RequestTime>
+    </BasicInformation>
+    <IssuItemInformation>
+      <ItemName>*运输服务*航空旅客运输</ItemName>
+      <SpecMod></SpecMod>
+      <MeaUnits>张</MeaUnits>
+      <Quantity>1</Quantity>
+      <UnPrice>917.43</UnPrice>
+      <Amount>917.43</Amount>
+      <TaxRate>0.09</TaxRate>
+      <ComTaxAm>82.57</ComTaxAm>
+      <TotaltaxIncludedAmount>1000.00</TotaltaxIncludedAmount>
+      <TaxClassificationCode>3010200000000000000</TaxClassificationCode>
+    </IssuItemInformation>
+    <SpecificInformation>
+      <Flight>
+        <FlightNumber>MU1234</FlightNumber>
+        <Route>某某-某某</Route>
+        <FlightDate>2026-09-18</FlightDate>
+        <TicketPrice>1000.00</TicketPrice>
+        <PassengerName>某某</PassengerName>
+      </Flight></SpecificInformation>
+    <AdditionalInformation><Remark></Remark></AdditionalInformation>
+  </EInvoiceData>
+  <TaxSupervisionInfo>
+    <InvoiceNumber>24992000000012345682</InvoiceNumber>
+    <IssueTime>2026-09-28 14:16:05</IssueTime>
+    <TaxBureauName>某某市税务局</TaxBureauName>
+    <TaxBureauCode>13100000000</TaxBureauCode>
+  </TaxSupervisionInfo>
+  <TaxBureauSignature>TEST-SIGNATURE</TaxBureauSignature>
+</EInvoice>

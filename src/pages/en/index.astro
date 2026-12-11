@@ -1,0 +1,713 @@
+---
+import Base from '../../layouts/Base.astro'
+import Icon from '../../components/Icon.astro'
+import { getCollection } from 'astro:content'
+import { guideSlug } from '../../i18n/config'
+import release from '../../data/release.json'
+
+const downloadMB = Math.round(release.sizeBytes / 1024 / 1024)
+const releasedAt = new Date(release.releasedAt).toLocaleDateString('en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+})
+
+const featuredSlugs = ['electronic-invoice-pdf-ofd-xml', 'a4-invoice-merge-print', 'invoice-duplicate-check']
+const featured = (await getCollection('guides'))
+  .filter((guide) => guide.id.startsWith('en/'))
+  .filter((guide) => featuredSlugs.includes(guideSlug(guide.id)))
+  .sort((a, b) => featuredSlugs.indexOf(guideSlug(a.id)) - featuredSlugs.indexOf(guideSlug(b.id)))
+
+const siteUrl = 'https://fapiaoxiazi.com'
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'FapiaoBox',
+  applicationCategory: 'BusinessApplication',
+  operatingSystem: 'Windows 10, Windows 11',
+  softwareVersion: release.version,
+  inLanguage: 'en',
+  description:
+    'Windows desktop app for Chinese e-invoices: collect from email, QR codes, links, files and ZIPs, check duplicates, build reimbursement claims and print invoices on A4. Data stays on your PC.',
+  downloadUrl: release.directDownloadUrl,
+  fileSize: String(release.sizeBytes),
+  datePublished: release.releasedAt,
+}
+---
+
+<Base
+  locale="en"
+  title="FapiaoBox — Local-first invoice management for Windows"
+  description="FapiaoBox is a Windows desktop app for Chinese e-invoices: collect from email, QR codes, links, files and ZIPs, check duplicates, build reimbursement claims and print invoices on A4. Data stays on your PC."
+  jsonLd={jsonLd}
+  zhPath="/"
+>
+  <div class="en-home">
+    <section class="en-hero">
+      <div class="container en-hero-inner">
+        <div class="en-hero-copy">
+          <span class="eyebrow">Windows desktop app · Chinese e-invoices</span>
+          <h1>Invoices in.<br /><em>Reimbursements out.</em></h1>
+          <p class="en-lead">
+            FapiaoBox collects Chinese e-invoices from email, QR codes, download links, files and ZIPs;
+            checks the fields; builds reimbursement claims; and prints one to three invoices on a single
+            A4 sheet. Everything runs on your PC.
+          </p>
+          <div class="en-actions">
+            <a class="button button-primary" href="/en/download/">Download for Windows</a>
+            <a class="button button-secondary" href="/en/guides/">Read the guides</a>
+          </div>
+          <p class="en-note">
+            Windows 10/11 · No account · Files stay on your computer · The app interface is in Chinese
+          </p>
+        </div>
+
+        <figure class="en-shot">
+          <div class="en-shot-frame">
+            <img
+              src="/home/mock-library.png"
+              width="1600"
+              height="1000"
+              fetchpriority="high"
+              alt="FapiaoBox invoice library on Windows, shown with sample data and a Chinese interface"
+            />
+          </div>
+          <figcaption>The invoice library on Windows.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="en-workflow">
+      <div class="container">
+        <div class="en-section-head">
+          <span class="eyebrow">Workflow</span>
+          <h2>From mailbox to A4, without retyping.</h2>
+          <p>One local library handles the whole trip: collect, check, claim, print.</p>
+        </div>
+
+        <div class="en-feature-grid">
+          <article class="en-feature">
+            <div class="en-feature-top">
+              <span class="en-step">01</span>
+              <span class="en-icon"><Icon name="mail" size={20} /></span>
+            </div>
+            <h3>Collect from anywhere</h3>
+            <p>
+              Connect a mailbox, scan a QR code, paste a download link, drag in files or drop a ZIP.
+              PDF, OFD, XML and images all land in one invoice library.
+            </p>
+            <ul>
+              <li>Mailbox extraction with IMAP</li>
+              <li>QR and link pickup in a local browser</li>
+              <li>Multi-file ZIPs and nested attachments</li>
+            </ul>
+          </article>
+
+          <article class="en-feature">
+            <div class="en-feature-top">
+              <span class="en-step">02</span>
+              <span class="en-icon"><Icon name="shield" size={20} /></span>
+            </div>
+            <h3>Check before you file</h3>
+            <p>
+              Hover over a row to preview the invoice face. If the date, amount or expense category is
+              missing, the invoice goes to review instead of straight into a claim.
+            </p>
+            <ul>
+              <li>Hover preview without opening the file</li>
+              <li>Review queue for incomplete fields</li>
+              <li>Duplicate invoice numbers are skipped</li>
+            </ul>
+          </article>
+
+          <article class="en-feature">
+            <div class="en-feature-top">
+              <span class="en-step">03</span>
+              <span class="en-icon"><Icon name="folder" size={20} /></span>
+            </div>
+            <h3>Build the claim</h3>
+            <p>
+              Select invoices and the total calculates by expense category. An invoice belongs to one
+              claim, and each claim moves through unprinted, to print, printed and archived.
+            </p>
+            <ul>
+              <li>Totals by transport, hotel, meals and more</li>
+              <li>One invoice, one reimbursement claim</li>
+              <li>Claim status from draft to archive</li>
+            </ul>
+          </article>
+
+          <article class="en-feature">
+            <div class="en-feature-top">
+              <span class="en-step">04</span>
+              <span class="en-icon"><Icon name="printer" size={20} /></span>
+            </div>
+            <h3>Print on A4</h3>
+            <p>
+              Merge one to three invoices onto an A4 sheet with cut marks, or crop a ride-hailing
+              itinerary to the rows you need. The original file never changes.
+            </p>
+            <ul>
+              <li>1–3 invoices per A4 page</li>
+              <li>Cut marks and optional backing-sheet watermark</li>
+              <li>Itinerary crop for the printed copy only</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="en-local">
+      <div class="container en-local-inner">
+        <div class="en-local-copy">
+          <span class="eyebrow">Local by default</span>
+          <h2>Your invoices stay on your computer.</h2>
+          <p>
+            There is no account and no cloud invoice library. FapiaoBox reads files, mailboxes and QR
+            codes on your PC; parsing and OCR run locally. The developer does not receive your invoices.
+          </p>
+          <a class="en-text-link" href="/en/privacy/">Read the privacy note <span aria-hidden="true">→</span></a>
+        </div>
+
+        <div class="en-local-facts">
+          <div>
+            <h3>Data lives in the install folder</h3>
+            <p>
+              Invoices, backups and settings sit in <span class="inline-code">data/</span>,
+              <span class="inline-code">bak/</span> and <span class="inline-code">config/</span>. Copy them
+              before uninstalling: the uninstaller removes the folder.
+            </p>
+          </div>
+          <div>
+            <h3>Mailbox passwords are encrypted</h3>
+            <p>
+              Mailbox credentials are stored with AES-256-GCM. The startup password protects the app
+              entry, not the invoice files on disk.
+            </p>
+          </div>
+          <div>
+            <h3>Network calls are limited</h3>
+            <p>
+              Update checks contact GitCode or GitHub. Mailbox, QR pickup, printing and the optional
+              weather lookup connect directly from your PC, not through a developer server.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="en-guides">
+      <div class="container">
+        <div class="en-section-head en-section-head-row">
+          <div>
+            <span class="eyebrow">Guides</span>
+            <h2>Practical notes for Chinese invoices</h2>
+          </div>
+          <a class="en-text-link" href="/en/guides/">All guides <span aria-hidden="true">→</span></a>
+        </div>
+
+        <div class="en-guide-grid">
+          {featured.map((guide) => (
+            <a class="en-guide-card" href={`/en/guides/${guideSlug(guide.id)}/`}>
+              <span>{guide.data.category}</span>
+              <h3>{guide.data.title}</h3>
+              <p>{guide.data.description}</p>
+              <small>{guide.data.updatedAt}</small>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="en-download">
+      <div class="container">
+        <div class="en-download-card">
+          <div class="en-download-copy">
+            <span class="eyebrow">Download</span>
+            <h2>FapiaoBox {release.version} for Windows</h2>
+            <p>
+              Windows 10/11 x64 · about {downloadMB} MB · released {releasedAt}. The installer is not
+              code-signed, so Windows may show an unknown publisher warning; verify the SHA-256 on the
+              download page before running it.
+            </p>
+            <div class="en-actions">
+              <a class="button button-primary" href={release.directDownloadUrl}>
+                <Icon name="download" size={18} /> Download the installer
+              </a>
+              <a class="button button-secondary" href="/en/download/">Checksum and install steps</a>
+            </div>
+          </div>
+          <div class="en-download-side">
+            <div><span>Version</span><strong>v{release.version}</strong></div>
+            <div><span>Platform</span><strong>Windows 10/11 x64</strong></div>
+            <div><span>Account</span><strong>Not required</strong></div>
+            <div><span>Interface</span><strong>Chinese</strong></div>
+          </div>
+        </div>
+        <p class="en-download-note">
+          The installer, license and privacy pages are available in English for reference; the Chinese
+          versions prevail.
+        </p>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .en-home {
+    background: var(--bg);
+  }
+
+  .en-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 64px 0 72px;
+    border-bottom: 1px solid var(--border);
+    background:
+      radial-gradient(760px 420px at 88% 4%, rgba(9, 88, 217, 0.09), transparent 68%),
+      radial-gradient(520px 320px at 6% 18%, rgba(14, 165, 233, 0.06), transparent 70%),
+      var(--bg);
+  }
+
+  .en-hero-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    align-items: center;
+    gap: 56px;
+  }
+
+  .en-hero-copy h1 {
+    max-width: 620px;
+    margin-top: 18px;
+    font-size: clamp(40px, 4vw, 58px);
+    font-weight: 750;
+    line-height: 1.03;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+  }
+
+  .en-hero-copy h1 em {
+    font-style: normal;
+    color: var(--primary);
+  }
+
+  .en-lead {
+    max-width: 560px;
+    margin-top: 22px;
+    color: var(--muted);
+    font-size: 17px;
+    line-height: 1.75;
+    text-wrap: pretty;
+  }
+
+  .en-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 28px;
+  }
+
+  .en-note {
+    margin-top: 18px;
+    color: var(--faint);
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  .en-shot {
+    min-width: 0;
+  }
+
+  .en-shot-frame {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow:
+      0 1px 2px rgba(15, 23, 42, 0.05),
+      0 24px 60px -24px rgba(15, 23, 42, 0.28);
+  }
+
+  .en-shot-frame img {
+    width: 100%;
+    height: auto;
+  }
+
+  .en-shot figcaption {
+    margin-top: 12px;
+    color: var(--faint);
+    font-size: 12px;
+    text-align: right;
+  }
+
+  .en-section-head {
+    max-width: 760px;
+  }
+
+  .en-section-head h2 {
+    margin-top: 14px;
+    font-size: clamp(30px, 3.6vw, 44px);
+    font-weight: 720;
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  .en-section-head p {
+    max-width: 620px;
+    margin-top: 14px;
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.75;
+  }
+
+  .en-workflow {
+    padding: 88px 0 92px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .en-feature-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 40px;
+  }
+
+  .en-feature {
+    padding: 28px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .en-feature-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .en-step {
+    color: var(--faint);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+  }
+
+  .en-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 9px;
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+
+  .en-feature h3 {
+    margin-top: 20px;
+    font-size: 19px;
+    font-weight: 680;
+    letter-spacing: -0.015em;
+  }
+
+  .en-feature p {
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .en-feature ul {
+    margin-top: 14px;
+    padding-left: 1.1em;
+    color: var(--faint);
+    font-size: 13px;
+    line-height: 1.8;
+  }
+
+  .en-local {
+    padding: 88px 0;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-soft);
+  }
+
+  .en-local-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    gap: 56px;
+    align-items: start;
+  }
+
+  .en-local-copy h2 {
+    max-width: 500px;
+    margin-top: 14px;
+    font-size: clamp(30px, 3.6vw, 44px);
+    font-weight: 720;
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  .en-local-copy p {
+    max-width: 520px;
+    margin-top: 16px;
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.75;
+  }
+
+  .en-text-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 20px;
+    color: var(--primary);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .en-text-link:hover {
+    color: var(--primary-hover);
+  }
+
+  .en-local-facts {
+    display: grid;
+    gap: 0;
+    border-top: 1px solid var(--border-strong);
+  }
+
+  .en-local-facts > div {
+    padding: 20px 0;
+    border-bottom: 1px solid var(--border-strong);
+  }
+
+  .en-local-facts h3 {
+    font-size: 15px;
+    font-weight: 680;
+  }
+
+  .en-local-facts p {
+    max-width: 560px;
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+  }
+
+  .inline-code {
+    padding: 1px 5px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.92em;
+  }
+
+  .en-guides {
+    padding: 88px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .en-section-head-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    max-width: none;
+  }
+
+  .en-section-head-row .en-text-link {
+    margin-top: 0;
+    padding-bottom: 6px;
+  }
+
+  .en-guide-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 36px;
+  }
+
+  .en-guide-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 24px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    transition:
+      border-color var(--duration) var(--ease),
+      transform var(--duration) var(--ease),
+      box-shadow var(--duration) var(--ease);
+  }
+
+  .en-guide-card:hover {
+    border-color: var(--border-strong);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .en-guide-card > span {
+    color: var(--primary);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .en-guide-card h3 {
+    margin-top: 10px;
+    font-size: 18px;
+    font-weight: 660;
+    line-height: 1.35;
+    letter-spacing: -0.015em;
+  }
+
+  .en-guide-card p {
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+  }
+
+  .en-guide-card small {
+    margin-top: auto;
+    padding-top: 18px;
+    color: var(--faint);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .en-download {
+    padding: 88px 0 96px;
+  }
+
+  .en-download-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    gap: 48px;
+    padding: 40px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background:
+      radial-gradient(620px 320px at 92% 0%, rgba(9, 88, 217, 0.08), transparent 70%),
+      var(--surface);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .en-download-copy h2 {
+    margin-top: 14px;
+    font-size: clamp(26px, 3vw, 36px);
+    font-weight: 720;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+  }
+
+  .en-download-copy p {
+    max-width: 620px;
+    margin-top: 14px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.75;
+  }
+
+  .en-download-side {
+    display: grid;
+    gap: 0;
+    align-content: start;
+    border-top: 1px solid var(--border);
+  }
+
+  .en-download-side > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+
+  .en-download-side span {
+    color: var(--faint);
+  }
+
+  .en-download-side strong {
+    color: var(--ink);
+    font-weight: 600;
+    text-align: right;
+  }
+
+  .en-download-note {
+    margin-top: 16px;
+    color: var(--faint);
+    font-size: 12px;
+    line-height: 1.7;
+  }
+
+  @media (max-width: 1080px) {
+    .en-hero-inner,
+    .en-local-inner {
+      gap: 36px;
+    }
+    .en-hero-copy h1 {
+      font-size: clamp(38px, 4.4vw, 52px);
+    }
+    .en-shot-frame {
+      transform: none;
+    }
+  }
+
+  @media (max-width: 860px) {
+    .en-hero {
+      padding: 48px 0 56px;
+    }
+    .en-hero-inner,
+    .en-local-inner,
+    .en-download-card {
+      grid-template-columns: 1fr;
+    }
+    .en-hero-copy h1 {
+      font-size: clamp(34px, 8.2vw, 46px);
+    }
+    .en-shot {
+      order: 2;
+    }
+    .en-shot figcaption {
+      text-align: left;
+    }
+    .en-workflow,
+    .en-local,
+    .en-guides {
+      padding: 64px 0;
+    }
+    .en-download {
+      padding: 64px 0 72px;
+    }
+    .en-download-card {
+      padding: 28px;
+      gap: 28px;
+    }
+    .en-guide-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .en-feature-grid {
+      grid-template-columns: 1fr;
+    }
+    .en-feature {
+      padding: 22px;
+    }
+    .en-actions .button {
+      width: 100%;
+    }
+  }
+</style>

@@ -39,6 +39,21 @@ const urls = [
   `https://${HOST}/privacy/`,
   `https://${HOST}/terms/`,
   `https://${HOST}/about/`,
+  `https://${HOST}/xml/`,
+  `https://${HOST}/merge/`,
+  `https://${HOST}/guides/xml-invoice-open-view/`,
+  `https://${HOST}/en/`,
+  `https://${HOST}/en/download/`,
+  `https://${HOST}/en/about/`,
+  `https://${HOST}/en/guides/`,
+  `https://${HOST}/en/guides/electronic-invoice-pdf-ofd-xml/`,
+  `https://${HOST}/en/guides/invoice-duplicate-check/`,
+  `https://${HOST}/en/guides/ride-itinerary-crop/`,
+  `https://${HOST}/en/guides/a4-invoice-merge-print/`,
+  `https://${HOST}/en/guides/invoice-title-tax-id/`,
+  `https://${HOST}/en/guides/red-invoice-void-invoice/`,
+  `https://${HOST}/en/privacy/`,
+  `https://${HOST}/en/terms/`,
 ]
 
 const res = await fetch('https://api.indexnow.org/indexnow', {

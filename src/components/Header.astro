@@ -1,36 +1,82 @@
 ---
 import Logo from './Logo.astro'
 import Icon from './Icon.astro'
+import { t } from '../i18n/ui'
+import { toggleLocalePath, type Locale } from '../i18n/config'
+
+const { locale = 'zh-CN' } = Astro.props as { locale?: Locale }
+const strings = t(locale)
+const isEn = locale === 'en'
+const homeHref = isEn ? '/en/' : '/'
+const langHref = toggleLocalePath(Astro.url.pathname, locale)
+const targetLocale = isEn ? 'zh' : 'en'
 ---
 
 <header class="site-header">
   <div class="container header-inner">
-    <a class="brand" href="/" aria-label="发票匣子首页">
+    <a class="brand" href={homeHref} aria-label={strings.homeAria}>
       <span style="color:var(--primary)"><Logo size={50} /></span>
-      <span class="brand-name">发票匣子</span>
-      <span class="brand-slogan">——商务差旅人士必备发票管理工具</span>
+      <span class="brand-name">{strings.brand}</span>
+      <span class="brand-slogan">{strings.slogan}</span>
     </a>
 
-    <nav class="nav" aria-label="主导航">
-      <a href="/download/">下载</a>
-      <a href="/changelog/">更新日志</a>
-      <a href="/guide/">使用指南</a>
-      <a href="/xml/">XML 发票阅读器</a>
-      <a class="button button-primary button-sm merge-cta" href="/merge/">在线合并发票</a>
+    <nav class="nav" aria-label={strings.navAria}>
+      {isEn ? (
+        <>
+          <a href="/en/guides/">{strings.nav.guide}</a>
+          <a href="/en/about/">{strings.nav.about}</a>
+          <a class="button button-primary button-sm merge-cta" href="/en/download/">{strings.nav.download}</a>
+        </>
+      ) : (
+        <>
+          <a href="/download/">{strings.nav.download}</a>
+          <a href="/changelog/">{strings.nav.changelog}</a>
+          <a href="/guide/">{strings.nav.guide}</a>
+          <a href="/xml/">{strings.nav.xml}</a>
+          <a class="button button-primary button-sm merge-cta" href="/merge/">{strings.nav.merge}</a>
+        </>
+      )}
     </nav>
 
     <div class="header-actions">
+      <details class="lang-switch">
+        <summary aria-label={`${strings.lang.aria}: ${strings.lang.label}`}>
+          <Icon name="globe" size={15} />
+          <span>{strings.lang.label}</span>
+        </summary>
+        <div class="lang-menu">
+          <span aria-current="true">{strings.lang.label}</span>
+          <a
+            href={langHref}
+            hreflang={isEn ? 'zh-CN' : 'en'}
+            lang={isEn ? 'zh-CN' : 'en'}
+            data-locale={targetLocale}
+            aria-label={strings.lang.targetAria}
+          >{strings.lang.target}</a>
+        </div>
+      </details>
+
       <details class="mobile-nav">
         <summary aria-label="打开菜单">
           <Icon name="menu" size={20} />
         </summary>
         <div class="mobile-menu">
-          <a href="/download/">下载</a>
-          <a href="/changelog/">更新日志</a>
-          <a href="/guide/">使用指南</a>
-          <a href="/about/">关于</a>
-          <a href="/xml/">XML 发票阅读器</a>
-          <a class="button button-primary button-sm" href="/merge/">在线合并发票</a>
+          {isEn ? (
+            <>
+              <a href="/en/guides/">{strings.nav.guide}</a>
+              <a href="/en/about/">{strings.nav.about}</a>
+              <a href="/en/download/">{strings.nav.download}</a>
+            </>
+          ) : (
+            <>
+              <a href="/download/">{strings.nav.download}</a>
+              <a href="/changelog/">{strings.nav.changelog}</a>
+              <a href="/guide/">{strings.nav.guide}</a>
+              <a href="/about/">{strings.nav.about}</a>
+              <a href="/xml/">{strings.nav.xml}</a>
+              <a class="button button-primary button-sm" href="/merge/">{strings.nav.merge}</a>
+            </>
+          )}
         </div>
       </details>
     </div>
@@ -44,5 +90,25 @@ import Icon from './Icon.astro'
     const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 24)
     window.addEventListener('scroll', onScroll, { passive: true })
     onScroll()
+
+    const switches = [...document.querySelectorAll('.lang-switch')]
+    const closeAll = () => switches.forEach((item) => { item.open = false })
+
+    switches.forEach((item) => {
+      item.querySelector('a[data-locale]')?.addEventListener('click', (event) => {
+        const target = event.currentTarget.getAttribute('data-locale')
+        if (!target) return
+        const secure = location.protocol === 'https:' ? '; Secure' : ''
+        document.cookie = `fapiao-locale=${target}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`
+        closeAll()
+      })
+    })
+
+    document.addEventListener('click', (event) => {
+      if (!event.target.closest('.lang-switch')) closeAll()
+    })
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') closeAll()
+    })
   })()
 </script>

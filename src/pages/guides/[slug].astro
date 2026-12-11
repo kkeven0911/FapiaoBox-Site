@@ -2,20 +2,22 @@
 import { getCollection, render } from 'astro:content'
 import DocLayout from '../../layouts/DocLayout.astro'
 import AdSlot from '../../components/AdSlot.astro'
+import { EN_GUIDE_SLUGS, guideSlug } from '../../i18n/config'
 
 export async function getStaticPaths() {
-  const guides = await getCollection('guides')
+  const guides = (await getCollection('guides')).filter((entry) => entry.id.startsWith('zh-cn/'))
   return guides.map((entry) => ({
-    params: { slug: entry.id },
-    props: { entry },
+    params: { slug: guideSlug(entry.id) },
+    props: { entry, slug: guideSlug(entry.id) },
   }))
 }
 
-const { entry } = Astro.props
+const { entry, slug } = Astro.props
 const { Content, headings } = await render(entry)
+const enPath = EN_GUIDE_SLUGS.has(slug) ? `/en/guides/${slug}/` : undefined
 
 const siteUrl = 'https://fapiaoxiazi.com'
-const pageUrl = `${siteUrl}/guides/${entry.id}/`
+const pageUrl = `${siteUrl}/guides/${slug}/`
 const jsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
@@ -51,6 +53,7 @@ const jsonLd = {
   section="发票指南"
   sectionHref="/guides/"
   jsonLd={jsonLd}
+  enPath={enPath}
 >
   <Content />
   <AdSlot />

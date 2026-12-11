@@ -1,0 +1,312 @@
+---
+import Base from '../layouts/Base.astro'
+import Footer from '../components/Footer.astro'
+import Logo from '../components/Logo.astro'
+import Icon from '../components/Icon.astro'
+import '../features/xml/xml.css'
+
+const faq = [
+  [
+    'XML 发票能直接打印吗？',
+    '不能，XML 不是版式文件。用这里的票面查看，或下载 PDF 后打印；报销、入账和归档仍然要保留 XML 原件。',
+  ],
+  [
+    '文件会上传到服务器吗？',
+    '不会。解析、票面排版和 PDF、表格生成都在浏览器本地完成，文件不经过服务器。',
+  ],
+  [
+    '能验证发票真伪吗？',
+    '不验签，只显示是否含税务机关签名。真伪请走全国增值税发票查验平台或电子税务局。',
+  ],
+  [
+    '红字发票怎么核对？',
+    '金额按负数显示；大写金额和小写互校时按绝对值比较，不会把红字当成异常。',
+  ],
+  [
+    '导出的表格里，发票号码为什么是文本？',
+    '20 位发票号码按文本保存，避免 Excel 把它变成科学计数法、丢掉后几位。',
+  ],
+]
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebApplication',
+      name: 'XML 发票阅读器',
+      url: 'https://fapiaoxiazi.com/xml/',
+      applicationCategory: 'BusinessApplication',
+      operatingSystem: 'Web',
+      description: '在浏览器本地解析数电票 XML，查看结构化票面和明细字段，导出 A4 PDF 与 Excel 表格。',
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'CNY' },
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: faq.map(([question, answer]) => ({
+        '@type': 'Question',
+        name: question,
+        acceptedAnswer: { '@type': 'Answer', text: answer },
+      })),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: '首页', item: 'https://fapiaoxiazi.com/' },
+        { '@type': 'ListItem', position: 2, name: 'XML 发票阅读器', item: 'https://fapiaoxiazi.com/xml/' },
+      ],
+    },
+  ],
+}
+---
+
+<Base
+  bare
+  title="XML 发票阅读器 — 发票匣子"
+  description="上传数电票 XML，直接查看结构化票面和明细字段，导出 A4 PDF 与 Excel 表格。全部在浏览器本地解析，文件不上传服务器。"
+  jsonLd={jsonLd}
+>
+  <div class="app">
+    <header class="appbar">
+      <a class="app-brand" href="/" aria-label="返回发票匣子首页">
+        <span style="color: var(--primary)"><Logo size={40} /></span>
+        <span class="app-brand-text">
+          <span class="brand-name">发票匣子<span class="brand-suffix"> - XML 发票阅读器</span></span>
+          <span class="free-badge" role="img" aria-label="免费">
+            <svg viewBox="0 0 1792 1024" aria-hidden="true" focusable="false">
+              <path d="M512 0h768c282.752 0 512 229.248 512 512s-229.248 512-512 512H512C229.248 1024 0 794.752 0 512S229.248 0 512 0z" fill="#24B46C"></path>
+              <path d="M1239.296 139.605333v39.168h84.48v-39.168h86.016v39.168h161.28v155.904h-161.28v33.024h209.664s-0.768 16.128-0.768 25.344c-3.84 52.992-8.448 81.408-21.504 96-11.52 13.056-27.648 18.432-44.544 19.968-14.592 1.536-43.008 1.536-72.192-0.768-0.768-16.128-7.68-40.704-15.36-56.064 18.432 2.304 33.792 2.304 42.24 2.304 6.912 0 11.52-0.768 16.128-6.144 3.072-3.072 4.608-9.216 6.912-20.736h-120.576v80.64h-86.016v-80.64h-108.288c-18.432 38.4-52.224 69.888-109.824 96h429.312v201.984h-92.928c72.192 19.968 147.456 43.008 195.072 62.208l-51.456 68.352c-65.28-28.416-196.608-71.424-292.608-95.232l46.848-60.672c30.72 6.912 65.28 15.36 101.376 25.344V597.333333h-324.096v135.936h-88.32v-183.552c-16.128 3.84-33.792 7.68-51.456 10.752-7.68-18.432-29.184-53.76-44.544-69.888 87.552-15.36 141.312-36.096 175.104-62.976h-133.632c9.216-40.704 18.432-102.144 23.808-152.832h158.976v-36.096h-178.176V178.773333h178.176v-39.168h82.176z m96.768 482.304c-31.488 126.72-105.984 198.144-376.32 232.704-6.144-20.736-23.808-58.368-39.168-77.568 244.224-23.04 299.52-69.12 325.632-155.136zM362.24 135.765333l98.304 18.432a422.4 422.4 0 0 1-20.736 35.328h152.832l15.36-3.84 63.744 40.704c-17.664 31.488-44.544 69.888-72.192 103.68h207.36v261.12h-171.264v140.544c0 26.112 4.608 29.184 33.792 29.184h82.176c26.112 0 31.488-13.824 34.56-98.304 19.2 14.592 58.368 29.184 82.944 35.328-9.984 112.896-33.792 144.384-109.824 144.384h-103.68c-92.16 0-115.2-26.88-115.2-109.056v-142.08h-12.288c-39.936 112.896-123.648 205.824-317.184 259.584-9.984-23.04-31.488-56.832-51.456-76.8 157.44-39.936 231.168-104.448 268.032-182.784h-192V419.925333c-7.68 6.912-16.128 13.056-24.576 19.2-13.824-22.272-43.008-54.528-64.512-69.12 102.912-67.584 175.872-157.44 215.808-234.24z m347.904 274.944h-146.688a992.853333 992.853333 0 0 1-13.824 99.072h160.512V410.709333z m-243.456 0H326.912v99.072h126.72c6.912-32.256 9.984-64.512 13.056-99.072z m688.896-76.032h-83.712l-4.608 33.024h82.176c3.072-10.752 5.376-21.504 6.144-33.024z m168.192 0H1237.76c-0.768 11.52-1.536 22.272-3.072 33.024h89.088v-33.024z m-783.36-70.656H388.352a750.506667 750.506667 0 0 1-56.064 66.048h159.744c16.896-19.968 33.792-43.008 48.384-66.048z m783.36-25.344h-84.48v36.096h84.48v-36.096z m164.352 0h-78.336v36.096h78.336v-36.096z" fill="#FFFFFF"></path>
+            </svg>
+          </span>
+        </span>
+      </a>
+      <div class="appbar-actions">
+        <a class="tool-link" href="/merge/"><svg class="tool-icon" viewBox="0 0 1024 1024" aria-hidden="true" focusable="false"><path d="M907.636364 968.145455l-116.363637-58.181819-93.090909 46.545455-93.090909-46.545455-93.090909 46.545455-93.090909-46.545455-93.090909 46.545455-93.090909-46.545455-116.363637 58.181819V93.090909h791.272728v875.054546z m-302.545455-109.381819l93.090909 46.545455 93.090909-46.545455 69.818182 34.909091V139.636364H162.909091v754.036363l69.818182-34.909091 93.090909 46.545455 93.090909-46.545455 93.090909 46.545455 93.090909-46.545455z" fill="currentColor" /><path d="M197.818182 232.727273h256v46.545454h-256zM197.818182 581.818182h256v46.545454h-256zM209.454545 721.454545h488.727273v46.545455H209.454545zM197.818182 372.363636h535.272727v46.545455h-535.272727z" fill="currentColor" /></svg><span>发票在线合并</span></a>
+        <a class="tool-link" href="https://inv-veri.chinatax.gov.cn/fpcygzfw/national-invoice-check" target="_blank" rel="noopener noreferrer"><svg class="tool-icon tool-icon-stroke" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l7 3v5c0 4.6-2.9 8.1-7 10-4.1-1.9-7-5.4-7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span>发票查验</span></a>
+        <button type="button" class="guide-btn" id="guideBtn" aria-label="使用指南">
+          <svg class="guide-icon" viewBox="0 0 1024 1024" aria-hidden="true" focusable="false">
+            <path d="M511.333 63.333c-247.424 0-448 200.576-448 448s200.576 448 448 448 448-200.576 448-448-200.576-448-448-448z m271.529 719.529c-35.286 35.287-76.359 62.983-122.078 82.321-47.3 20.006-97.583 30.15-149.451 30.15-51.868 0-102.15-10.144-149.451-30.15-45.719-19.337-86.792-47.034-122.078-82.321-35.287-35.286-62.983-76.359-82.321-122.078-20.006-47.3-30.15-97.583-30.15-149.451s10.144-102.15 30.15-149.451c19.337-45.719 47.034-86.792 82.321-122.078 35.286-35.287 76.359-62.983 122.078-82.321 47.3-20.006 97.583-30.15 149.451-30.15 51.868 0 102.15 10.144 149.451 30.15 45.719 19.337 86.792 47.034 122.078 82.321 35.287 35.286 62.983 76.359 82.321 122.078 20.006 47.3 30.15 97.583 30.15 149.451s-10.144 102.15-30.15 149.451c-19.337 45.719-47.034 86.792-82.321 122.078z" fill="currentColor" />
+            <path d="M642.045 285.629c-26.482-39.772-72.632-61.676-129.945-61.676-45.43 0-81.73 14.938-107.891 44.4-21.679 24.415-34.958 57.378-39.469 97.974-3.153 28.378-0.747 50.163-0.462 52.553 2.091 17.549 18.02 30.084 35.56 27.991 17.549-2.09 30.081-18.011 27.991-35.56-0.019-0.161-1.845-16.636 0.52-37.916 2.077-18.688 7.877-44.708 23.717-62.547 13.679-15.406 33.317-22.895 60.034-22.895 35.722 0 62.235 11.462 76.675 33.147 15.268 22.93 14.215 52.064 6.398 70.765-4.475 10.704-25.708 30.276-42.77 46.002-35.924 33.111-73.07 67.349-73.07 108.723v61.457c0 17.673 14.327 32 32 32s32-14.327 32-32V546.59c0-0.684 0.354-7.103 12.607-21.925 10.498-12.696 25.413-26.444 39.837-39.739 24.981-23.025 48.576-44.774 58.443-68.379 8.323-19.912 11.834-42.319 10.153-64.799-1.794-24.014-9.516-46.877-22.328-66.119z" fill="currentColor" />
+            <path d="M512.099 702.965m-40 0a40 40 0 1 0 80 0 40 40 0 1 0-80 0Z" fill="currentColor" />
+          </svg>
+          <span class="guide-label">使用指南</span>
+        </button>
+        <button type="button" class="fav-btn" id="favBtn">
+          <svg class="fav-icon" viewBox="0 0 1024 1024" aria-hidden="true" focusable="false">
+            <path d="M518.048 506.56l72.576 126.912 108.896-96.672 139.104-30.24-60.48-132.928 18.144-145.024-145.152 18.144-133.088-60.448-30.24 138.976-96.768 108.8 127.008 72.48z m-139.136 60.448l-175.392-102.72 175.392-193.376L433.376 17.12l235.904 108.768 260.096-30.208-30.24 259.84L1008 591.168l-254.048 54.4-193.568 175.232-96.768-169.184-362.944 362.56L16 929.568l362.912-362.56z" fill="currentColor" />
+          </svg>
+          <span class="fav-label">收藏本站</span>
+        </button>
+      </div>
+    </header>
+
+    <p class="narrow-hint">按电脑屏幕设计，建议用电脑打开。</p>
+
+    <div class="appbody">
+      <aside class="rail rail-left">
+        <div class="rail-scroll">
+          <div class="stats">
+            <div class="stat">
+              <strong id="statCount">0</strong>
+              <span>发票张数</span>
+            </div>
+            <div class="stat">
+              <strong id="statPending">0</strong>
+              <span>待核对</span>
+            </div>
+            <div class="stat is-total">
+              <strong id="statTotal">¥0.00</strong>
+              <span>价税合计</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="rail-actions">
+          <button type="button" class="sheet-btn sheet-btn-primary" id="downloadPdf" disabled>下载 PDF</button>
+          <button type="button" class="sheet-btn" id="downloadCurrent" hidden>下载当前发票 PDF</button>
+          <button type="button" class="sheet-btn" id="exportXlsx" disabled>导出表格</button>
+        </div>
+      </aside>
+
+      <section class="stage" id="stage">
+        <div class="stage-head">
+          <div class="stage-title">
+            <Icon name="file" size={18} />
+            <strong id="stageTitle">等待添加 XML 文件</strong>
+            <span id="stageHint">添加后自动显示票面</span>
+            <span class="paper-tag" id="paperTag" hidden>A4 横向</span>
+          </div>
+          <div class="stage-tools">
+            <div class="view-tabs" role="tablist" aria-label="查看方式">
+              <button type="button" role="tab" aria-selected="true" data-view="face">票面</button>
+              <button type="button" role="tab" aria-selected="false" data-view="raw" tabindex="-1">原件</button>
+            </div>
+            <div class="zoom" id="zoomBar" hidden>
+              <button type="button" id="zoomOut" aria-label="缩小票面">−</button>
+              <output id="zoomValue">适合</output>
+              <button type="button" id="zoomIn" aria-label="放大票面">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-body" id="stageBody">
+          <div class="empty" id="empty">
+            <button type="button" class="empty-add" id="emptyAdd" aria-label="选择数电票 XML 文件">
+              <Logo size={104} />
+            </button>
+            <h2>欢迎使用发票匣子 - XML 发票阅读器！</h2>
+            <p>本工具不会上传您的数据到服务器，所有解析都在本地完成。</p>
+            <p class="empty-app">如果您想自动归集管理个人电子发票，欢迎下载<a href="/download/">发票匣子桌面版应用</a>。</p>
+          </div>
+
+          <div class="xml-error" id="errorView" hidden>
+            <strong>解析失败</strong>
+            <p id="errorMessage"></p>
+            <button type="button" class="sheet-btn" id="errorRetry">换一个文件</button>
+          </div>
+
+          <div class="face-view" id="faceView" hidden>
+            <div class="face-scaler" id="faceScaler">
+              <div id="faceSheet"></div>
+            </div>
+          </div>
+
+          <div class="panel-view" id="rawView" hidden></div>
+
+          <div class="busy" id="busy" hidden>
+            <span class="spinner" aria-hidden="true"></span>
+            <span id="busyText">正在生成…</span>
+          </div>
+        </div>
+
+        <p class="notice" id="notice" role="status" aria-live="polite" hidden></p>
+      </section>
+
+      <aside class="rail rail-right">
+        <div class="rail-head">
+          <h2>XML 发票列表</h2>
+          <span class="rail-note">支持数电票 XML，可一次添加多张</span>
+        </div>
+        <div class="rail-actions rail-actions-top">
+          <button type="button" class="ghost-btn" id="clearBtn" disabled>清空</button>
+          <button type="button" class="add-btn" id="addBtn"><span aria-hidden="true">＋</span> 添加 XML 文件</button>
+        </div>
+        <div class="list-empty" id="listEmpty">
+          <p>还没有文件</p>
+        </div>
+        <ul class="xml-list" id="fileList" hidden></ul>
+        <p class="list-hint" id="listHint" hidden>列表顺序即合并 PDF 的顺序</p>
+      </aside>
+    </div>
+
+    <footer class="appfoot">
+      <span aria-hidden="true"></span>
+      <span class="foot-privacy">XML 只在本机浏览器里解析，不上传服务器</span>
+      <a class="foot-legal" href="#disclaimer">免责声明与依据</a>
+    </footer>
+  </div>
+
+  <input id="fileInput" type="file" accept=".xml,application/xml,text/xml" multiple hidden />
+
+
+  <dialog class="fav-dialog" id="favDialog" tabindex="-1" aria-label="收藏本站">
+    <div class="fav-head"><strong>收藏本站</strong></div>
+    <div class="fav-body">
+      <p class="fav-status" id="favStatus" role="status">本站链接已复制，去收藏夹粘贴即可</p>
+      <div class="fav-row">
+        <span class="fav-os"><svg viewBox="0 0 1024 1024" aria-hidden="true" focusable="false"><path d="M419.84 540.16v400.384L0 883.2v-342.528h419.84z m0-457.216v405.504H0V140.8l419.84-57.856z m604.16 457.216V1024L465.92 947.2v-406.528h558.08zM1024 0v488.448H465.92V76.8L1024 0z" fill="currentColor" /></svg>Windows</span>
+        <span class="fav-keys">按 <kbd>Ctrl</kbd> + <kbd>D</kbd></span>
+      </div>
+      <div class="fav-row">
+        <span class="fav-os"><svg viewBox="0 0 1024 1024" aria-hidden="true" focusable="false"><path d="M928.768 750.592c-1.536 4.096-21.504 74.24-70.656 145.92-43.008 62.464-87.04 124.928-156.672 125.952-68.608 1.024-90.624-40.96-168.96-40.96s-102.912 39.936-167.936 41.984c-67.072 2.56-118.784-68.096-161.792-130.048C115.2 767.488 47.616 534.528 138.24 378.88c44.544-77.824 124.928-127.488 211.968-129.024 65.536-1.024 128.512 44.544 168.448 44.544 40.96 0 116.736-55.296 196.608-47.104 33.28 1.536 126.976 13.824 186.88 101.376-4.608 3.072-111.616 66.56-110.592 195.072 1.024 155.136 135.68 206.336 137.216 206.848m-266.24-586.24c35.84-44.032 59.904-104.448 53.248-164.352-51.2 2.048-114.176 34.304-151.04 77.824-32.768 37.888-61.952 99.328-53.76 158.72 56.832 3.072 115.712-30.208 151.552-72.192" fill="currentColor" /></svg>macOS</span>
+        <span class="fav-keys">按 <kbd>⌘</kbd> + <kbd>D</kbd></span>
+      </div>
+    </div>
+    <div class="fav-actions"><button type="button" class="fav-done" id="favDone">确定</button></div>
+  </dialog>
+
+  <dialog class="dup-dialog" id="dupDialog">
+    <h2>已跳过重复发票</h2>
+    <ul id="dupList"></ul>
+    <form method="dialog"><button type="submit">知道了</button></form>
+  </dialog>
+
+  <dialog class="guide-dialog" id="guideDialog" aria-label="XML 发票阅读器使用指南">
+    <div class="guide-head">
+      <strong>使用指南</strong>
+      <button type="button" class="guide-close" id="guideClose" aria-label="关闭使用指南">×</button>
+    </div>
+    <div class="guide-body">
+      <ol>
+        <li>
+          <strong>添加 XML</strong>
+          <p>拖入文件，或点「添加 XML 文件」；一次可以加多张。</p>
+        </li>
+        <li>
+          <strong>核对</strong>
+          <p>票面看版式，原件看原始数据。</p>
+        </li>
+        <li>
+          <strong>导出</strong>
+          <p>下载 PDF 打印，或导出含「发票汇总」「发票明细」两张工作表的 Excel。</p>
+        </li>
+      </ol>
+      <p class="guide-note">解析在本机浏览器完成，文件不上传服务器。XML 是归档原件，导出的 PDF 只是数据票面。</p>
+    </div>
+  </dialog>
+
+  <section class="xml-about">
+    <div class="about-inner">
+      <h1>XML 发票阅读器</h1>
+      <p class="about-lead">数电票 XML 是带税务签名的结构化原件，PDF、OFD 只是版式。把 XML 拖进来，直接看到票面和明细，也能导出 PDF 或 Excel。</p>
+
+      <div class="about-grid">
+        <article>
+          <h2>看懂票面</h2>
+          <p>按原票阅读顺序还原标题、购买方、销售方、明细、合计和备注，不用装阅读器。</p>
+        </article>
+        <article>
+          <h2>带得走</h2>
+          <p>下载 A4 横向 PDF 打印；导出 Excel 的「发票汇总」「发票明细」两张表，号码和税号保持文本。</p>
+        </article>
+        <article>
+          <h2>对得上</h2>
+          <p>金额、税额、价税合计、明细合计和大写金额自动互校，对不上会指出差额。</p>
+        </article>
+      </div>
+
+      <h2 class="about-h2">支持哪些文件</h2>
+      <p class="about-text">数电票 XML：电子发票（普通发票）、电子发票（增值税专用发票）、红字发票，以及铁路、航空、通行费等带特定业务块的票。旧版增值税 XML 和财政电子票据暂不支持。</p>
+
+
+      <section class="legal-note" id="disclaimer">
+        <h2>免责声明与依据</h2>
+        <p>本工具把数电票 XML 的数据字段排版成可读票面，方便核对和打印。它不是发票原件，不替代 XML，也不具备法律效力；报销、入账和归档请以带数字签名的 XML 原件为准。本工具不验证税务机关签名，不判断发票真伪。</p>
+        <p>关于 XML 的归档效力，依据：</p>
+        <ul>
+          <li>《关于规范电子会计凭证报销入账归档的通知》（财会〔2020〕6号）</li>
+          <li>《会计档案管理办法》（财政部 国家档案局令第79号）</li>
+          <li>财政部会计司电子凭证会计数据标准有关文件（财会便函〔2023〕18号）</li>
+        </ul>
+        <p>符合规定且含数字签名的数电票 XML 可以仅以电子形式报销入账归档，无须另以纸质形式保存；如以 PDF、OFD 的纸质打印件作为归档依据，应当同时保存 XML 原件。具体适用以主管财政、税务部门和本单位财务制度为准。</p>
+        <p>验真请走<a href="/guides/invoice-verification-platform/">全国增值税发票查验平台</a>或电子税务局；原件保存与命名见<a href="/guides/electronic-invoice-pdf-ofd-xml/">三种文件格式说明</a>。</p>
+      </section>
+
+      <h2 class="about-h2">常见问题</h2>
+      <div class="faq">
+        {faq.map(([question, answer]) => (
+          <div class="faq-item">
+            <h3>{question}</h3>
+            <p>{answer}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <Footer />
+</Base>
+
+<script>
+  import '../features/xml/index.js'
+  import '../features/merge/favorite.js'
+</script>

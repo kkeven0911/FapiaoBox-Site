@@ -1,39 +1,58 @@
 ---
 import Base from './Base.astro'
+import { t } from '../i18n/ui'
+import type { Locale } from '../i18n/config'
 
 const {
   title,
   description,
   updatedAt,
   headings = [],
-  section = '文档',
+  section,
   sectionHref,
   showToc = true,
   jsonLd,
-} = Astro.props
+  locale = 'zh-CN',
+  enPath,
+  zhPath,
+} = Astro.props as {
+  title: string
+  description?: string
+  updatedAt?: string
+  headings?: { depth: number; slug: string; text: string }[]
+  section?: string
+  sectionHref?: string
+  showToc?: boolean
+  jsonLd?: Record<string, unknown>
+  locale?: Locale
+  enPath?: string
+  zhPath?: string
+}
 
+const strings = t(locale)
 const toc = headings.filter((heading) => heading.depth === 2 || heading.depth === 3)
 const hasToc = showToc && toc.length > 0
+const sectionLabel = section ?? strings.doc.defaultSection
 ---
 
-<Base title={title} description={description} jsonLd={jsonLd}>
+<Base title={title} description={description ?? ''} jsonLd={jsonLd} locale={locale} enPath={enPath} zhPath={zhPath}>
   <header class="doc-header">
     <div class="container">
-      <nav class="breadcrumb" aria-label="面包屑">
-        <a href="/">首页</a>
+      <nav class="breadcrumb" aria-label={locale === 'en' ? 'Breadcrumb' : '面包屑'}>
+        <a href={locale === 'en' ? '/en/' : '/'}>{strings.doc.home}</a>
         <span>/</span>
-        {sectionHref ? <a href={sectionHref}>{section}</a> : <span>{section}</span>}
+        {sectionHref ? <a href={sectionHref}>{sectionLabel}</a> : <span>{sectionLabel}</span>}
       </nav>
       <h1>{title}</h1>
       {description && <p>{description}</p>}
-      {updatedAt && <p class="doc-header-meta">最后更新：{updatedAt}</p>}
+      {updatedAt && <p class="doc-header-meta">{strings.doc.updated}{locale === 'en' ? ': ' : '：'}{updatedAt}</p>}
     </div>
   </header>
 
   <div class:list={['container', 'doc-layout', { 'doc-layout-no-toc': !hasToc }]}>
     {hasToc && (
-      <aside class="doc-toc" aria-label="本页目录">
-        <h2>本页目录</h2>
+      <aside class="doc-toc" aria-label={strings.doc.toc}>
+        <h2>{strings.doc.toc}</h2>
         {toc.map((heading) => (
           <a class={heading.depth === 3 ? 'toc-h3' : undefined} href={`#${heading.slug}`}>
             {heading.text}

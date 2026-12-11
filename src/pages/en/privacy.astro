@@ -1,0 +1,20 @@
+---
+import { getEntry, render } from 'astro:content'
+import DocLayout from '../../layouts/DocLayout.astro'
+
+const entry = await getEntry('docs', 'en/privacy')
+if (!entry) throw new Error('Missing English privacy content')
+const { Content, headings } = await render(entry)
+---
+
+<DocLayout
+  locale="en"
+  title={entry.data.title}
+  description={entry.data.description}
+  updatedAt={entry.data.updatedAt}
+  headings={headings}
+  section="Privacy"
+  zhPath="/privacy/"
+>
+  <Content />
+</DocLayout>

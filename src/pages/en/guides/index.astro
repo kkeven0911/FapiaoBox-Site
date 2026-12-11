@@ -1,0 +1,48 @@
+---
+import Base from '../../../layouts/Base.astro'
+import GuideIndexBody from '../../../components/GuideIndexBody.astro'
+import { getCollection } from 'astro:content'
+import { guideSlug } from '../../../i18n/config'
+
+const guides = (await getCollection('guides'))
+  .filter((guide) => guide.id.startsWith('en/'))
+  .sort(
+    (a, b) => a.data.order - b.data.order || a.data.title.localeCompare(b.data.title, 'en'),
+  )
+
+const siteUrl = 'https://fapiaoxiazi.com'
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Guides to Chinese invoices and reimbursement',
+  description:
+    'Practical notes on Chinese e-invoice formats, duplicate checks, invoice titles, red-letter invoices, A4 printing and itinerary cropping.',
+  url: `${siteUrl}/en/guides/`,
+  inLanguage: 'en',
+  hasPart: guides.map((guide) => ({
+    '@type': 'Article',
+    headline: guide.data.title,
+    url: `${siteUrl}/en/guides/${guideSlug(guide.id)}/`,
+    dateModified: guide.data.updatedAt,
+  })),
+}
+---
+
+<Base
+  locale="en"
+  title="Guides to Chinese invoices and reimbursement — FapiaoBox"
+  description="Practical notes on Chinese e-invoice formats, duplicate checks, invoice titles, red-letter invoices, A4 printing and itinerary cropping."
+  jsonLd={jsonLd}
+  zhPath="/guides/"
+>
+  <GuideIndexBody
+    guides={guides}
+    locale="en"
+    eyebrow="Guides"
+    heading="Chinese invoices, explained"
+    lead="From receiving a Chinese e-invoice to handing it to finance: which file to keep, how to catch duplicates, how to crop an itinerary and how to fit invoices on A4."
+    note="New guides are added over time. If something is still unclear, email us."
+    ctaLabel="Download for Windows"
+    ctaHref="/en/download/"
+  />
+</Base>

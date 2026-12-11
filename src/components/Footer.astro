@@ -1,54 +1,138 @@
 ---
 import Logo from './Logo.astro'
 import release from '../data/release.json'
+import { t } from '../i18n/ui'
+import type { Locale } from '../i18n/config'
+
+const { locale = 'zh-CN' } = Astro.props as { locale?: Locale }
+const strings = t(locale)
+const isEn = locale === 'en'
+const homeHref = isEn ? '/en/' : '/'
+
+const groups = isEn
+  ? [
+      { title: strings.footer.product, links: [{ label: strings.footer.download, href: '/en/download/' }] },
+      { title: strings.footer.guides, links: [{ label: strings.footer.guidesIndex, href: '/en/guides/' }] },
+      {
+        title: strings.footer.legal,
+        links: [
+          { label: strings.footer.about, href: '/en/about/' },
+          { label: strings.footer.privacy, href: '/en/privacy/' },
+          { label: strings.footer.terms, href: '/en/terms/' },
+        ],
+      },
+      {
+        title: strings.footer.sources,
+        links: [
+          { label: 'GitCode', href: release.gitcodeReleaseUrl, external: true },
+          { label: 'GitHub', href: release.githubReleaseUrl, external: true },
+        ],
+      },
+      {
+        title: strings.footer.links,
+        links: [
+          {
+            label: strings.footer.verify,
+            href: 'https://inv-veri.chinatax.gov.cn/fpcygzfw/national-invoice-check',
+            external: true,
+          },
+        ],
+      },
+    ]
+  : [
+      {
+        title: strings.footer.product,
+        links: [
+          { label: strings.footer.download, href: '/download/' },
+          { label: strings.footer.merge, href: '/merge/' },
+          { label: strings.footer.xml, href: '/xml/' },
+          { label: strings.footer.changelog, href: '/changelog/' },
+        ],
+      },
+      {
+        title: strings.footer.guides,
+        links: [
+          { label: strings.footer.guide, href: '/guide/' },
+          { label: strings.footer.guidesIndex, href: '/guides/' },
+        ],
+      },
+      {
+        title: strings.footer.legal,
+        links: [
+          { label: strings.footer.privacy, href: '/privacy/' },
+          { label: strings.footer.terms, href: '/terms/' },
+          { label: strings.footer.about, href: '/about/' },
+        ],
+      },
+      {
+        title: strings.footer.sources,
+        links: [
+          { label: 'GitCode', href: release.gitcodeReleaseUrl, external: true },
+          { label: 'GitHub', href: release.githubReleaseUrl, external: true },
+          { label: strings.footer.site, href: 'https://fapiaoxiazi.com', external: true },
+        ],
+      },
+      {
+        title: strings.footer.links,
+        links: [
+          {
+            label: strings.footer.verify,
+            href: 'https://inv-veri.chinatax.gov.cn/fpcygzfw/national-invoice-check',
+            external: true,
+          },
+        ],
+      },
+    ]
 ---
 
 <footer class="site-footer">
-  <div class="container">
-    <div class="footer-grid">
-      <div class="footer-brand">
-        <a class="brand" href="/" aria-label="发票匣子首页">
-          <span style="color:var(--primary)"><Logo size={24} /></span>
-          <span>发票匣子</span>
+  <div class="container footer-inner">
+    <nav class="footer-directory" aria-label={strings.footer.aria}>
+      {groups.map((group) => (
+        <details class="footer-group" open>
+          <summary>{group.title}</summary>
+          <div class="footer-links">
+            {group.links.map((link) => (
+              <a
+                href={link.href}
+                target={link.external ? '_blank' : undefined}
+                rel={link.external ? 'noopener noreferrer' : undefined}
+              >{link.label}</a>
+            ))}
+          </div>
+        </details>
+      ))}
+    </nav>
+
+    <div class="footer-legal">
+      <div class="footer-legal-left">
+        <a class="footer-legal-brand" href={homeHref} aria-label={strings.footer.brandAria}>
+          <span style="color:var(--primary)"><Logo size={20} /></span>
+          <span>{strings.brand}</span>
         </a>
-        <p>
-          Windows 发票管理工具。收票、归集、合并打印，数据默认只存本机。
-        </p>
-        <p class="footer-contact">
-          运营者：发票匣子@Dengmeng<br />
-          <a href="mailto:dorothywild368@gmail.com">dorothywild368@gmail.com</a>
-        </p>
+        <span>{strings.footer.copyright}</span>
       </div>
-
-      <div class="footer-col">
-        <h4>产品</h4>
-        <a href="/download/">下载</a>
-        <a href="/merge/">在线合并发票</a>
-        <a href="/xml/">XML 发票阅读器</a>
-        <a href="/guide/">使用指南</a>
-        <a href="/guides/">发票指南</a>
-        <a href="/changelog/">更新日志</a>
-        <a href="/about/">关于</a>
-      </div>
-
-      <div class="footer-col">
-        <h4>条款</h4>
-        <a href="/privacy/">隐私说明</a>
-        <a href="/terms/">用户协议</a>
-      </div>
-
-      <div class="footer-col">
-        <h4>下载源</h4>
-        <a href={release.gitcodeReleaseUrl} target="_blank" rel="noopener noreferrer">GitCode</a>
-        <a href={release.githubReleaseUrl} target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a href="https://fapiaoxiazi.com" target="_blank" rel="noopener noreferrer">官网</a>
-      </div>
-
-      <div class="footer-col">
-        <h4>友情链接</h4>
-        <a href="https://inv-veri.chinatax.gov.cn/fpcygzfw/national-invoice-check" target="_blank" rel="noopener noreferrer">全国增值税发票查验平台</a>
+      <div class="footer-legal-right">
+        <span>{strings.footer.contact}{isEn ? ': ' : '：'}<a href="mailto:dorothywild368@gmail.com">dorothywild368@gmail.com</a></span>
       </div>
     </div>
-
   </div>
 </footer>
+
+<script is:inline>
+  (() => {
+    const groups = [...document.querySelectorAll('.site-footer .footer-group')]
+    if (!groups.length) return
+
+    const query = window.matchMedia('(min-width: 640px)')
+    const sync = () => groups.forEach((group) => { group.open = query.matches })
+    sync()
+    query.addEventListener('change', sync)
+
+    groups.forEach((group) => {
+      group.querySelector('summary')?.addEventListener('click', (event) => {
+        if (query.matches) event.preventDefault()
+      })
+    })
+  })()
+</script>

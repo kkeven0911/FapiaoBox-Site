@@ -11,7 +11,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const siteRoot = path.resolve(__dirname, '..')
 const repoRoot = path.resolve(siteRoot, '..')
 const docsRoot = path.join(repoRoot, 'app', 'docs')
-const outRoot = path.join(siteRoot, 'src', 'content', 'docs')
+const outRoot = path.join(siteRoot, 'src', 'content', 'docs', 'zh-cn')
 
 const files = [
   {
@@ -102,7 +102,7 @@ for (const file of files) {
   ].join('\n')
 
   fs.writeFileSync(path.join(outRoot, file.to), frontmatter + cleaned + '\n', 'utf8')
-  console.log(`[sync-content] ${file.from} -> src/content/docs/${file.to}`)
+  console.log(`[sync-content] ${file.from} -> src/content/docs/zh-cn/${file.to}`)
 }
 
 console.log('[sync-content] 完成')

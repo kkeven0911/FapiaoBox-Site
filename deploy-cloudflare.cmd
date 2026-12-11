@@ -27,8 +27,8 @@ call npm run build
 if errorlevel 1 exit /b 1
 
 echo [3/3] 部署到 Cloudflare Pages...
-npx wrangler pages project create fapiaobox --production-branch main >nul 2>nul
-npx wrangler pages deploy dist --project-name fapiaobox --branch main --commit-dirty=true
+node node_modules/wrangler/bin/wrangler.js pages project create fapiaobox --production-branch main >nul 2>nul
+node node_modules/wrangler/bin/wrangler.js pages deploy dist --project-name fapiaobox --branch main --commit-dirty=true
 if errorlevel 1 (
   echo.
   echo 部署失败。检查 Token 权限、Account ID 和网络。
@@ -36,5 +36,5 @@ if errorlevel 1 (
 )
 
 echo.
-echo 部署完成。打开 https://fapiaobox.download 检查。
+echo 部署完成。打开 https://fapiaoxiazi.com 检查。
 endlocal

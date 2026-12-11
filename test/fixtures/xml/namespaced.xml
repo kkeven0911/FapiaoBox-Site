@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ns:EInvoice xmlns:ns="urn:example:einvoice">
+  <ns:Header>
+    <ns:EIid>24992000000012345686</ns:EIid>
+    <ns:Version>1.0</ns:Version>
+    <ns:EInvoiceTag>增值税电子发票</ns:EInvoiceTag>
+    <ns:InherentLabel>
+      <ns:InIssuType><ns:LabelCode>01</ns:LabelCode><ns:LabelName>蓝字发票</ns:LabelName></ns:InIssuType>
+      <ns:GeneralOrSpecialVAT><ns:LabelCode>02</ns:LabelCode><ns:LabelName>普通发票</ns:LabelName></ns:GeneralOrSpecialVAT>
+      <ns:TaxpayerType><ns:LabelCode>03</ns:LabelCode><ns:LabelName>一般纳税人</ns:LabelName></ns:TaxpayerType>
+    </ns:InherentLabel>
+    <ns:UndefinedLabel>
+      <ns:Label>
+        <ns:LabelType>开具方式</ns:LabelType>
+        <ns:LabelCode>01</ns:LabelCode>
+        <ns:LabelName>电子发票服务平台</ns:LabelName>
+      </ns:Label>
+    </ns:UndefinedLabel>
+  </ns:Header>
+  <ns:EInvoiceData>
+    <ns:SellerInformation>
+      <ns:SellerIdNum>91310000MA1FL0000X</ns:SellerIdNum>
+      <ns:SellerName>某某信息技术服务有限公司</ns:SellerName>
+      <ns:SellerAddr>某某市某某区某某路 1 号</ns:SellerAddr>
+      <ns:SellerTelNum>021-00000000</ns:SellerTelNum>
+      <ns:SellerBankName>某某银行某某支行</ns:SellerBankName>
+      <ns:SellerBankAccNum>0000000000000000</ns:SellerBankAccNum>
+    </ns:SellerInformation>
+    <ns:BuyerInformation>
+      <ns:BuyerIdNum>91310000MA1FL1111Y</ns:BuyerIdNum>
+      <ns:BuyerName>某某科技有限公司</ns:BuyerName>
+      <ns:BuyerAddr>某某市某某区某某路 2 号</ns:BuyerAddr>
+      <ns:BuyerTelNum>010-00000000</ns:BuyerTelNum>
+      <ns:BuyerBankName></ns:BuyerBankName>
+      <ns:BuyerBankAccNum></ns:BuyerBankAccNum>
+    </ns:BuyerInformation>
+    <ns:BasicInformation>
+      <ns:TotalAmWithoutTax>1886.79</ns:TotalAmWithoutTax>
+      <ns:TotalTaxAm>113.21</ns:TotalTaxAm>
+      <ns:TotalTax-includedAmount>2000.00</ns:TotalTax-includedAmount>
+      <ns:TotalTax-includedAmountInChinese>贰仟圆整</ns:TotalTax-includedAmountInChinese>
+      <ns:Drawer>某某</ns:Drawer>
+      <ns:RequestTime>2026-09-28 14:16:05</ns:RequestTime>
+    </ns:BasicInformation>
+    <ns:IssuItemInformation>
+      <ns:ItemName>*信息技术服务*技术服务费</ns:ItemName>
+      <ns:SpecMod></ns:SpecMod>
+      <ns:MeaUnits>次</ns:MeaUnits>
+      <ns:Quantity>1</ns:Quantity>
+      <ns:UnPrice>1886.79</ns:UnPrice>
+      <ns:Amount>1886.79</ns:Amount>
+      <ns:TaxRate>0.06</ns:TaxRate>
+      <ns:ComTaxAm>113.21</ns:ComTaxAm>
+      <ns:TotaltaxIncludedAmount>2000.00</ns:TotaltaxIncludedAmount>
+      <ns:TaxClassificationCode>3040201000000000000</ns:TaxClassificationCode>
+    </ns:IssuItemInformation>
+    <ns:SpecificInformation></ns:SpecificInformation>
+    <ns:AdditionalInformation><ns:Remark></ns:Remark></ns:AdditionalInformation>
+  </ns:EInvoiceData>
+  <ns:TaxSupervisionInfo>
+    <ns:InvoiceNumber>24992000000012345686</ns:InvoiceNumber>
+    <ns:IssueTime>2026-09-28 14:16:05</ns:IssueTime>
+    <ns:TaxBureauName>某某市税务局</ns:TaxBureauName>
+    <ns:TaxBureauCode>13100000000</ns:TaxBureauCode>
+  </ns:TaxSupervisionInfo>
+  <ns:TaxBureauSignature>TEST-SIGNATURE</ns:TaxBureauSignature>
+</ns:EInvoice>

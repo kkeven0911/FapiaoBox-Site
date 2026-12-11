@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EInvoice>
+  <Header>
+    <EIid>24992000000012345683</EIid>
+    <Version>1.0</Version>
+    <EInvoiceTag>增值税电子发票</EInvoiceTag>
+    <InherentLabel>
+      <InIssuType><LabelCode>01</LabelCode><LabelName>蓝字发票</LabelName></InIssuType>
+      <GeneralOrSpecialVAT><LabelCode>06</LabelCode><LabelName>通行费电子发票</LabelName></GeneralOrSpecialVAT>
+    </InherentLabel>
+    <UndefinedLabel>
+      <Label>
+        <LabelType>开具方式</LabelType>
+        <LabelCode>01</LabelCode>
+        <LabelName>电子发票服务平台</LabelName>
+      </Label>
+    </UndefinedLabel>
+  </Header>
+  <EInvoiceData>
+    <SellerInformation>
+      <SellerIdNum>91310000MA1FL0000X</SellerIdNum>
+      <SellerName>某某高速公路运营有限公司</SellerName>
+      <SellerAddr>某某市某某区某某路 1 号</SellerAddr>
+      <SellerTelNum>021-00000000</SellerTelNum>
+      <SellerBankName>某某银行某某支行</SellerBankName>
+      <SellerBankAccNum>0000000000000000</SellerBankAccNum>
+    </SellerInformation>
+    <BuyerInformation>
+      <BuyerIdNum>91310000MA1FL1111Y</BuyerIdNum>
+      <BuyerName>某某科技有限公司</BuyerName>
+      <BuyerAddr>某某市某某区某某路 2 号</BuyerAddr>
+      <BuyerTelNum>010-00000000</BuyerTelNum>
+      <BuyerBankName></BuyerBankName>
+      <BuyerBankAccNum></BuyerBankAccNum>
+    </BuyerInformation>
+    <BasicInformation>
+      <TotalAmWithoutTax>100.00</TotalAmWithoutTax>
+      <TotalTaxAm>3.00</TotalTaxAm>
+      <TotalTax-includedAmount>103.00</TotalTax-includedAmount>
+      <TotalTax-includedAmountInChinese>壹佰零叁圆整</TotalTax-includedAmountInChinese>
+      <Drawer>某某</Drawer>
+      <RequestTime>2026-09-28 14:16:05</RequestTime>
+    </BasicInformation>
+    <IssuItemInformation>
+      <ItemName>*通行费*高速公路通行费</ItemName>
+      <SpecMod></SpecMod>
+      <MeaUnits>次</MeaUnits>
+      <Quantity>1</Quantity>
+      <UnPrice>100.00</UnPrice>
+      <Amount>100.00</Amount>
+      <TaxRate>0.03</TaxRate>
+      <ComTaxAm>3.00</ComTaxAm>
+      <TotaltaxIncludedAmount>103.00</TotaltaxIncludedAmount>
+      <TaxClassificationCode>3020100000000000000</TaxClassificationCode>
+    </IssuItemInformation>
+    <SpecificInformation>
+      <Toll>
+        <EntryStation>某某入口</EntryStation>
+        <ExitStation>某某出口</ExitStation>
+        <LicensePlate>某某A00000</LicensePlate>
+        <TollAmount>103.00</TollAmount>
+      </Toll></SpecificInformation>
+    <AdditionalInformation><Remark></Remark></AdditionalInformation>
+  </EInvoiceData>
+  <TaxSupervisionInfo>
+    <InvoiceNumber>24992000000012345683</InvoiceNumber>
+    <IssueTime>2026-09-28 14:16:05</IssueTime>
+    <TaxBureauName>某某市税务局</TaxBureauName>
+    <TaxBureauCode>13100000000</TaxBureauCode>
+  </TaxSupervisionInfo>
+  <TaxBureauSignature>TEST-SIGNATURE</TaxBureauSignature>
+</EInvoice>

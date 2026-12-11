@@ -2,7 +2,7 @@
 import { getEntry, render } from 'astro:content'
 import DocLayout from '../layouts/DocLayout.astro'
 
-const entry = await getEntry('docs', 'privacy')
+const entry = await getEntry('docs', 'zh-cn/privacy')
 if (!entry) throw new Error('缺少隐私说明内容')
 const { Content, headings } = await render(entry)
 
@@ -17,9 +17,10 @@ const pageHeadings = [
 <DocLayout
   title={entry.data.title}
   description="本站与应用分别如何处理数据。"
-  updatedAt="2026-12-10"
+  updatedAt="2026-12-11"
   headings={pageHeadings}
   section="隐私说明"
+  enPath="/en/privacy/"
 >
   <h2 id="本站">本站</h2>
   <p>
@@ -31,6 +32,7 @@ const pageHeadings = [
     <li>「XML 发票阅读器」在浏览器里解析和导出：数电票 XML 不上传，票面排版、PDF 和表格生成都在本机完成。生成 PDF 时会从 Cloudflare R2 下载中文字体文件，这个请求不包含任何发票内容。</li>
     <li>本站使用 Google AdSense 展示广告；Google 可能设置广告 Cookie，详见下方「广告与 Cookie」。</li>
     <li>托管服务商可能为安全与防滥用记录访问 IP、User-Agent、请求时间；保留期以托管商政策为准。</li>
+    <li>页头的语言选择会写入 <span class="inline-code">fapiao-locale</span> Cookie，只用于记住语言偏好；首次访问根路径时，托管商可能按国家/地区推荐中文或英文，仅跳转根路径，不做跟踪。</li>
     <li>官网直链由 Cloudflare R2 提供，点击后从 Cloudflare 下载安装包；不涉及发票数据。GitHub / GitCode 备用源会跳转到对应平台，适用对方的隐私政策。</li>
     <li>联系邮箱：<a href="mailto:dorothywild368@gmail.com">dorothywild368@gmail.com</a>。</li>
   </ul>

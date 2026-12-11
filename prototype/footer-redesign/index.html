@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" href="data:," />
+<title>页脚改版 Demo — 发票匣子</title>
+<style>
+  :root {
+    --primary: #0958d9;
+    --primary-hover: #003eb3;
+    --bg: #fafbfc;
+    --bg-soft: #f4f6f9;
+    --surface: #fff;
+    --ink: #0f172a;
+    --muted: #475569;
+    --faint: #5b6673;
+    --border: #e2e8f0;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+      "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; cursor: pointer; }
+
+  .demo-header {
+    height: 92px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .demo-header-inner {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    width: min(1240px, calc(100% - 48px));
+    height: 100%;
+    margin: 0 auto;
+  }
+  .demo-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .demo-brand-logo { display: inline-flex; color: var(--primary); }
+  .demo-brand-name { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; }
+  .demo-brand-slogan { color: var(--muted); font-size: 15px; font-weight: 500; }
+  .demo-nav {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    margin-left: auto;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .demo-nav a:hover { color: var(--ink); }
+  .demo-cta {
+    padding: 9px 16px;
+    border-radius: 6px;
+    background: var(--primary);
+    color: #fff;
+    font-weight: 600;
+  }
+  .demo-cta:hover { background: var(--primary-hover); color: #fff; }
+
+  .demo-main {
+    padding: 56px 0 72px;
+    background: var(--bg);
+  }
+  .demo-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(280px, 0.8fr);
+    gap: 40px;
+    width: min(1240px, calc(100% - 48px));
+    margin: 0 auto;
+    padding: 40px 44px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  }
+  .demo-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .demo-eyebrow::before { content: ""; width: 18px; height: 1px; background: currentColor; }
+  .demo-panel h1 {
+    margin: 18px 0 24px;
+    font-size: clamp(40px, 5vw, 58px);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1.1;
+  }
+  .demo-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .demo-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 42px;
+    padding: 0 18px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .demo-btn-primary { background: var(--primary); color: #fff; }
+  .demo-btn-ghost { border: 1px solid var(--border); background: #fff; color: var(--ink); }
+  .demo-note { margin: 18px 0 0; color: var(--muted); font-size: 13px; }
+  .demo-note a { color: var(--primary); }
+  .demo-check { padding-left: 34px; border-left: 1px solid var(--border); }
+  .demo-check h2 { margin: 0; font-size: 13px; font-weight: 600; color: var(--muted); }
+  .demo-checksum {
+    margin-top: 18px;
+    padding: 12px;
+    border-radius: 6px;
+    background: var(--bg-soft);
+    color: var(--faint);
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 11px;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+  }
+  .demo-recheck { margin-top: 10px; color: var(--faint); font-size: 11px; }
+
+  .demo-hint {
+    width: min(1240px, calc(100% - 48px));
+    margin: 26px auto 0;
+    color: var(--faint);
+    font-size: 12px;
+  }
+
+  /* ===== 新版页脚：Apple 风格 ===== */
+  .footer-new {
+    background: #f5f5f7;
+    border-top: 1px solid #d2d2d7;
+    color: #6e6e73;
+    font-size: 12px;
+  }
+  .footer-new-inner {
+    width: min(1240px, calc(100% - 48px));
+    margin: 0 auto;
+    padding: 40px 0 18px;
+  }
+  .footer-directory {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0 24px;
+  }
+  .footer-group summary {
+    display: block;
+    list-style: none;
+    color: #1d1d1f;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    cursor: default;
+  }
+  .footer-group summary::-webkit-details-marker { display: none; }
+  .footer-group summary::marker { content: ""; }
+  .footer-links {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    margin-top: 6px;
+  }
+  .footer-links a {
+    color: #424245;
+    font-size: 12px;
+    line-height: 2.1;
+  }
+  .footer-links a:hover { text-decoration: underline; }
+
+  .footer-legal {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 18px;
+    margin-top: 32px;
+    padding-top: 16px;
+    border-top: 1px solid #d2d2d7;
+    color: #6e6e73;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+  .footer-legal-left,
+  .footer-legal-right {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+  }
+  .footer-legal-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #1d1d1f;
+    font-weight: 600;
+  }
+  .footer-legal-brand svg { width: 20px; height: 20px; color: var(--primary); }
+  .footer-legal-right a { color: #424245; }
+  .footer-legal-right a:hover { text-decoration: underline; }
+
+  /* ===== 当前页脚（旧版） ===== */
+  .footer-old {
+    padding: 56px 0 32px;
+    border-top: 1px solid var(--border);
+    background: var(--bg-soft);
+  }
+  .footer-old-inner { width: min(1240px, calc(100% - 48px)); margin: 0 auto; }
+  .footer-old-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
+    gap: 32px;
+  }
+  .footer-old-brand p {
+    max-width: 320px;
+    margin-top: 14px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.65;
+  }
+  .footer-old-contact { margin-top: 8px; color: var(--faint); font-size: 12px; }
+  .footer-old-brand .demo-brand-name { font-size: 17px; }
+  .footer-old-col h4 {
+    margin: 0;
+    color: var(--faint);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .footer-old-col a,
+  .footer-old-col span {
+    display: block;
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .footer-old-col a:hover { color: var(--primary); }
+
+  /* ===== Demo 对照开关 ===== */
+  .demo-switch {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 20;
+    display: inline-flex;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 999px;
+    background: #1d1d1f;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  }
+  .demo-switch button {
+    height: 30px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: #d2d2d7;
+    font-size: 12px;
+  }
+  .demo-switch button.is-active { background: #fff; color: #1d1d1f; font-weight: 600; }
+
+  body[data-footer="new"] .footer-old { display: none; }
+  body[data-footer="old"] .footer-new { display: none; }
+
+  @media (max-width: 1023px) {
+    .demo-panel { grid-template-columns: 1fr; padding: 32px; }
+    .demo-check { padding: 24px 0 0; border-left: 0; border-top: 1px solid var(--border); }
+    .footer-old-grid { grid-template-columns: 1.5fr 1fr 1fr; }
+  }
+
+  @media (max-width: 899px) {
+    .demo-header { height: 74px; }
+    .demo-brand-name { font-size: 22px; }
+    .demo-brand-slogan { display: none; }
+    .demo-nav { gap: 16px; font-size: 12px; }
+    .footer-directory { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 24px; }
+    .footer-legal { flex-direction: column; align-items: flex-start; }
+  }
+
+  @media (max-width: 639px) {
+    .demo-header-inner,
+    .demo-panel,
+    .demo-hint,
+    .footer-old-inner { width: calc(100% - 32px); }
+    .demo-nav { display: none; }
+    .demo-panel { padding: 26px 22px; }
+    .demo-panel h1 { font-size: 38px; }
+    .demo-check h2 { margin-top: 0; }
+    .footer-new-inner { width: calc(100% - 32px); padding-top: 0; }
+    .footer-directory { display: block; }
+    .footer-group { border-bottom: 1px solid #d2d2d7; }
+    .footer-group summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0;
+      cursor: pointer;
+    }
+    .footer-group summary::after { content: "+"; color: #6e6e73; font-size: 16px; font-weight: 400; line-height: 1; }
+    .footer-group[open] summary::after { content: "−"; }
+    .footer-links { padding-bottom: 12px; }
+    .footer-legal { margin-top: 20px; }
+    .demo-switch { position: static; display: flex; width: max-content; margin: 0 auto 18px; box-shadow: none; }
+    .footer-old-grid { grid-template-columns: 1fr 1fr; }
+    .footer-old-brand { grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body data-footer="new">
+  <header class="demo-header">
+    <div class="demo-header-inner">
+      <a class="demo-brand" href="https://fapiaoxiazi.com/">
+        <span class="demo-brand-logo">
+          <svg viewBox="0 0 1030 1024" width="50" height="50" aria-hidden="true" focusable="false" style="display:block;flex:none">
+            <circle cx="518.96" cy="512" r="511.976" fill="#ffffff"></circle>
+            <path d="M485.833 393.878h66.245v50.79h-66.245z m0-77.277h66.245v35.327h-66.245z m194.311 103.78v-26.503h-64.037v50.79h39.75c17.663 0 25.735-8.072 24.287-24.288z m-322.369-26.503h64.037v50.79h-64.037z" fill="currentColor"></path>
+            <path d="M518.96 0C236.205 0 6.984 229.213 6.984 512.024 6.984 794.779 236.204 1024 518.96 1024s511.976-229.221 511.976-511.976C1030.936 229.214 801.714 0 518.96 0z m-247.3 274.651h499.016v41.958h-154.56v35.327H744.18v68.452c1.456 44.158-19.871 65.51-64.029 64.03H293.738v-132.49h128.066V316.6H271.651v-41.95zM728.725 515.32v41.958H309.194V515.32h419.532zM271.659 756.005V718.47c45.614-8.831 76.525-30.91 92.74-66.237h70.66c-23.566 60.334-78.044 94.94-163.4 103.772z m496.809 0c-85.388-8.832-139.857-43.438-163.392-103.78h68.452c19.112 35.327 50.782 57.414 94.94 66.237v37.543z m4.416-121.443H563.126v55.198c1.448 47.093-23.567 69.892-75.077 68.452h-55.197v-41.95h24.287c23.526 1.448 34.566-8.111 33.126-28.71v-52.99h-225.23v-41.95h507.849v41.95z" fill="currentColor"></path>
+          </svg>
+        </span>
+        <span class="demo-brand-name">发票匣子</span>
+        <span class="demo-brand-slogan">——商务差旅人士必备发票管理工具</span>
+      </a>
+      <nav class="demo-nav" aria-label="主导航">
+        <a href="https://fapiaoxiazi.com/download/">下载</a>
+        <a href="https://fapiaoxiazi.com/changelog/">更新日志</a>
+        <a href="https://fapiaoxiazi.com/guide/">使用指南</a>
+        <a href="https://fapiaoxiazi.com/xml/">XML 发票阅读器</a>
+        <a class="demo-cta" href="https://fapiaoxiazi.com/merge/">在线合并发票</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="demo-main">
+    <section class="demo-panel">
+      <div>
+        <span class="demo-eyebrow">下载</span>
+        <h1>下载发票匣子</h1>
+        <div class="demo-actions">
+          <a class="demo-btn demo-btn-primary" href="https://fapiaoxiazi.com/download/">直接下载 Windows 版</a>
+          <a class="demo-btn demo-btn-ghost" href="https://fapiaoxiazi.com/download/">GitHub 下载</a>
+        </div>
+        <p class="demo-note">只想把几张票排到一张 A4？<a href="https://fapiaoxiazi.com/merge/">用在线合并，不用装软件</a>。手里只有 XML？<a href="https://fapiaoxiazi.com/xml/">用在线转换看票面、导 PDF</a>。</p>
+      </div>
+      <aside class="demo-check">
+        <h2>校验</h2>
+        <div class="demo-checksum">SHA-256<br />7a8bcb5678b577163bedaf7a0ba8f9cf0a3763a972e8e91d5f23df36d25865d0</div>
+        <p class="demo-recheck">下载后可在命令行运行：<br />certutil -hashfile FapiaoBox-Setup-2.21.18.exe SHA256</p>
+      </aside>
+    </section>
+    <p class="demo-hint">页脚演示页 · 用开关切换「Apple 风格 / 当前页脚」。</p>
+  </main>
+
+  <div class="demo-switch" role="group" aria-label="切换页脚版本">
+    <button type="button" data-version="new" class="is-active">Apple 风格</button>
+    <button type="button" data-version="old">当前页脚</button>
+  </div>
+
+  <footer class="footer-new" id="footerNew">
+    <div class="footer-new-inner">
+      <nav class="footer-directory" aria-label="页脚导航">
+        <details class="footer-group" open>
+          <summary>产品</summary>
+          <div class="footer-links">
+            <a href="https://fapiaoxiazi.com/download/">下载</a>
+            <a href="https://fapiaoxiazi.com/merge/">在线合并发票</a>
+            <a href="https://fapiaoxiazi.com/xml/">XML 发票阅读器</a>
+            <a href="https://fapiaoxiazi.com/changelog/">更新日志</a>
+          </div>
+        </details>
+        <details class="footer-group" open>
+          <summary>指南</summary>
+          <div class="footer-links">
+            <a href="https://fapiaoxiazi.com/guide/">使用指南</a>
+            <a href="https://fapiaoxiazi.com/guides/">发票指南</a>
+          </div>
+        </details>
+        <details class="footer-group" open>
+          <summary>条款</summary>
+          <div class="footer-links">
+            <a href="https://fapiaoxiazi.com/privacy/">隐私说明</a>
+            <a href="https://fapiaoxiazi.com/terms/">用户协议</a>
+            <a href="https://fapiaoxiazi.com/about/">关于</a>
+          </div>
+        </details>
+        <details class="footer-group" open>
+          <summary>下载源</summary>
+          <div class="footer-links">
+            <a href="https://gitcode.com/" target="_blank" rel="noopener noreferrer">GitCode</a>
+            <a href="https://github.com/" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="https://fapiaoxiazi.com" target="_blank" rel="noopener noreferrer">官网</a>
+          </div>
+        </details>
+        <details class="footer-group" open>
+          <summary>友情链接</summary>
+          <div class="footer-links">
+            <a href="https://inv-veri.chinatax.gov.cn/fpcygzfw/national-invoice-check" target="_blank" rel="noopener noreferrer">全国增值税发票查验平台</a>
+          </div>
+        </details>
+      </nav>
+
+      <div class="footer-legal">
+        <div class="footer-legal-left">
+          <a class="footer-legal-brand" href="https://fapiaoxiazi.com/">
+            <svg viewBox="0 0 1030 1024" aria-hidden="true" focusable="false">
+              <circle cx="518.96" cy="512" r="511.976" fill="#ffffff"></circle>
+              <path d="M485.833 393.878h66.245v50.79h-66.245z m0-77.277h66.245v35.327h-66.245z m194.311 103.78v-26.503h-64.037v50.79h39.75c17.663 0 25.735-8.072 24.287-24.288z m-322.369-26.503h64.037v50.79h-64.037z" fill="currentColor"></path>
+              <path d="M518.96 0C236.205 0 6.984 229.213 6.984 512.024 6.984 794.779 236.204 1024 518.96 1024s511.976-229.221 511.976-511.976C1030.936 229.214 801.714 0 518.96 0z m-247.3 274.651h499.016v41.958h-154.56v35.327H744.18v68.452c1.456 44.158-19.871 65.51-64.029 64.03H293.738v-132.49h128.066V316.6H271.651v-41.95zM728.725 515.32v41.958H309.194V515.32h419.532zM271.659 756.005V718.47c45.614-8.831 76.525-30.91 92.74-66.237h70.66c-23.566 60.334-78.044 94.94-163.4 103.772z m496.809 0c-85.388-8.832-139.857-43.438-163.392-103.78h68.452c19.112 35.327 50.782 57.414 94.94 66.237v37.543z m4.416-121.443H563.126v55.198c1.448 47.093-23.567 69.892-75.077 68.452h-55.197v-41.95h24.287c23.526 1.448 34.566-8.111 33.126-28.71v-52.99h-225.23v-41.95h507.849v41.95z" fill="currentColor"></path>
+            </svg>
+            发票匣子
+          </a>
+          <span>Copyright © 2026 发票匣子. 保留所有权利。</span>
+        </div>
+        <div class="footer-legal-right">
+          <span>联系E-mail：<a href="mailto:dorothywild368@gmail.com">dorothywild368@gmail.com</a></span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <footer class="footer-old" id="footerOld">
+    <div class="footer-old-inner">
+      <div class="footer-old-grid">
+        <div class="footer-old-brand">
+          <a class="demo-brand" href="https://fapiaoxiazi.com/">
+            <span class="demo-brand-logo">
+              <svg viewBox="0 0 1030 1024" width="24" height="24" aria-hidden="true" focusable="false" style="display:block;flex:none">
+                <circle cx="518.96" cy="512" r="511.976" fill="#ffffff"></circle>
+                <path d="M485.833 393.878h66.245v50.79h-66.245z m0-77.277h66.245v35.327h-66.245z m194.311 103.78v-26.503h-64.037v50.79h39.75c17.663 0 25.735-8.072 24.287-24.288z m-322.369-26.503h64.037v50.79h-64.037z" fill="currentColor"></path>
+                <path d="M518.96 0C236.205 0 6.984 229.213 6.984 512.024 6.984 794.779 236.204 1024 518.96 1024s511.976-229.221 511.976-511.976C1030.936 229.214 801.714 0 518.96 0z m-247.3 274.651h499.016v41.958h-154.56v35.327H744.18v68.452c1.456 44.158-19.871 65.51-64.029 64.03H293.738v-132.49h128.066V316.6H271.651v-41.95zM728.725 515.32v41.958H309.194V515.32h419.532zM271.659 756.005V718.47c45.614-8.831 76.525-30.91 92.74-66.237h70.66c-23.566 60.334-78.044 94.94-163.4 103.772z m496.809 0c-85.388-8.832-139.857-43.438-163.392-103.78h68.452c19.112 35.327 50.782 57.414 94.94 66.237v37.543z m4.416-121.443H563.126v55.198c1.448 47.093-23.567 69.892-75.077 68.452h-55.197v-41.95h24.287c23.526 1.448 34.566-8.111 33.126-28.71v-52.99h-225.23v-41.95h507.849v41.95z" fill="currentColor"></path>
+              </svg>
+            </span>
+            <span class="demo-brand-name">发票匣子</span>
+          </a>
+          <p>Windows 发票管理工具。收票、归集、合并打印，数据默认只存本机。</p>
+          <p class="footer-old-contact">运营者：发票匣子@Dengmeng<br /><a href="mailto:dorothywild368@gmail.com">dorothywild368@gmail.com</a></p>
+        </div>
+        <div class="footer-old-col">
+          <h4>产品</h4>
+          <a href="https://fapiaoxiazi.com/download/">下载</a>
+          <a href="https://fapiaoxiazi.com/merge/">在线合并发票</a>
+          <a href="https://fapiaoxiazi.com/xml/">XML 发票阅读器</a>
+          <a href="https://fapiaoxiazi.com/guide/">使用指南</a>
+          <a href="https://fapiaoxiazi.com/guides/">发票指南</a>
+          <a href="https://fapiaoxiazi.com/changelog/">更新日志</a>
+          <a href="https://fapiaoxiazi.com/about/">关于</a>
+        </div>
+        <div class="footer-old-col">
+          <h4>条款</h4>
+          <a href="https://fapiaoxiazi.com/privacy/">隐私说明</a>
+          <a href="https://fapiaoxiazi.com/terms/">用户协议</a>
+        </div>
+        <div class="footer-old-col">
+          <h4>下载源</h4>
+          <a href="https://gitcode.com/" target="_blank" rel="noopener noreferrer">GitCode</a>
+          <a href="https://github.com/" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://fapiaoxiazi.com" target="_blank" rel="noopener noreferrer">官网</a>
+        </div>
+        <div class="footer-old-col">
+          <h4>友情链接</h4>
+          <a href="https://inv-veri.chinatax.gov.cn/fpcygzfw/national-invoice-check" target="_blank" rel="noopener noreferrer">全国增值税发票查验平台</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const buttons = [...document.querySelectorAll('.demo-switch button')]
+      const setVersion = (version) => {
+        document.body.dataset.footer = version
+        buttons.forEach((button) => button.classList.toggle('is-active', button.dataset.version === version))
+      }
+      buttons.forEach((button) => {
+        button.addEventListener('click', () => setVersion(button.dataset.version))
+      })
+
+      const groups = [...document.querySelectorAll('.footer-new .footer-group')]
+      const query = window.matchMedia('(min-width: 640px)')
+      const sync = () => groups.forEach((group) => { group.open = query.matches })
+      sync()
+      query.addEventListener('change', sync)
+      groups.forEach((group) => {
+        group.querySelector('summary')?.addEventListener('click', (event) => {
+          if (query.matches) event.preventDefault()
+        })
+      })
+    })()
+  </script>
+</body>
+</html>
