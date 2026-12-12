@@ -1,0 +1,162 @@
+---
+import Base from '../../layouts/Base.astro'
+
+const faqs = [
+  {
+    q: 'Are my invoices uploaded to a server?',
+    a: 'No. Merging, OFD conversion, itinerary cropping and XML parsing all run in your browser. Files never leave the device, and reloading the page clears them.',
+    href: '/en/privacy/',
+    label: 'Privacy',
+  },
+  {
+    q: 'Which file formats are supported?',
+    a: 'The online merge tool takes PDF, OFD and images (JPG, PNG). XML e-invoices can be opened in the XML reader; the Windows app also imports ZIP archives.',
+    href: '/en/guides/electronic-invoice-pdf-ofd-xml/',
+    label: 'PDF / OFD / XML',
+  },
+  {
+    q: 'How many files can I add at once?',
+    a: 'Up to 40 files, 30 MB each. Split large batches or use the Windows app for bigger sets.',
+    href: '/en/',
+    label: 'Merge tool',
+  },
+  {
+    q: 'How many invoices fit on one A4 page?',
+    a: 'One to four. Dense invoices work best at 1–2 per page; simple invoices for archiving can use 3, and small fixed-amount tickets fit 4 (a 2×2 grid on landscape A4).',
+    href: '/en/guides/a4-invoice-merge-print/',
+    label: 'A4 merge printing',
+  },
+  {
+    q: 'How do the cut lines work?',
+    a: 'Dashed lines run between bands and across the full sheet. Print at 100% on A4, then cut along the lines. Do not use "fit to page", which shifts every line.',
+    href: '/en/guides/a4-invoice-merge-print/',
+    label: 'A4 merge printing',
+  },
+  {
+    q: 'Can I print only part of a ride itinerary?',
+    a: 'Yes. Open the crop dialog, keep the header and the rows you need, and confirm. The merged file uses the cropped area; the original file is unchanged.',
+    href: '/en/guides/ride-itinerary-crop/',
+    label: 'Itinerary cropping',
+  },
+  {
+    q: 'Why was one invoice skipped?',
+    a: 'The tool compares 20-digit invoice numbers and skips duplicates with a notice. If you really need the same invoice twice, remove the existing entry first.',
+    href: '/en/guides/invoice-duplicate-check/',
+    label: 'Duplicate checks',
+  },
+  {
+    q: 'What is the difference between the web tool and the Windows app?',
+    a: 'The web tool is a quick, install-free merge for printing. The Windows app also collects invoices, checks duplicates, builds reimbursement claims and manages local data.',
+    href: '/en/download/',
+    label: 'Download',
+  },
+  {
+    q: 'Where does the Windows app store data?',
+    a: 'By default under data/, bak/ and config/ in the install directory. Uninstalling removes them, so back up the whole data folder regularly.',
+    href: '/en/guides/local-invoice-data-backup/',
+    label: 'Data and backups',
+  },
+  {
+    q: 'Can I verify an invoice here?',
+    a: 'No. This tool is for layout and reading only. Verify authenticity with the national VAT invoice platform or your tax authority.',
+    href: 'https://inv-veri.chinatax.gov.cn/fpcygzfw/national-invoice-check',
+    label: 'Verification platform',
+  },
+  {
+    q: 'Is it free? Are there ads?',
+    a: 'The online tools are free. The site shows a small number of ads to cover hosting; they do not affect file processing.',
+    href: '/en/about/',
+    label: 'About',
+  },
+  {
+    q: 'How do I report a problem?',
+    a: 'Email dorothywild368@gmail.com with the version, Windows version and steps to reproduce; a screenshot helps.',
+    href: '/contact/',
+    label: 'Contact',
+  },
+]
+
+const siteUrl = 'https://fapiaoxiazi.com'
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'FAQPage',
+      inLanguage: 'en',
+      mainEntity: faqs.map((item) => ({
+        '@type': 'Question',
+        name: item.q,
+        acceptedAnswer: { '@type': 'Answer', text: item.a },
+      })),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteUrl}/en/` },
+        { '@type': 'ListItem', position: 2, name: 'FAQ', item: `${siteUrl}/en/faq/` },
+      ],
+    },
+  ],
+}
+---
+
+<Base
+  locale="en"
+  title="FAQ"
+  description="Common questions about the online merge tool, itinerary cropping, privacy, file formats, data location and the Windows app."
+  jsonLd={jsonLd}
+  zhPath="/faq/"
+>
+  <header class="doc-header">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/en/">Home</a>
+        <span>/</span>
+        <span>FAQ</span>
+      </nav>
+      <h1>FAQ</h1>
+      <p>Privacy, formats, page layout, itinerary cropping and data location. Each answer links to the step-by-step guide.</p>
+    </div>
+  </header>
+
+  <section class="section section-tight">
+    <div class="container faq-list">
+      {faqs.map((item) => (
+        <article class="faq-item">
+          <h2>{item.q}</h2>
+          <p>{item.a}</p>
+          <a class="faq-link" href={item.href}>{item.label}</a>
+        </article>
+      ))}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .faq-list {
+    display: grid;
+    gap: 0;
+    max-width: 860px;
+  }
+  .faq-item {
+    padding: 22px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .faq-item h2 {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .faq-item p {
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.75;
+  }
+  .faq-link {
+    display: inline-block;
+    margin-top: 8px;
+    color: var(--primary);
+    font-size: 13px;
+  }
+</style>

@@ -1,0 +1,204 @@
+---
+import Base from '../../layouts/Base.astro'
+import { getCollection } from 'astro:content'
+import { guideSlug } from '../../i18n/config'
+import { topics, topicBySlug } from '../../data/topics'
+
+export async function getStaticPaths() {
+  return topics.map((topic) => ({ params: { topic: topic.slug }, props: { topic } }))
+}
+
+const { topic } = Astro.props
+const guides = (await getCollection('guides'))
+  .filter((entry) => entry.id.startsWith('zh-cn/') && topic.categories.includes(entry.data.category))
+  .sort((a, b) => a.data.order - b.data.order || a.data.title.localeCompare(b.data.title, 'zh-CN'))
+
+const siteUrl = 'https://fapiaoxiazi.com'
+const pageUrl = `${siteUrl}/topics/${topic.slug}/`
+const siblings = topics.filter((item) => item.slug !== topic.slug)
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'CollectionPage',
+      name: topic.title,
+      description: topic.lead,
+      url: pageUrl,
+      inLanguage: 'zh-CN',
+      hasPart: guides.map((guide) => ({
+        '@type': 'Article',
+        headline: guide.data.title,
+        url: `${siteUrl}/guides/${guideSlug(guide.id)}/`,
+        dateModified: guide.data.updatedAt,
+      })),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: '首页', item: `${siteUrl}/` },
+        { '@type': 'ListItem', position: 2, name: '发票指南', item: `${siteUrl}/guides/` },
+        { '@type': 'ListItem', position: 3, name: topic.title, item: pageUrl },
+      ],
+    },
+  ],
+}
+---
+
+<Base title={`${topic.title} — 发票指南`} description={topic.lead} jsonLd={jsonLd}>
+  <header class="topic-header">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑">
+        <a href="/">首页</a>
+        <span>/</span>
+        <a href="/guides/">发票指南</a>
+        <span>/</span>
+        <span>{topic.title}</span>
+      </nav>
+      <span class="topic-eyebrow">{topic.eyebrow}</span>
+      <h1>{topic.title}</h1>
+      <p class="topic-lead">{topic.lead}</p>
+    </div>
+  </header>
+
+  <section class="topic-body">
+    <div class="container topic-grid">
+      <div class="topic-copy">
+        {topic.intro.map((paragraph) => <p>{paragraph}</p>)}
+
+        <div class="topic-tools">
+          <h2>直接开始</h2>
+          <div class="topic-tool-links">
+            {topic.tools.map((tool) => <a href={tool.href}>{tool.label}</a>)}
+          </div>
+        </div>
+      </div>
+
+      <aside class="topic-side">
+        <h2>本主题的文章</h2>
+        <ul class="topic-list">
+          {guides.map((guide) => (
+            <li>
+              <a href={`/guides/${guideSlug(guide.id)}/`}>{guide.data.title}</a>
+              <span>{guide.data.description}</span>
+            </li>
+          ))}
+        </ul>
+        <div class="topic-siblings">
+          <h2>其他主题</h2>
+          {siblings.map((item) => <a href={`/topics/${item.slug}/`}>{item.title}</a>)}
+        </div>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .topic-header {
+    padding: 72px 0 48px;
+    background:
+      radial-gradient(620px 320px at 88% 8%, rgba(9, 88, 217, 0.07), transparent 70%),
+      var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+  .topic-eyebrow {
+    display: inline-block;
+    margin-top: 18px;
+    color: var(--primary);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+  }
+  .topic-header h1 {
+    max-width: 760px;
+    margin-top: 10px;
+    font-size: clamp(33px, 4.6vw, 52px);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+  .topic-lead {
+    max-width: 720px;
+    margin-top: 16px;
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.75;
+  }
+  .topic-body {
+    padding: 56px 0 96px;
+    background: var(--bg);
+  }
+  .topic-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.65fr);
+    gap: 56px;
+    align-items: start;
+  }
+  .topic-copy p {
+    margin-bottom: 18px;
+    color: var(--text);
+    font-size: 15.5px;
+    line-height: 1.9;
+  }
+  .topic-tools {
+    margin-top: 36px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+  }
+  .topic-tools h2,
+  .topic-side h2 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .topic-tool-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 20px;
+    margin-top: 12px;
+  }
+  .topic-tool-links a {
+    color: var(--primary);
+    font-size: 14px;
+  }
+  .topic-side h2 {
+    margin-bottom: 12px;
+  }
+  .topic-list {
+    display: grid;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--border);
+  }
+  .topic-list li {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .topic-list a {
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .topic-list span {
+    display: block;
+    margin-top: 4px;
+    color: var(--faint);
+    font-size: 12px;
+    line-height: 1.65;
+  }
+  .topic-siblings {
+    margin-top: 32px;
+  }
+  .topic-siblings a {
+    display: block;
+    padding: 4px 0;
+    color: var(--primary);
+    font-size: 13px;
+  }
+  @media (max-width: 900px) {
+    .topic-grid {
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+  }
+</style>

@@ -87,6 +87,7 @@ export const ui = {
       changelog: 'Changelog',
       guide: 'Guides',
       guidesIndex: 'Invoice guides',
+      faq: 'FAQ',
       privacy: 'Privacy',
       terms: 'Terms',
       about: 'About',

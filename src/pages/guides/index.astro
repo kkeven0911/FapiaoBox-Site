@@ -3,12 +3,19 @@ import Base from '../../layouts/Base.astro'
 import GuideIndexBody from '../../components/GuideIndexBody.astro'
 import { getCollection } from 'astro:content'
 import { guideSlug } from '../../i18n/config'
+import { topics } from '../../data/topics'
 
 const guides = (await getCollection('guides'))
   .filter((guide) => guide.id.startsWith('zh-cn/'))
   .sort(
     (a, b) => a.data.order - b.data.order || a.data.title.localeCompare(b.data.title, 'zh-CN'),
   )
+
+const groups = topics.map((topic) => ({
+  title: topic.title,
+  href: `/topics/${topic.slug}/`,
+  guides: guides.filter((guide) => topic.categories.includes(guide.data.category)),
+}))
 
 const siteUrl = 'https://fapiaoxiazi.com'
 const jsonLd = {
@@ -35,6 +42,7 @@ const jsonLd = {
 >
   <GuideIndexBody
     guides={guides}
+    groups={groups}
     locale="zh-CN"
     eyebrow="指南"
     heading="发票与报销，讲清楚"

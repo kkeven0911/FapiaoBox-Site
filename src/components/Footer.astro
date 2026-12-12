@@ -12,7 +12,13 @@ const homeHref = isEn ? '/en/' : '/'
 const groups = isEn
   ? [
       { title: strings.footer.product, links: [{ label: strings.footer.download, href: '/en/download/' }] },
-      { title: strings.footer.guides, links: [{ label: strings.footer.guidesIndex, href: '/en/guides/' }] },
+      {
+        title: strings.footer.guides,
+        links: [
+          { label: strings.footer.guidesIndex, href: '/en/guides/' },
+          { label: strings.footer.faq, href: '/en/faq/' },
+        ],
+      },
       {
         title: strings.footer.legal,
         links: [

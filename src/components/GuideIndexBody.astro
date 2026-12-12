@@ -11,7 +11,9 @@ const {
   note,
   ctaLabel,
   ctaHref,
+  groups,
 } = Astro.props as {
+  groups?: { title: string; href: string; guides: { id: string; data: { title: string; description: string; category: string; updatedAt: string } }[] }[]
   guides: { id: string; data: { title: string; description: string; category: string; updatedAt: string } }[]
   locale: Locale
   eyebrow: string
@@ -32,26 +34,52 @@ const basePath = locale === 'en' ? '/en/guides' : '/guides'
     <h1>{heading}</h1>
     <p>{lead}</p>
     <div class="guide-cats" aria-label={locale === 'en' ? 'Article categories' : '文章分类'}>
-      {categories.map((category) => <span>{category}</span>)}
+      {groups
+        ? groups.map((group) => <a href={group.href}>{group.title}</a>)
+        : categories.map((category) => <span>{category}</span>)}
     </div>
   </div>
 </header>
 
 <section class="guides-body">
   <div class="container">
-    <div class="guide-grid">
-      {guides.map((guide) => (
-        <a class="guide-card" href={`${basePath}/${guideSlug(guide.id)}/`}>
-          <span class="guide-cat">{guide.data.category}</span>
-          <h2>{guide.data.title}</h2>
-          <p>{guide.data.description}</p>
-          <span class="guide-meta">
-            {guide.data.updatedAt}
-            <span aria-hidden="true">→</span>
-          </span>
-        </a>
-      ))}
-    </div>
+    {groups ? (
+      groups.map((group) => (
+        <section class="guide-topic">
+          <div class="guide-topic-head">
+            <h2><a href={group.href}>{group.title}</a></h2>
+            <a class="guide-topic-more" href={group.href}>主题页</a>
+          </div>
+          <div class="guide-grid">
+            {group.guides.map((guide) => (
+              <a class="guide-card" href={`${basePath}/${guideSlug(guide.id)}/`}>
+                <span class="guide-cat">{guide.data.category}</span>
+                <h3>{guide.data.title}</h3>
+                <p>{guide.data.description}</p>
+                <span class="guide-meta">
+                  {guide.data.updatedAt}
+                  <span aria-hidden="true">→</span>
+                </span>
+              </a>
+            ))}
+          </div>
+        </section>
+      ))
+    ) : (
+      <div class="guide-grid">
+        {guides.map((guide) => (
+          <a class="guide-card" href={`${basePath}/${guideSlug(guide.id)}/`}>
+            <span class="guide-cat">{guide.data.category}</span>
+            <h2>{guide.data.title}</h2>
+            <p>{guide.data.description}</p>
+            <span class="guide-meta">
+              {guide.data.updatedAt}
+              <span aria-hidden="true">→</span>
+            </span>
+          </a>
+        ))}
+      </div>
+    )}
 
     <div class="guides-note">
       <p>{note}</p>
@@ -90,13 +118,17 @@ const basePath = locale === 'en' ? '/en/guides' : '/guides'
     gap: 8px;
     margin-top: 22px;
   }
-  .guide-cats span {
+  .guide-cats span,
+  .guide-cats a {
     padding: 4px 10px;
     border: 1px solid var(--border);
     border-radius: 999px;
     background: var(--surface);
     color: var(--faint);
     font-size: 12px;
+  }
+  .guide-cats a {
+    color: var(--primary);
   }
   .guides-body {
     padding: 48px 0 96px;
@@ -106,6 +138,28 @@ const basePath = locale === 'en' ? '/en/guides' : '/guides'
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
+  }
+  .guide-topic {
+    margin-bottom: 48px;
+  }
+  .guide-topic-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .guide-topic-head h2 {
+    font-size: 20px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+  }
+  .guide-topic-head h2 a {
+    color: var(--ink);
+  }
+  .guide-topic-more {
+    color: var(--primary);
+    font-size: 13px;
   }
   .guide-card {
     display: flex;
@@ -132,7 +186,8 @@ const basePath = locale === 'en' ? '/en/guides' : '/guides'
     font-weight: 700;
     letter-spacing: 0.08em;
   }
-  .guide-card h2 {
+  .guide-card h2,
+  .guide-card h3 {
     margin-top: 10px;
     color: var(--ink);
     font-size: 20px;
@@ -178,6 +233,7 @@ const basePath = locale === 'en' ? '/en/guides' : '/guides'
     .guides-header { padding: 48px 0 36px; }
     .guides-body { padding: 32px 0 72px; }
     .guide-grid { grid-template-columns: 1fr; }
-    .guide-card h2 { font-size: 18px; }
+    .guide-card h2,
+  .guide-card h3 { font-size: 18px; }
   }
 </style>
