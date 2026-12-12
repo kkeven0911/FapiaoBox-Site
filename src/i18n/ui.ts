@@ -34,6 +34,8 @@ export const ui = {
       changelog: '更新日志',
       guide: '使用指南',
       guidesIndex: '发票指南',
+      faq: '常见问题',
+      contactPage: '联系我们',
       privacy: '隐私说明',
       terms: '用户协议',
       about: '关于',

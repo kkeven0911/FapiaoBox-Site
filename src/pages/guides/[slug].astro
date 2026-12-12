@@ -14,6 +14,15 @@ export async function getStaticPaths() {
 
 const { entry, slug } = Astro.props
 const { Content, headings } = await render(entry)
+
+const allGuides = (await getCollection('guides')).filter((item) => item.id.startsWith('zh-cn/'))
+const sameCategory = allGuides
+  .filter((item) => item.id !== entry.id && item.data.category === entry.data.category)
+  .sort((a, b) => a.data.order - b.data.order)
+const fallback = allGuides
+  .filter((item) => item.id !== entry.id && item.data.category !== entry.data.category)
+  .sort((a, b) => a.data.order - b.data.order)
+const related = [...sameCategory, ...fallback].slice(0, 3)
 const enPath = EN_GUIDE_SLUGS.has(slug) ? `/en/guides/${slug}/` : undefined
 
 const siteUrl = 'https://fapiaoxiazi.com'
@@ -56,5 +65,61 @@ const jsonLd = {
   enPath={enPath}
 >
   <Content />
+
+  {related.length > 0 && (
+    <aside class="related-guides" aria-label="相关阅读">
+      <h2>相关阅读</h2>
+      <ul>
+        {related.map((item) => (
+          <li>
+            <a href={`/guides/${guideSlug(item.id)}/`}>{item.data.title}</a>
+            <span>{item.data.category}</span>
+          </li>
+        ))}
+      </ul>
+    </aside>
+  )}
+
+  <p class="doc-disclaimer">内容为操作经验整理，不构成财税意见；具体报销口径以所在单位财务制度为准。</p>
   <AdSlot />
 </DocLayout>
+
+<style>
+  .related-guides {
+    margin-top: 40px;
+    padding-top: 22px;
+    border-top: 1px solid var(--border);
+  }
+  .related-guides h2 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .related-guides ul {
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .related-guides li {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 7px 0;
+  }
+  .related-guides a {
+    color: var(--primary);
+    font-size: 14px;
+  }
+  .related-guides span {
+    flex: none;
+    color: var(--faint);
+    font-size: 12px;
+  }
+  .doc-disclaimer {
+    margin-top: 24px;
+    color: var(--faint);
+    font-size: 12px;
+    line-height: 1.7;
+  }
+</style>

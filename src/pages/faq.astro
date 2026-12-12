@@ -1,0 +1,207 @@
+---
+import Base from '../layouts/Base.astro'
+
+const faqs = [
+  {
+    q: '上传的发票会被传到服务器吗？',
+    a: '不会。在线合并、行程单裁剪、OFD 转换、XML 解析都在浏览器本地完成，文件不经过服务器，也不会留下副本。',
+    href: '/privacy/',
+    label: '隐私说明',
+  },
+  {
+    q: '支持哪些文件格式？',
+    a: '在线合并支持 PDF、OFD 和图片（JPG、PNG 等）；XML 数电票请用 XML 阅读器；Windows 版另外支持压缩包批量导入。',
+    href: '/merge/',
+    label: '在线合并',
+  },
+  {
+    q: '一次能加多少文件、单个多大？',
+    a: '在线版最多 40 个文件，单个不超过 30 MB。超过就先拆分，或改用 Windows 版处理。',
+    href: '/merge/',
+    label: '在线合并',
+  },
+  {
+    q: '一页放 1、2、3、4 张怎么选？',
+    a: '票面信息密、需要核对税号和金额，选 1–2 张；以归档为主、票面简单，选 3 张；4 张是横向 A4 的 2×2。打印前一定先看预览。',
+    href: '/guides/a4-invoice-merge-print/',
+    label: 'A4 合并打印',
+  },
+  {
+    q: '裁切线怎么用？打印后要裁开吗？',
+    a: '裁切线在发票之间，打印后沿线裁开，每张票保持独立。财务要求整页提交时不要裁，直接交合并页。',
+    href: '/guides/a4-invoice-merge-print/',
+    label: 'A4 合并打印',
+  },
+  {
+    q: '行程单只想打印一部分，怎么裁？',
+    a: '在发票列表点「裁剪」，拖框只保留行程明细和合计，确认后合并件就按裁后的区域排版；原件不受影响。',
+    href: '/guides/ride-itinerary-crop/',
+    label: '行程单裁剪',
+  },
+  {
+    q: '裁剪框默认选中的区域不准怎么办？',
+    a: '默认框是按“墨迹最集中的一段”猜的，拖边角调整即可；需要整页时把框拉到接近整页再确认，视为不裁。',
+    href: '/guides/ride-itinerary-crop/',
+    label: '行程单裁剪',
+  },
+  {
+    q: '合并后票面变小、格子留白多，正常吗？',
+    a: '正常。票面按等比缩放放进格子，比例不同就会左右或上下留白；想更大就减少每页张数，或先把多余白边裁掉。',
+    href: '/guides/a4-invoice-merge-print/',
+    label: 'A4 合并打印',
+  },
+  {
+    q: '为什么有的发票被自动跳过了？',
+    a: '在线版会按发票号码（20 位）判断重复，同一张票再次添加会提示并跳过；确实要重复打印，先移除原来的那条。',
+    href: '/guides/invoice-duplicate-check/',
+    label: '发票查重',
+  },
+  {
+    q: '下载的 PDF 打开很慢或显示空白？',
+    a: '先换 Chrome 或 Edge 打开；仍异常就重新下载一次。文件较大时首屏加载会慢几秒，属于正常。',
+    href: '/guides/electronic-invoice-pdf-ofd-xml/',
+    label: 'PDF / OFD / XML',
+  },
+  {
+    q: '手机上能用在线合并吗？',
+    a: '页面按电脑屏幕设计，手机操作不方便；发票在手机里时，建议传到电脑再用。',
+    href: '/merge/',
+    label: '在线合并',
+  },
+  {
+    q: '在线版和 Windows 版有什么区别？',
+    a: '在线版免安装，适合临时合并打印；Windows 版能收票、查重、归集成报销单、管理数据，适合长期使用。',
+    href: '/download/',
+    label: '下载',
+  },
+  {
+    q: 'OFD 一直转圈或提示打不开？',
+    a: '多为渲染组件（约 13 MB）首次下载失败，检查网络后重试；加密 OFD 暂不支持，可先用税务工具转成 PDF。',
+    href: '/guides/electronic-invoice-pdf-ofd-xml/',
+    label: 'PDF / OFD / XML',
+  },
+  {
+    q: '数电票的 PDF 和 OFD 有什么区别？',
+    a: '内容相同，版式不同。打印用 PDF 最省事；归档按单位要求保留 OFD 或 XML 原件。',
+    href: '/guides/electronic-invoice-pdf-ofd-xml/',
+    label: 'PDF / OFD / XML',
+  },
+  {
+    q: '能在这里验发票真伪吗？',
+    a: '不能。这里只做排版和阅读，真伪请走全国增值税发票查验平台或电子税务局。',
+    href: 'https://inv-veri.chinatax.gov.cn/fpcygzfw/national-invoice-check',
+    label: '查验平台',
+  },
+  {
+    q: '发票抬头或税号填错了怎么办？',
+    a: '能重开就联系销售方重开；不能重开的按单位财务流程处理。收票后先核对抬头和税号，比月底退回再补省事。',
+    href: '/guides/invoice-title-tax-id/',
+    label: '抬头与税号',
+  },
+  {
+    q: '数据存在哪里？卸载会删掉吗？',
+    a: 'Windows 版默认存在安装目录下的 data/、bak/、config/，卸载会一起删除；重要数据请定期整目录备份。',
+    href: '/guides/local-invoice-data-backup/',
+    label: '数据与备份',
+  },
+  {
+    q: '邮箱收票要填登录密码还是授权码？',
+    a: '填客户端授权码，不是网页登录密码。在邮箱网页版的设置里开启 IMAP 后生成授权码。',
+    href: '/guides/email-invoice-fetch-setup/',
+    label: '邮箱收票',
+  },
+  {
+    q: '收费吗？有广告吗？',
+    a: '在线工具免费使用；站点展示少量广告维持服务器成本，不影响文件处理。',
+    href: '/about/',
+    label: '关于',
+  },
+  {
+    q: '发现问题怎么反馈？',
+    a: '发邮件到 dorothywild368@gmail.com，写明版本号、Windows 版本和复现步骤，有截图更好。',
+    href: '/contact/',
+    label: '联系我们',
+  },
+]
+
+const siteUrl = 'https://fapiaoxiazi.com'
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'FAQPage',
+      mainEntity: faqs.map((item) => ({
+        '@type': 'Question',
+        name: item.q,
+        acceptedAnswer: { '@type': 'Answer', text: item.a },
+      })),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: '首页', item: `${siteUrl}/` },
+        { '@type': 'ListItem', position: 2, name: '常见问题', item: `${siteUrl}/faq/` },
+      ],
+    },
+  ],
+}
+---
+
+<Base
+  title="常见问题"
+  description="发票匣子在线合并、行程单裁剪、OFD 转换、文件隐私、数据位置和 Windows 版的常见问题解答。"
+  jsonLd={jsonLd}
+>
+  <header class="doc-header">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑">
+        <a href="/">首页</a>
+        <span>/</span>
+        <span>常见问题</span>
+      </nav>
+      <h1>常见问题</h1>
+      <p>文件隐私、格式支持、合并排版、行程单裁剪和数据位置，这里先给结论；需要步骤的，点链接看指南。</p>
+    </div>
+  </header>
+
+  <section class="section section-tight">
+    <div class="container faq-list">
+      {faqs.map((item) => (
+        <article class="faq-item">
+          <h2>{item.q}</h2>
+          <p>{item.a}</p>
+          <a class="faq-link" href={item.href}>{item.label}</a>
+        </article>
+      ))}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .faq-list {
+    display: grid;
+    gap: 0;
+    max-width: 860px;
+  }
+  .faq-item {
+    padding: 22px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .faq-item h2 {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .faq-item p {
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.75;
+  }
+  .faq-link {
+    display: inline-block;
+    margin-top: 8px;
+    color: var(--primary);
+    font-size: 13px;
+  }
+</style>

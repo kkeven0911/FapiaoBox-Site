@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro'
+---
+
+<Base
+  title="联系我们"
+  description="发票匣子的联系邮箱、响应时间，以及反馈问题时需要附上的信息。"
+>
+  <header class="doc-header">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑">
+        <a href="/">首页</a>
+        <span>/</span>
+        <span>联系我们</span>
+      </nav>
+      <h1>联系我们</h1>
+      <p>安装、数据、功能建议和隐私问题都走邮件；一般 1–3 个工作日内回复。</p>
+    </div>
+  </header>
+
+  <section class="section section-tight">
+    <div class="container about-grid">
+      <div class="about-card">
+        <h2>邮箱</h2>
+        <p>
+          <a href="mailto:dorothywild368@gmail.com" style="color:var(--primary)">dorothywild368@gmail.com</a>
+        </p>
+        <p>只受理与本工具相关的问题。邮件请写清版本号（关于页可见）、Windows 版本，以及能复现问题的步骤；有截图更快。</p>
+      </div>
+
+      <div class="about-card">
+        <h2>先看看这些</h2>
+        <p>
+          <a href="/faq/" style="color:var(--primary)">常见问题</a> ·
+          <a href="/guides/" style="color:var(--primary)">发票指南</a> ·
+          <a href="/privacy/" style="color:var(--primary)">隐私说明</a>
+        </p>
+        <p>大部分安装失败、OFD 打不开、抬头填错的问题，在常见问题和指南里已经有处理步骤。</p>
+      </div>
+    </div>
+  </section>
+</Base>

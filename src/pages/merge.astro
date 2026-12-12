@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro'
 import Logo from '../components/Logo.astro'
 import Icon from '../components/Icon.astro'
+import Footer from '../components/Footer.astro'
 import '../features/merge/merge.css'
 ---
 
@@ -258,7 +259,87 @@ import '../features/merge/merge.css'
       <button type="button" class="fav-done" id="favDone">确定</button>
     </div>
   </dialog>
+
+  <section class="tool-about">
+    <div class="tool-about-inner">
+      <h2>在线合并发票</h2>
+      <p>
+        把多张发票 PDF、OFD 或图片排到同一张 A4 上，每页 1–4 张，带裁切线，生成可直接打印的 PDF。
+        适合月底集中报销、临时补打、把散在邮箱和聊天里的票整理成一份交财务。
+      </p>
+
+      <h3>怎么用</h3>
+      <ol>
+        <li>添加发票文件，支持 PDF、OFD 和图片，单个不超过 30 MB，最多 40 个。</li>
+        <li>选择每页张数。票面信息密选 1–2 张；以归档为主选 3 张；4 张是横向 A4 的 2×2。</li>
+        <li>需要只打印行程单的一部分，点列表里的「裁剪」框选明细，确认后按裁后区域排版。</li>
+        <li>在预览里逐页核对号码、金额和裁切线，再下载 PDF。</li>
+      </ol>
+
+      <h3>排版规则</h3>
+      <p>
+        上下不留边距，纸高按每页张数严格等分（3 张一页的切线在 99 mm 和 198 mm）；票面在格内等比居中，
+        左右各留 4 mm 打印安全边距，避免打印机不可打印区裁到票面。
+      </p>
+
+      <h3>文件与隐私</h3>
+      <p>
+        合并、OFD 转换、行程单裁剪全部在浏览器本地完成，文件不会上传服务器，刷新页面即清空。
+        下载的 PDF 也不会带水印或额外标记。
+      </p>
+
+      <p class="tool-about-links">
+        <a href="/guides/a4-invoice-merge-print/">A4 合并打印指南</a>
+        <a href="/guides/ride-itinerary-crop/">行程单裁剪</a>
+        <a href="/faq/">常见问题</a>
+        <a href="/contact/">联系我们</a>
+      </p>
+    </div>
+  </section>
+  <Footer />
 </Base>
+
+<style>
+  .tool-about {
+    padding: 48px 0 24px;
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+  }
+  .tool-about-inner {
+    width: min(860px, calc(100% - 40px));
+    margin: 0 auto;
+  }
+  .tool-about h2 {
+    margin: 0 0 12px;
+    font-size: 22px;
+    color: var(--ink);
+  }
+  .tool-about h3 {
+    margin: 26px 0 8px;
+    font-size: 15px;
+    color: var(--ink);
+  }
+  .tool-about p,
+  .tool-about li {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.8;
+  }
+  .tool-about ol {
+    margin: 8px 0 0;
+    padding-left: 20px;
+  }
+  .tool-about-links {
+    margin-top: 28px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+  }
+  .tool-about-links a {
+    color: var(--primary);
+    font-size: 13px;
+  }
+</style>
 
 <script>
   import '../features/merge/index.js'
