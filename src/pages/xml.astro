@@ -123,6 +123,7 @@ const jsonLd = {
         <div class="rail-actions">
           <button type="button" class="sheet-btn sheet-btn-primary" id="downloadPdf" disabled>下载 PDF</button>
           <button type="button" class="sheet-btn" id="downloadCurrent" hidden>下载当前发票 PDF</button>
+          <button type="button" class="sheet-btn" id="downloadImage" disabled>下载图片</button>
           <button type="button" class="sheet-btn" id="exportXlsx" disabled>导出表格</button>
         </div>
       </aside>
@@ -246,7 +247,7 @@ const jsonLd = {
         </li>
         <li>
           <strong>导出</strong>
-          <p>下载 PDF 打印，或导出含「发票汇总」「发票明细」两张工作表的 Excel。</p>
+          <p>下载 PDF 打印、导出 PNG 图片，或导出含「发票汇总」「发票明细」两张工作表的 Excel。</p>
         </li>
       </ol>
       <p class="guide-note">解析在本机浏览器完成，文件不上传服务器。XML 是归档原件，导出的 PDF 只是数据票面。</p>
@@ -265,7 +266,7 @@ const jsonLd = {
         </article>
         <article>
           <h2>带得走</h2>
-          <p>下载 A4 横向 PDF 打印；导出 Excel 的「发票汇总」「发票明细」两张表，号码和税号保持文本。</p>
+          <p>下载 A4 横向 PDF 或 PNG 图片；导出 Excel 的「发票汇总」「发票明细」两张表，号码和税号保持文本。</p>
         </article>
         <article>
           <h2>对得上</h2>

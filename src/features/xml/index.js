@@ -23,6 +23,7 @@ if (!fileList) {
   const errorRetry = $('errorRetry')
   const downloadPdf = $('downloadPdf')
   const downloadCurrent = $('downloadCurrent')
+  const downloadImage = $('downloadImage')
   const exportXlsx = $('exportXlsx')
   const statCount = $('statCount')
   const statTotal = $('statTotal')
@@ -111,6 +112,9 @@ if (!fileList) {
     downloadPdf.disabled = valid.length === 0 || busyState
     downloadCurrent.hidden = valid.length <= 1
     downloadCurrent.disabled = !canCurrent || busyState
+    downloadImage.hidden = valid.length === 0
+    downloadImage.textContent = valid.length > 1 ? '下载当前发票图片' : '下载图片'
+    downloadImage.disabled = !canCurrent || busyState
     exportXlsx.disabled = valid.length === 0 || busyState
     clearBtn.disabled = state.entries.length === 0 || busyState
   }
@@ -526,6 +530,34 @@ if (!fileList) {
     }
   }
 
+  async function exportImage() {
+    const current = selectedEntry()
+    if (!current?.invoice) {
+      showNotice('先选择一张发票。', 3000)
+      return
+    }
+
+    setBusy(true, '正在生成图片…')
+    try {
+      const { createInvoiceImage } = await import('./image.js')
+      const result = await createInvoiceImage([current.invoice])
+      downloadBlob(result.blob, `XML发票_${current.invoice.invoiceNo || '未命名'}.png`)
+      if (result.warnings.length) {
+        showNotice(
+          `有 ${result.warnings.length} 个字符字体不支持，已在图片中用「□」代替：${result.warnings.join(' ')}`,
+          7000,
+        )
+      } else {
+        showNotice('图片已生成。', 2600)
+      }
+    } catch (error) {
+      console.error(error)
+      showNotice(`图片生成失败：${error?.message || error}`, 7000)
+    } finally {
+      setBusy(false)
+    }
+  }
+
   async function exportWorkbook() {
     const valid = validEntries()
     if (!valid.length) return
@@ -567,6 +599,7 @@ if (!fileList) {
 
   downloadPdf.addEventListener('click', () => exportPdf(true))
   downloadCurrent.addEventListener('click', () => exportPdf(false))
+  downloadImage.addEventListener('click', exportImage)
   exportXlsx.addEventListener('click', exportWorkbook)
 
   for (const tab of tabs) {
