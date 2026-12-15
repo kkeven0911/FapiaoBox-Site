@@ -265,7 +265,8 @@ export function renderFace(invoice) {
 
   sheet.append(head, partyTable(invoice), itemsTable(invoice), sums(invoice), remarkTable(invoice))
 
-  const drawer = el('div', 'face-drawer', `开票人：${valueOrDash(invoice.other.drawer)}`)
+  const drawer = el('div', 'face-drawer')
+  drawer.append(el('span', 'face-key', '开票人：'), document.createTextNode(valueOrDash(invoice.other.drawer)))
   sheet.append(drawer)
 
   const extras = extrasBlock(invoice)

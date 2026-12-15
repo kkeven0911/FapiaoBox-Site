@@ -14,7 +14,7 @@ const MARGIN = 30
 const BOTTOM = PAGE_H - 58
 const ITEMS_MIN_BOTTOM = 290
 
-const INK = '#6b1a16'
+const INK = '#1d1d1f'
 const TITLE = '#a8071a'
 const LINE = '#b42318'
 const LINE_SOFT = '#d9a3a0'
@@ -353,16 +353,16 @@ function drawSums(doc, invoice, warnings, y) {
 
   rect(doc, x0, top, x1 - x0, sumRow)
   setFont(doc, 9)
-  doc.fillColor(INK).text('合计', x0 + 6, top + 8, { lineBreak: false })
+  doc.fillColor(TITLE).text('合计', x0 + 6, top + 8, { lineBreak: false })
 
   const amountX = x0 + widths.slice(0, 5).reduce((sum, value) => sum + value, 0)
   const taxX = x0 + widths.slice(0, 7).reduce((sum, value) => sum + value, 0)
-  doc.fillColor(TITLE).text(`¥${money(invoice.totals.amount)}`, amountX, top + 8, {
+  doc.fillColor(INK).text(`¥${money(invoice.totals.amount)}`, amountX, top + 8, {
     width: widths[5] - 4,
     align: 'right',
     lineBreak: false,
   })
-  doc.fillColor(TITLE).text(`¥${money(invoice.totals.tax)}`, taxX, top + 8, {
+  doc.fillColor(INK).text(`¥${money(invoice.totals.tax)}`, taxX, top + 8, {
     width: widths[7] - 4,
     align: 'right',
     lineBreak: false,
@@ -380,7 +380,7 @@ function drawSums(doc, invoice, warnings, y) {
     lineBreak: false,
   })
   setFont(doc, 9.2)
-  doc.fillColor(TITLE).text(`（小写）¥${money(invoice.totals.total)}`, x1 - 156, upperY + 7, {
+  doc.fillColor(INK).text(`（小写）¥${money(invoice.totals.total)}`, x1 - 156, upperY + 7, {
     width: 150,
     align: 'right',
     lineBreak: false,
@@ -417,7 +417,9 @@ function drawDrawer(doc, invoice, warnings, y) {
   const x0 = MARGIN
   const top = y + 18 > BOTTOM ? ensureSpace(doc, invoice, warnings, y, 18) : y
   setFont(doc, 9)
-  doc.fillColor(TITLE).text(`开票人：${clean(invoice.other.drawer || '—', warnings)}`, x0, top + 6, {
+  const label = '开票人：'
+  doc.fillColor(TITLE).text(label, x0, top + 6, { lineBreak: false })
+  doc.fillColor(INK).text(clean(invoice.other.drawer || '—', warnings), x0 + doc.widthOfString(label), top + 6, {
     lineBreak: false,
   })
   return top + 18
@@ -451,7 +453,7 @@ function drawExtras(doc, invoice, warnings, y) {
   )
   const top = ensureSpace(doc, invoice, warnings, y + 4, height)
   let cursor = top
-  doc.fillColor(WEAK)
+  doc.fillColor(INK)
   for (const row of rows) {
     doc.text(clean(row, warnings), MARGIN, cursor, {
       width: PAGE_W - MARGIN * 2,

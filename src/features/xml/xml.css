@@ -492,7 +492,7 @@
   box-shadow: 0 10px 30px rgba(16, 24, 40, 0.14);
   display: flex;
   flex-direction: column;
-  color: #6b1a16;
+  color: #1d1d1f;
   font-family: "SimSun", "Songti SC", "STSong", "Noto Serif SC", serif;
   font-size: 8.6pt;
   line-height: 1.45;
@@ -500,7 +500,7 @@
   --face-red: #a8071a;
   --face-line: #b42318;
   --face-line-soft: #d9a3a0;
-  --face-ink: #6b1a16;
+  --face-ink: #1d1d1f;
 }
 
 .face-head {
@@ -634,7 +634,8 @@
   color: var(--face-ink);
   font-size: 9pt;
 }
-.face-sum-label {
+.face-sum-row .face-sum-label {
+  color: var(--face-red);
   text-align: left;
 }
 
@@ -653,7 +654,7 @@
   font-size: 9pt;
   vertical-align: middle;
 }
-.face-upper-label {
+.face-upper-table .face-upper-label {
   width: 22%;
   border-right: 0.4pt solid var(--face-line-soft);
   color: var(--face-red);
@@ -700,7 +701,7 @@
 
 .face-drawer {
   margin-top: 8pt;
-  color: var(--face-red);
+  color: var(--face-ink);
   font-size: 9pt;
 }
 
