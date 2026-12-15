@@ -29,7 +29,6 @@ if (!fileList) {
   const statPending = $('statPending')
   const stageTitle = $('stageTitle')
   const stageHint = $('stageHint')
-  const paperTag = $('paperTag')
   const stageBody = $('stageBody')
   const emptyView = $('empty')
   const errorView = $('errorView')
@@ -256,7 +255,6 @@ if (!fileList) {
       emptyView.hidden = false
       stageTitle.textContent = '等待添加 XML 文件'
       stageHint.textContent = '添加后自动显示票面'
-      paperTag.hidden = true
       setTabsEnabled(false)
       lastRenderKey = ''
       return
@@ -268,7 +266,6 @@ if (!fileList) {
       showError(entry.error)
       stageTitle.textContent = entry.fileName
       stageHint.textContent = shortError(entry.error)
-      paperTag.hidden = true
       setTabsEnabled(false)
       lastRenderKey = ''
       return
@@ -281,14 +278,12 @@ if (!fileList) {
     stageTitle.textContent = invoice.invoiceNo || entry.fileName
     stageHint.textContent = [
       invoice.type.label,
-      `${invoice.items.length} 项`,
       invoice.checks.status === 'mismatch'
         ? '金额有差异'
         : invoice.checks.status === 'incomplete'
           ? '字段缺失'
           : '',
     ].filter(Boolean).join(' · ')
-    paperTag.hidden = state.view !== 'face'
     setTabsEnabled(true)
 
     if (state.view === 'face') {

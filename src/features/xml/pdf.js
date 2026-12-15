@@ -152,15 +152,23 @@ function drawHeader(doc, invoice, warnings, continuation = false) {
   })
 
   setFont(doc, 9.4)
-  doc.fillColor(INK).text(`发票号码：${clean(invoice.invoiceNo, warnings)}`, x1 - 300, 14, {
-    width: 300,
-    align: 'right',
+  const invoiceNoText = `发票号码：${clean(invoice.invoiceNo, warnings)}`
+  const invoiceNoWidth = doc.widthOfString(invoiceNoText)
+  setFont(doc, 8.8)
+  const dateText = `开票日期：${clean(invoice.date, warnings)}`
+  const metaWidth = Math.max(invoiceNoWidth, doc.widthOfString(dateText)) + 4
+  const metaX = x1 - metaWidth
+
+  setFont(doc, 9.4)
+  doc.fillColor(INK).text(invoiceNoText, metaX, 14, {
+    width: metaWidth,
+    align: 'left',
     lineBreak: false,
   })
   setFont(doc, 8.8)
-  doc.fillColor(INK).text(`开票日期：${clean(invoice.date, warnings)}`, x1 - 300, 30, {
-    width: 300,
-    align: 'right',
+  doc.fillColor(INK).text(dateText, metaX, 30, {
+    width: metaWidth,
+    align: 'left',
     lineBreak: false,
   })
 

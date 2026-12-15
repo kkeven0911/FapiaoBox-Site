@@ -294,19 +294,6 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.paper-tag {
-  padding: 2px 7px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  color: var(--muted);
-  font-size: 10.5px;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-}
-.paper-tag[hidden] {
-  display: none;
-}
 .stage-tools {
   display: flex;
   align-items: center;
@@ -538,7 +525,7 @@
   color: var(--face-ink);
   font-size: 8.6pt;
   line-height: 1.6;
-  text-align: right;
+  text-align: left;
 }
 .face-no-main {
   font-size: 9.4pt;
@@ -1347,8 +1334,7 @@
 
 /* 响应式：桌面窄屏先缩栏，再到平板/手机堆叠 */
 @media (max-width: 1320px) {
-  .stage-title #stageHint,
-  .paper-tag {
+  .stage-title #stageHint {
     display: none;
   }
 }
