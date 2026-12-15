@@ -523,12 +523,9 @@
   top: 0;
   right: 0;
   color: var(--face-ink);
-  font-size: 8.6pt;
+  font-size: 9pt;
   line-height: 1.6;
   text-align: left;
-}
-.face-no-main {
-  font-size: 9.4pt;
 }
 
 .face-party {
