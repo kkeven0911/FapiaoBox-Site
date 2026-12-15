@@ -257,10 +257,17 @@ export function renderFace(invoice) {
   head.append(el('h2', 'face-title', faceTitle(invoice)))
 
   const number = el('div', 'face-number')
-  number.append(
-    el('div', 'face-no-main', `发票号码：${valueOrDash(invoice.invoiceNo)}`),
-    el('div', null, `开票日期：${valueOrDash(invoice.date)}`),
+  const invoiceNoLine = el('div', 'face-no-main')
+  invoiceNoLine.append(
+    el('span', 'face-key', '发票号码：'),
+    document.createTextNode(valueOrDash(invoice.invoiceNo)),
   )
+  const dateLine = el('div')
+  dateLine.append(
+    el('span', 'face-key', '开票日期：'),
+    document.createTextNode(valueOrDash(invoice.date)),
+  )
+  number.append(invoiceNoLine, dateLine)
   head.append(number)
 
   sheet.append(head, partyTable(invoice), itemsTable(invoice), sums(invoice), remarkTable(invoice))

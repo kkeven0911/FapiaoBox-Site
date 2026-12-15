@@ -529,10 +529,6 @@
   line-height: 1.6;
   text-align: left;
 }
-.face-number .face-no-main,
-.face-number .face-key {
-  color: var(--face-ink);
-}
 
 .face-party {
   width: 100%;

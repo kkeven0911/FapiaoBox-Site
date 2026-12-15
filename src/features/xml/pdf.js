@@ -152,21 +152,22 @@ function drawHeader(doc, invoice, warnings, continuation = false) {
   })
 
   setFont(doc, 9)
-  const invoiceNoText = `发票号码：${clean(invoice.invoiceNo, warnings)}`
-  const dateText = `开票日期：${clean(invoice.date, warnings)}`
-  const metaWidth = Math.max(doc.widthOfString(invoiceNoText), doc.widthOfString(dateText)) + 4
+  const invoiceNoLabel = '发票号码：'
+  const invoiceNoValue = clean(invoice.invoiceNo, warnings)
+  const dateLabel = '开票日期：'
+  const dateValue = clean(invoice.date, warnings)
+  const invoiceNoLabelWidth = doc.widthOfString(invoiceNoLabel)
+  const dateLabelWidth = doc.widthOfString(dateLabel)
+  const metaWidth = Math.max(
+    invoiceNoLabelWidth + doc.widthOfString(invoiceNoValue),
+    dateLabelWidth + doc.widthOfString(dateValue),
+  ) + 4
   const metaX = x1 - metaWidth
 
-  doc.fillColor(INK).text(invoiceNoText, metaX, 14, {
-    width: metaWidth,
-    align: 'left',
-    lineBreak: false,
-  })
-  doc.fillColor(INK).text(dateText, metaX, 30, {
-    width: metaWidth,
-    align: 'left',
-    lineBreak: false,
-  })
+  doc.fillColor(TITLE).text(invoiceNoLabel, metaX, 14, { lineBreak: false })
+  doc.fillColor(INK).text(invoiceNoValue, metaX + invoiceNoLabelWidth, 14, { lineBreak: false })
+  doc.fillColor(TITLE).text(dateLabel, metaX, 30, { lineBreak: false })
+  doc.fillColor(INK).text(dateValue, metaX + dateLabelWidth, 30, { lineBreak: false })
 
   return 66
 }
