@@ -950,6 +950,12 @@
   color: var(--primary);
   text-align: center;
 }
+.foot-copyright {
+  justify-self: start;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
 .foot-legal {
   justify-self: end;
   color: var(--primary);

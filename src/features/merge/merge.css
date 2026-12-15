@@ -1167,6 +1167,12 @@
     color: var(--primary);
     text-align: center;
   }
+  .foot-copyright {
+    justify-self: start;
+    color: var(--faint);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
 
   @media (max-width: 1120px) {
     .appbody {
