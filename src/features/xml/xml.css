@@ -763,10 +763,20 @@
   color: var(--ink);
 }
 /* 原件视图 */
+.panel-view {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  justify-content: center;
+  align-items: flex-start;
+}
+.panel-view[hidden] {
+  display: none;
+}
 .raw-view {
-  width: 100%;
-  max-width: 980px;
-  margin: 0 auto;
+  width: fit-content;
+  max-width: min(980px, 100%);
+  margin: 0;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--surface);
