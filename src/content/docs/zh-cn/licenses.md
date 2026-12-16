@@ -3,7 +3,6 @@ title: "第三方开源许可"
 description: "随发票匣子分发的第三方组件与标准许可证文本。"
 updatedAt: "2026-12-16"
 ---
-
 **Version:** 2.1 (English license texts)  
 **Updated:** December 16, 2026  
 **Applies to:** FapiaoBox for Windows (installer and portable editions)
