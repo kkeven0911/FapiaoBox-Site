@@ -4,6 +4,7 @@ import Logo from '../components/Logo.astro'
 import Icon from '../components/Icon.astro'
 import Footer from '../components/Footer.astro'
 import '../features/merge/merge.css'
+import '../features/tour/tour.css'
 ---
 
 <Base
@@ -91,7 +92,7 @@ import '../features/merge/merge.css'
             </div>
           </section>
 
-          <section class="block">
+          <section class="block" id="mergeConfig">
             <h2>发票合并配置</h2>
             <label class="cfg-row">
               <span>显示发票虚线分隔线</span>
@@ -182,7 +183,12 @@ import '../features/merge/merge.css'
   <input id="file" type="file" accept=".pdf,.ofd,application/pdf,application/ofd,image/*" multiple hidden />
 
   <div class="per-tip" id="perTip" hidden aria-hidden="true">
-    <div class="per-tip-sheet" id="perTipSheet" data-per="3"><i></i><i></i><i></i><i></i></div>
+    <div class="per-tip-sheet" id="perTipSheet" data-per="3">
+      <i data-label="发票一"><b></b><b></b><u>票</u><em>¥128.00</em></i>
+      <i data-label="发票二"><b></b><b></b><u>票</u><em>¥356.50</em></i>
+      <i data-label="发票三"><b></b><b></b><u>票</u><em>¥89.90</em></i>
+      <i data-label="发票四"><b></b><b></b><u>票</u><em>¥1,280.00</em></i>
+    </div>
   </div>
 
   <dialog class="dup-dialog" id="dupDialog">
@@ -215,20 +221,22 @@ import '../features/merge/merge.css'
     </div>
   </dialog>
 
-  <dialog class="guide-dialog" id="guideDialog" tabindex="-1" aria-label="在线合并发票使用指南">
-    <div class="guide-head">
-      <strong>使用指南</strong>
-      <button type="button" class="guide-close" id="guideClose" aria-label="关闭使用指南">×</button>
+  <div class="merge-tour" id="mergeTour" hidden>
+    <div class="tour-blocker" aria-hidden="true"></div>
+    <div class="tour-hole" id="tourHole" aria-hidden="true"></div>
+    <div class="tour-card" id="tourCard" role="dialog" aria-modal="true" aria-labelledby="tourTitle" tabindex="-1">
+      <div class="tour-meta">
+        <span class="tour-step" id="tourStep">1 / 5</span>
+        <button type="button" class="tour-skip" id="tourSkip">跳过</button>
+      </div>
+      <h2 class="tour-title" id="tourTitle"></h2>
+      <p class="tour-desc" id="tourDesc"></p>
+      <div class="tour-actions">
+        <button type="button" class="tour-prev" id="tourPrev">上一步</button>
+        <button type="button" class="tour-next" id="tourNext">下一步</button>
+      </div>
     </div>
-    <div class="guide-scroll">
-      <img
-        src="/merge-guide-v2.png"
-        width="2100"
-        height="1230"
-        alt="在线合并发票操作总览：① 添加发票 ② 行程单裁剪 ③ 选择每页张数 ④ 发票合并配置 ⑤ 预览核对 ⑥ 下载"
-      />
-    </div>
-  </dialog>
+  </div>
 
   <dialog class="fav-dialog" id="favDialog" tabindex="-1" aria-label="收藏本站">
     <div class="fav-head">

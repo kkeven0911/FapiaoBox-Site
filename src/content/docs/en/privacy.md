@@ -1,10 +1,10 @@
 ---
 title: "Privacy Notice"
 description: "How FapiaoBox handles invoices, mailboxes and local data on this website and in the Windows app."
-updatedAt: "2026-12-11"
+updatedAt: "2026-12-16"
 ---
-**Version:** 1.1 (English reference translation)  
-**Effective date:** 11 December 2026  
+**Version:** 1.2 (English reference translation)  
+**Effective date:** 16 December 2026  
 **Applies to:** the FapiaoBox website and the FapiaoBox Windows desktop app  
 **Operator:** FapiaoBox@Dengmeng  
 **Privacy contact:** dorothywild368@gmail.com
@@ -22,6 +22,7 @@ The app connects to the internet only when you use a feature that needs it, and 
 3. **External links and printing** — hands a link to your default browser or a file to the system print service.
 4. **Update checks** — reads public release metadata from GitCode or GitHub; an installer is downloaded only when you choose to update.
 5. **Trip weather (optional)** — sends the selected city's coordinates to 7timer.info; no invoice, project or account data is sent.
+6. **Cloud sync (optional)** — writes encrypted invoices, claims, trips, invoice titles and original files to a third-party storage service you choose; the developer is not involved in the transfer and cannot decrypt it.
 
 The startup password or gesture protects access to the app, not the invoice files on disk. Data security ultimately depends on your Windows account permissions and disk encryption.
 
@@ -31,11 +32,11 @@ The website is a product introduction and download page. It has no account syste
 
 - **Online invoice merge** runs in the browser. Files are not uploaded to this site or a third party; closing the page releases them from memory, and the merged result exists only on your computer.
 - The merge page records an anonymous count of successful merges for the counter shown on the page. It does not record files, invoice content or accounts. IP and browser identifiers participate only as a daily hash for hourly anti-abuse checks; the raw address is not retained.
-- **XML invoice reader** parses and exports in the browser. The XML is not uploaded; layout, PDF and spreadsheet generation happen locally. Rendering a PDF downloads a Chinese font from Cloudflare R2; that request contains no invoice content.
+- **XML invoice reader** parses and exports in the browser. The XML is not uploaded; layout, PDF and spreadsheet generation happen locally.
 - **Google AdSense** may set advertising cookies; see “Ads and cookies” below.
 - The hosting provider may log IP address, User-Agent and request time for security and abuse prevention, subject to its own retention policy.
-- **Downloads** are served by Cloudflare R2. GitCode and GitHub are mirrors; visiting them is subject to their privacy policies.
-- **Language preference.** If you switch language, the site stores `fapiao-locale` in a cookie for up to one year so the choice is remembered. On a first visit to the root path `/`, the site may use Cloudflare's country code to recommend Chinese or English; the redirect applies only to `/`, skips search-engine crawlers, and can be overridden by the cookie or a `?lang=` parameter. The cookie is functional and is not used for tracking.
+- **Downloads** are served by a third-party download service. GitCode and GitHub are mirrors; visiting them is subject to their privacy policies.
+- **Language preference.** If you switch language, the site stores a language-preference cookie so the choice is remembered. The cookie is functional and is not used for tracking.
 - **Contact:** [dorothywild368@gmail.com](mailto:dorothywild368@gmail.com).
 
 ## Ads and cookies
@@ -52,18 +53,26 @@ Besides the advertising cookies and the language cookie described above, the sit
 
 The app processes the invoice files you import, the fields parsed from them, the claims you create, the invoice titles and crop templates you save, the mailbox accounts you add, and the logs, notifications and backups it produces.
 
-Invoice files and the database live in the data directory under the install folder by default. Mailbox authorisation codes are encrypted with AES-256-GCM. The encryption key is stored in the same data directory (`system/app-secret`), so anyone who can read the whole directory may also obtain the key; protect the directory accordingly.
+Invoice files and data files live in the data directory under the install folder by default. Mailbox credentials are encrypted, but the encryption key is stored in the same data directory, so anyone who can read the whole directory may also obtain the key; protect the directory accordingly.
+
+### Optional cloud sync
+
+If you configure a third-party storage service and create or join a sync space, the app handles the storage name, address, account and remote directory; the storage password is encrypted on this computer.
+
+Synced business data and original files are encrypted before upload, so the storage provider cannot read the plaintext. The recovery code is shown once when the space is created and is the only credential for decrypting on another device. If it is lost and no device remains available, the remote data cannot be decrypted, and the developer cannot recover it.
+
+Disconnecting sync stops the connection and clears the local sync state. It does not delete invoices, claims, trips or original files on this computer, and it does not delete existing remote data. Delete the remote directory in your storage service if you want to remove the cloud copy. The storage provider can see the account, request times, file counts and encrypted sizes, but not the plaintext invoice or business data.
 
 ### What the app does not do
 
-The current version does not require an account, does not upload invoices to a developer server, does not use cloud OCR or cloud parsing, and does not include advertising, analytics, crash-reporting or social-sharing SDKs. It does not collect contacts, messages, precise location, clipboard content or biometric data.
+The current version does not require an account, does not upload invoices to a developer server, does not use cloud OCR or cloud parsing, and does not include advertising, analytics, crash-reporting or social-sharing SDKs. Optional cloud sync sends only encrypted data to storage you choose. It does not collect contacts, messages, precise location, clipboard content or biometric data.
 
 ### Retention
 
 - Invoices, claims, titles and templates remain until you delete them or the data directory.
 - Deleted invoices go to the invoice recycle bin for 30 days by default (configurable from 1 to 365 days). Claims are deleted permanently and do not enter the recycle bin.
 - Upload staging files are cleaned up after 24 hours.
-- Backups keep the most recent N copies (7 by default) and include the invoice files and database, including the mailbox encryption key.
+- Backups keep the most recent N copies (7 by default) and include the invoice files, data files and mailbox encryption key.
 - Logs remain until you clean the log directory; the backend log rotates at 5 MB.
 
 ### Uninstall and deletion
@@ -72,7 +81,7 @@ Data, backups and settings live inside the install folder. The uninstaller may r
 
 ### Security limits you should know
 
-- Invoice files, the database, logs and backups are **not encrypted at rest**. Anyone who can read those files can read the invoice information in them.
+- Invoice files, data files, logs and backups are **not encrypted at rest**. Anyone who can read those files can read the invoice information in them.
 - The startup password or gesture protects the app entry; it is **not disk encryption** and does not stop someone from opening the data folder directly.
 - Mailbox credentials are encrypted, but the key sits in the same directory. Do not place the data directory on a public share.
 - Backups are unencrypted copies. Keep them in a controlled location and assess any cloud-sync provider you use.
@@ -89,7 +98,7 @@ Update checks read public release metadata from GitCode and GitHub. The request 
 You can, on your own machine and without contacting the developer:
 
 - Preview, export, copy or correct invoices in the invoice library.
-- Delete a single invoice; the database record and its file directory are removed together.
+- Delete a single invoice; its record and files are removed together.
 - Delete a claim; the invoices remain in the library.
 - Disable or delete a mailbox account; collected invoices remain until you delete them.
 - Delete crop templates and their sample images.

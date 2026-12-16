@@ -1,0 +1,19 @@
+---
+import { getEntry, render } from 'astro:content'
+import LegalLayout from '../layouts/LegalLayout.astro'
+
+const entry = await getEntry('docs', 'zh-cn/licenses')
+if (!entry) throw new Error('缺少开源许可内容')
+const { Content } = await render(entry)
+---
+
+<LegalLayout
+  title={entry.data.title}
+  description={entry.data.description}
+  updatedAt="2026年12月16日"
+  effectiveAt="2026年12月16日"
+  downloadName="发票匣子第三方开源许可.txt"
+  hideFirstParagraph
+>
+  <Content />
+</LegalLayout>

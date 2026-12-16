@@ -46,9 +46,6 @@ if (!fileList) {
   const notice = $('notice')
   const busy = $('busy')
   const busyText = $('busyText')
-  const guideBtn = $('guideBtn')
-  const guideDialog = $('guideDialog')
-  const guideClose = $('guideClose')
   const dupDialog = $('dupDialog')
   const dupList = $('dupList')
   const listEmpty = $('listEmpty')
@@ -616,11 +613,6 @@ if (!fileList) {
 
   zoomOut.addEventListener('click', () => setZoom(-1))
   zoomIn.addEventListener('click', () => setZoom(1))
-
-  guideBtn.addEventListener('click', () => {
-    if (!guideDialog.open) guideDialog.showModal()
-  })
-  guideClose.addEventListener('click', () => guideDialog.close())
 
   appbody.addEventListener('dragover', (event) => {
     event.preventDefault()

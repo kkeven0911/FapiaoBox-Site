@@ -42,7 +42,7 @@ const files = [
     from: '开源许可.md',
     to: 'licenses.md',
     title: '第三方开源许可',
-    description: '随发票匣子分发的第三方组件与许可证。',
+    description: '随发票匣子分发的第三方组件与标准许可证文本。',
   },
 ]
 

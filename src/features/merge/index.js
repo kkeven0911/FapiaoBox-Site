@@ -5,7 +5,7 @@ import './ui.js'
 import './input.js'
 import './per-tip.js'
 import './count.js'
-import './guide.js'
+import './tour.js'
 import './favorite.js'
 
 renderList()

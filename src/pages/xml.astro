@@ -4,6 +4,7 @@ import Footer from '../components/Footer.astro'
 import Logo from '../components/Logo.astro'
 import Icon from '../components/Icon.astro'
 import '../features/xml/xml.css'
+import '../features/tour/tour.css'
 
 const faq = [
   [
@@ -230,29 +231,22 @@ const jsonLd = {
     <form method="dialog"><button type="submit">知道了</button></form>
   </dialog>
 
-  <dialog class="guide-dialog" id="guideDialog" aria-label="XML 发票阅读器使用指南">
-    <div class="guide-head">
-      <strong>使用指南</strong>
-      <button type="button" class="guide-close" id="guideClose" aria-label="关闭使用指南">×</button>
+  <div class="merge-tour" id="featureTour" hidden>
+    <div class="tour-blocker" aria-hidden="true"></div>
+    <div class="tour-hole" id="tourHole" aria-hidden="true"></div>
+    <div class="tour-card" id="tourCard" role="dialog" aria-modal="true" aria-labelledby="tourTitle" tabindex="-1">
+      <div class="tour-meta">
+        <span class="tour-step" id="tourStep">1 / 5</span>
+        <button type="button" class="tour-skip" id="tourSkip">跳过</button>
+      </div>
+      <h2 class="tour-title" id="tourTitle"></h2>
+      <p class="tour-desc" id="tourDesc"></p>
+      <div class="tour-actions">
+        <button type="button" class="tour-prev" id="tourPrev">上一步</button>
+        <button type="button" class="tour-next" id="tourNext">下一步</button>
+      </div>
     </div>
-    <div class="guide-body">
-      <ol>
-        <li>
-          <strong>添加 XML</strong>
-          <p>拖入文件，或点「添加 XML 文件」；一次可以加多张。</p>
-        </li>
-        <li>
-          <strong>核对</strong>
-          <p>票面看版式，原件看原始数据。</p>
-        </li>
-        <li>
-          <strong>导出</strong>
-          <p>下载 PDF 打印、导出 PNG 图片，或导出含「发票汇总」「发票明细」两张工作表的 Excel。</p>
-        </li>
-      </ol>
-      <p class="guide-note">解析在本机浏览器完成，文件不上传服务器。XML 是归档原件，导出的 PDF 只是数据票面。</p>
-    </div>
-  </dialog>
+  </div>
 
   <section class="xml-about">
     <div class="about-inner">
@@ -308,5 +302,6 @@ const jsonLd = {
 
 <script>
   import '../features/xml/index.js'
+  import '../features/xml/tour.js'
   import '../features/merge/favorite.js'
 </script>

@@ -1,0 +1,376 @@
+---
+import Base from './Base.astro'
+import Logo from '../components/Logo.astro'
+import type { Locale } from '../i18n/config'
+
+const {
+  title,
+  description,
+  updatedAt,
+  effectiveAt,
+  locale = 'zh-CN',
+  enPath,
+  zhPath,
+  downloadName,
+  hideFirstParagraph = false,
+  downloadLabel,
+} = Astro.props as {
+  title: string
+  description: string
+  updatedAt?: string
+  effectiveAt?: string
+  locale?: Locale
+  enPath?: string
+  zhPath?: string
+  downloadName?: string
+  hideFirstParagraph?: boolean
+  downloadLabel?: string
+}
+
+const isEn = locale === 'en'
+const labels = isEn
+  ? { download: 'Download agreement', print: 'Print / Save PDF', updated: 'Updated', effective: 'Effective' }
+  : { download: '下载协议', print: '打印 / 存为 PDF', updated: '更新日期', effective: '生效日期' }
+const fileName = downloadName || (isEn ? 'fapiaobox-legal.txt' : '发票匣子-法律文本.txt')
+---
+
+<Base title={title} description={description} bare locale={locale} enPath={enPath} zhPath={zhPath}>
+  <div class="legal-page">
+    <div class="legal-bar">
+      <div class="legal-actions">
+        <button type="button" class="legal-action" data-legal-download data-filename={fileName}>
+          {downloadLabel || labels.download}
+        </button>
+        <button type="button" class="legal-action" data-legal-print>
+          {labels.print}
+        </button>
+      </div>
+    </div>
+
+    <div class="print-brand">
+      <span class="print-logo"><Logo size={22} /></span>
+      <span class="print-name">发票匣子</span>
+      <span class="print-site">fapiaoxiazi.com</span>
+    </div>
+
+    <article class="legal-doc">
+      <h1>{title}</h1>
+      {updatedAt || effectiveAt ? (
+        <div class="legal-dates">
+          {updatedAt ? <div>{labels.updated}{isEn ? ": " : "："}{updatedAt}</div> : null}
+          {effectiveAt ? <div>{labels.effective}{isEn ? ": " : "："}{effectiveAt}</div> : null}
+        </div>
+      ) : null}
+      <div class:list={['legal-body', { 'skip-first': hideFirstParagraph }]} data-legal-body>
+        <slot />
+      </div>
+    </article>
+
+    <div class="print-foot">fapiaoxiazi.com · © 2026 发票匣子</div>
+  </div>
+</Base>
+
+<script>
+  const page = document.querySelector('.legal-page')
+  if (page) {
+    const body = page.querySelector('[data-legal-body]') as HTMLElement | null
+    const download = page.querySelector('[data-legal-download]') as HTMLButtonElement | null
+    const print = page.querySelector('[data-legal-print]') as HTMLButtonElement | null
+
+    download?.addEventListener('click', () => {
+      if (!body) return
+      const name = download.dataset.filename || 'legal.txt'
+      const blob = new Blob([body.innerText], { type: 'text/plain;charset=utf-8' })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = name
+      a.click()
+      URL.revokeObjectURL(url)
+    })
+
+    print?.addEventListener('click', () => window.print())
+  }
+</script>
+
+<style>
+  :global(body) {
+    background: #fff;
+  }
+
+  :global(body > .skip-link) {
+    position: absolute;
+  }
+
+  .legal-page {
+    width: 100%;
+    max-width: 1640px;
+    margin: 0 auto;
+    padding: 18px 40px 72px;
+    background: #fff;
+  }
+
+  .legal-bar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    min-height: 30px;
+  }
+
+  .legal-actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .legal-action {
+    padding: 0;
+    font-family: inherit;
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: #2f6fed;
+    cursor: pointer;
+    background: none;
+    border: 0;
+  }
+
+  .legal-action:hover {
+    text-decoration: underline;
+  }
+
+  .print-brand,
+  .print-foot {
+    display: none;
+  }
+
+  .legal-doc {
+    padding-top: 52px;
+  }
+
+  .legal-doc h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: #1f2329;
+    text-align: center;
+  }
+
+  .legal-dates {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    margin-top: 24px;
+    font-size: 13px;
+    line-height: 1.8;
+    color: #4b5563;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .legal-body {
+    margin-top: 58px;
+    font-size: 14px;
+    line-height: 2;
+    color: #303133;
+  }
+
+  .legal-body :global(p) {
+    margin: 9px 0;
+    text-align: justify;
+  }
+
+  .legal-body.skip-first > :global(p:first-child) {
+    display: none;
+  }
+
+  .legal-body :global(h2) {
+    margin: 26px 0 8px;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.6;
+    color: #1f2329;
+  }
+
+  .legal-body :global(h3) {
+    margin: 18px 0 6px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.6;
+    color: #1f2329;
+  }
+
+  .legal-body :global(strong) {
+    font-weight: 600;
+    color: #1f2329;
+  }
+
+  .legal-body :global(pre) {
+    padding: 14px 16px;
+    margin: 12px 0 20px;
+    overflow-x: auto;
+    font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 11.5px;
+    line-height: 1.7;
+    color: #303133;
+    white-space: pre-wrap;
+    word-break: break-word;
+    background: #fafafa;
+    border: 1px solid #ececec;
+  }
+
+  .legal-body :global(a) {
+    color: #2f6fed;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .legal-body :global(ul),
+  .legal-body :global(ol) {
+    padding-left: 24px;
+    margin: 8px 0;
+  }
+
+  .legal-body :global(li) {
+    margin: 2px 0;
+  }
+
+  .legal-body :global(blockquote) {
+    padding: 10px 14px;
+    margin: 14px 0;
+    color: #4b5563;
+    background: #f7f9fc;
+    border-left: 3px solid #d8e2f3;
+  }
+
+  .legal-body :global(blockquote p) {
+    margin: 0;
+  }
+
+  .legal-body :global(table) {
+    width: 100%;
+    margin: 14px 0;
+    font-size: 12.5px;
+    line-height: 1.7;
+    border-collapse: collapse;
+  }
+
+  .legal-body :global(th),
+  .legal-body :global(td) {
+    padding: 7px 9px;
+    text-align: left;
+    vertical-align: top;
+    border: 1px solid #e5e7eb;
+  }
+
+  .legal-body :global(th) {
+    font-weight: 600;
+    color: #1f2329;
+    background: #fafafa;
+  }
+
+  .legal-body :global(hr) {
+    margin: 24px 0;
+    border: 0;
+    border-top: 1px solid #e5e7eb;
+  }
+
+  @media (max-width: 720px) {
+    .legal-page {
+      padding: 14px 20px 56px;
+    }
+
+    .legal-doc {
+      padding-top: 30px;
+    }
+
+    .legal-doc h1 {
+      font-size: 18px;
+    }
+
+    .legal-dates {
+      margin-top: 18px;
+    }
+
+    .legal-body {
+      margin-top: 26px;
+      font-size: 13.5px;
+      line-height: 1.9;
+    }
+  }
+
+  @media print {
+    @page {
+      size: A4;
+      margin: 20mm 16mm 18mm;
+    }
+
+    :global(body) {
+      background: #fff;
+    }
+
+    .legal-page {
+      width: 100%;
+      max-width: none;
+      padding: 0;
+    }
+
+    .legal-bar {
+      display: none;
+    }
+
+    .print-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 0 8px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .print-logo {
+      display: inline-flex;
+      flex: none;
+      color: #0958d9;
+    }
+
+    .print-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: #1f2329;
+    }
+
+    .print-site {
+      margin-left: auto;
+      font-size: 11px;
+      color: #6b7280;
+    }
+
+    .print-foot {
+      display: block;
+      padding-top: 8px;
+      margin-top: 28px;
+      font-size: 10.5px;
+      color: #8a8f99;
+      text-align: center;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    .legal-doc {
+      padding-top: 0;
+    }
+
+    .legal-dates {
+      margin-top: 10px;
+    }
+
+    .legal-body {
+      margin-top: 24px;
+    }
+
+    .legal-body :global(a) {
+      color: inherit;
+      text-decoration: none;
+    }
+  }
+</style>

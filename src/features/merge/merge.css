@@ -245,7 +245,7 @@
   .per-tip {
     position: fixed;
     z-index: 60;
-    width: 78px;
+    width: 118px;
     padding: 5px;
     border: 1px solid var(--border);
     border-radius: 6px;
@@ -277,7 +277,7 @@
   }
   .per-tip-sheet {
     display: grid;
-    gap: 2px;
+    gap: 3px;
     padding: 4px;
     aspect-ratio: 210 / 297;
     border: 1px solid var(--border);
@@ -299,14 +299,146 @@
     grid-template-rows: 1fr 1fr;
     aspect-ratio: 297 / 210;
   }
+  .per-tip-sheet {
+    position: relative;
+  }
+  .per-tip-sheet::after {
+    position: absolute;
+    z-index: 3;
+    inset: 4px;
+    pointer-events: none;
+    background-repeat: no-repeat;
+    content: '';
+  }
+  .per-tip-sheet[data-per='2']::after {
+    background-image: repeating-linear-gradient(
+      to right,
+      #9fb6d5 0,
+      #9fb6d5 3px,
+      transparent 3px,
+      transparent 6px
+    );
+    background-position: 0 50%;
+    background-size: 100% 1px;
+  }
+  .per-tip-sheet[data-per='3']::after {
+    background-image:
+      repeating-linear-gradient(to right, #9fb6d5 0, #9fb6d5 3px, transparent 3px, transparent 6px),
+      repeating-linear-gradient(to right, #9fb6d5 0, #9fb6d5 3px, transparent 3px, transparent 6px);
+    background-position:
+      0 33.333%,
+      0 66.666%;
+    background-size:
+      100% 1px,
+      100% 1px;
+  }
+  .per-tip-sheet[data-per='4']::after {
+    background-image:
+      repeating-linear-gradient(to right, #9fb6d5 0, #9fb6d5 3px, transparent 3px, transparent 6px),
+      repeating-linear-gradient(to bottom, #9fb6d5 0, #9fb6d5 3px, transparent 3px, transparent 6px);
+    background-position:
+      0 50%,
+      50% 0;
+    background-size:
+      100% 1px,
+      1px 100%;
+  }
   .per-tip.is-landscape {
-    width: 104px;
+    width: 158px;
   }
   .per-tip-sheet i {
+    position: relative;
     display: none;
-    border: 1px solid #c3d4f3;
-    border-radius: 1px;
-    background: #dfe9fc;
+    padding: 8px 5px 5px;
+    overflow: hidden;
+    border: 1px solid #c9d9f2;
+    border-radius: 2px;
+    background: linear-gradient(180deg, #fbfdff 0%, #eef5ff 100%);
+  }
+  .per-tip-sheet i:nth-child(2) {
+    border-color: #c8e6d8;
+    background: linear-gradient(180deg, #fcfffd 0%, #eefaf6 100%);
+  }
+  .per-tip-sheet i:nth-child(3) {
+    border-color: #eeddba;
+    background: linear-gradient(180deg, #fffdf8 0%, #fff8e8 100%);
+  }
+  .per-tip-sheet i:nth-child(4) {
+    border-color: #ddd4f2;
+    background: linear-gradient(180deg, #fdfcff 0%, #f5f1ff 100%);
+  }
+  .per-tip-sheet i::before {
+    position: absolute;
+    z-index: 2;
+    top: 3px;
+    left: 4px;
+    overflow: hidden;
+    max-width: calc(100% - 18px);
+    color: #3b63ad;
+    font-size: 7.5px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    content: attr(data-label);
+  }
+  .per-tip-sheet i::after {
+    position: absolute;
+    z-index: 0;
+    top: 16px;
+    right: 6px;
+    bottom: 13px;
+    left: 6px;
+    background: repeating-linear-gradient(
+      to bottom,
+      #e5ecf8 0,
+      #e5ecf8 1px,
+      transparent 1px,
+      transparent 6px
+    );
+    opacity: 0.65;
+    content: '';
+  }
+  .per-tip-sheet i b {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 60%;
+    height: 2px;
+    margin-top: 5px;
+    background: #a9c2e8;
+  }
+  .per-tip-sheet i b:nth-of-type(2) {
+    width: 42%;
+    height: 1px;
+    margin-top: 3px;
+    background: #c9d8f1;
+  }
+  .per-tip-sheet i u {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 11px;
+    height: 11px;
+    color: #d9534f;
+    font-size: 5.5px;
+    font-weight: 600;
+    line-height: 9px;
+    text-align: center;
+    text-decoration: none;
+    border: 1px solid rgba(217, 83, 79, 0.55);
+    border-radius: 50%;
+    opacity: 0.7;
+    transform: rotate(-12deg);
+  }
+  .per-tip-sheet i em {
+    position: absolute;
+    right: 4px;
+    bottom: 3px;
+    color: #315a9f;
+    font-size: 7px;
+    font-style: normal;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
   }
   .per-tip-sheet[data-per='1'] i:nth-child(-n + 1),
   .per-tip-sheet[data-per='2'] i:nth-child(-n + 2),
