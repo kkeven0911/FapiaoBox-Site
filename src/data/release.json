@@ -1,12 +1,12 @@
 {
-  "version": "2.23.1",
-  "releasedAt": "2026-12-16",
-  "sizeBytes": 212401226,
+  "version": "2.23.2",
+  "releasedAt": "2026-12-17",
+  "sizeBytes": 212401926,
   "installedSizeBytes": 689963008,
-  "sha256": "5decb93a144f8d1b13a29be425ad0f3d50c0885220e05f9cda24e04c49555758",
-  "sha512": "ycD7aDk01TH88MPWLKQi2CNXa1oonQp91FdTUFXgTVVlRYKMn7aUJQYR5b85bT8YKPLjzZuPrctnDTjI09lfhw==",
-  "directDownloadUrl": "https://dl.fapiaobox.download/FapiaoBox-Setup-2.23.1.exe",
-  "githubDownloadUrl": "https://github.com/kkeven0911/Fapiaobox/releases/download/v2.23.1/FapiaoBox-Setup-2.23.1.exe",
-  "githubReleaseUrl": "https://github.com/kkeven0911/Fapiaobox/releases/tag/v2.23.1",
-  "gitcodeReleaseUrl": "https://gitcode.com/ssss33/FapiaoBox/releases/tag/v2.23.1"
+  "sha256": "497b87a81c2f5390391c1e768feb8955c52de97b5d5b740dd1495a953f5cf3c6",
+  "sha512": "jmBcnaLUF/55fNRcI6qXcK8GfCsL5M25fx8u79Oh8NhToE+CDVxOa2y5iPuhKeaYuddD1kexFq/1oabxWJqTow==",
+  "directDownloadUrl": "https://dl.fapiaobox.download/FapiaoBox-Setup-2.23.2.exe",
+  "githubDownloadUrl": "https://github.com/kkeven0911/Fapiaobox/releases/download/v2.23.2/FapiaoBox-Setup-2.23.2.exe",
+  "githubReleaseUrl": "https://github.com/kkeven0911/Fapiaobox/releases/tag/v2.23.2",
+  "gitcodeReleaseUrl": "https://gitcode.com/ssss33/FapiaoBox/releases/tag/v2.23.2"
 }
