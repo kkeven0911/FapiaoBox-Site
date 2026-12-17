@@ -1,6 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /cdn-cgi/
-Disallow: /ofd/OFL.txt
+Disallow: /ofd/
 
 Sitemap: https://fapiaoxiazi.com/sitemap-index.xml
