@@ -74,7 +74,7 @@ const data = {
   directDownloadUrl: `https://dl.fapiaobox.download/FapiaoBox-Setup-${version}.exe`,
   githubDownloadUrl: `https://github.com/kkeven0911/Fapiaobox/releases/download/v${version}/FapiaoBox-Setup-${version}.exe`,
   githubReleaseUrl: `https://github.com/kkeven0911/Fapiaobox/releases/tag/v${version}`,
-  gitcodeReleaseUrl: `https://gitcode.com/ssss33/FapiaoBox/releases/tag/v${version}`,
+  gitcodeReleaseUrl: `https://gitcode.com/ssssss33/FapiaoBox/releases/tag/v${version}`,
 }
 
 fs.writeFileSync(releaseJsonPath, `${JSON.stringify(data, null, 2)}\n`, 'utf8')
