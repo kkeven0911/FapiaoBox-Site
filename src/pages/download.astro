@@ -113,7 +113,7 @@ const releasedAt = new Date(release.releasedAt).toLocaleDateString('zh-CN', {
       </div>
 
       <div class="warning" style="background:var(--danger-soft);border-color:#fecaca;border-left-color:var(--danger);color:#7f1d1d">
-        <strong>卸载会删除数据。</strong>默认数据、备份和配置都在安装目录的 <span class="inline-code">data/</span>、<span class="inline-code">bak/</span>、<span class="inline-code">config/</span>。卸载会一并删除；请先备份，或在「配置 → 数据目录」把数据目录改到安装包外。
+        <strong>卸载会删除数据，在线更新不会。</strong>默认数据、备份和配置都在安装目录的 <span class="inline-code">data/</span>、<span class="inline-code">bak/</span>、<span class="inline-code">config/</span>，卸载会连同备份一起清掉；应用内在线更新会原样保留这三处。想防止卸载丢数据：先把备份复制到安装目录外，或在「配置 → 数据目录」把数据目录改到安装目录外、在「配置 → 通用」把备份位置也改出去。只改数据目录时，发票和库会保留，启动密码与设置仍会被删除。
       </div>
 
       <div class="download-page-grid" style="margin-top:24px">
