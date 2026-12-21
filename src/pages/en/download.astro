@@ -76,12 +76,6 @@ const releasedAt = new Date(release.releasedAt).toLocaleDateString('en-US', {
         </div>
       </div>
 
-      <div class="warning">
-        <strong>The installer is not code-signed.</strong> Windows may show an “Unknown publisher”
-        warning. Check the SHA-256 below first; once it matches, choose “More info → Run anyway”.
-        Download only from the official direct link, GitHub or GitCode.
-      </div>
-
       <div class="download-page-grid" style="margin-top:24px">
         <div class="download-panel">
           <h2>Install</h2>
@@ -91,8 +85,7 @@ const releasedAt = new Date(release.releasedAt).toLocaleDateString('en-US', {
               <span class="inline-code">FapiaoBox-Setup-{release.version}.exe</span>, about {downloadMB} MB.
             </li>
             <li>
-              <strong>Run it.</strong> If SmartScreen appears, verify the SHA-256 first, then choose
-              “More info → Run anyway”.
+              <strong>Run it.</strong>
             </li>
             <li>
               <strong>Follow the setup wizard.</strong> It installs for the current user by default and

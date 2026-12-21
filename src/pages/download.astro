@@ -73,10 +73,6 @@ const releasedAt = new Date(release.releasedAt).toLocaleDateString('zh-CN', {
         </div>
       </div>
 
-      <div class="warning">
-        <strong>安装包未做代码签名。</strong>Windows 可能提示「未知发布者」。请先核对下面的 SHA-256；确认一致后，选择「更多信息 → 仍要运行」。官网直链由 Cloudflare R2 提供，GitHub / GitCode 为备用源；只从这三处下载。
-      </div>
-
       <div class="download-page-grid" style="margin-top:24px">
         <div class="download-panel">
           <h2>安装</h2>
@@ -85,7 +81,7 @@ const releasedAt = new Date(release.releasedAt).toLocaleDateString('zh-CN', {
               <strong>下载安装包。</strong>文件名是 <span class="inline-code">FapiaoBox-Setup-{release.version}.exe</span>，约 {downloadMB} MB。
             </li>
             <li>
-              <strong>双击运行。</strong>如果出现 SmartScreen，先核对 SHA-256，再选择「更多信息 → 仍要运行」。
+              <strong>双击运行。</strong>
             </li>
             <li>
               <strong>按向导安装。</strong>默认装到当前用户目录，不需要管理员权限；升级会保留发票、备份和设置。
