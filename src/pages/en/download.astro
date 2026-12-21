@@ -118,13 +118,10 @@ const releasedAt = new Date(release.releasedAt).toLocaleDateString('en-US', {
       </div>
 
       <div class="warning" style="background:var(--danger-soft);border-color:#fecaca;border-left-color:var(--danger);color:#7f1d1d">
-        <strong>Uninstalling deletes your data; in-app updates keep it.</strong> By default, data, backups
-        and settings live in <span class="inline-code">data/</span>, <span class="inline-code">bak/</span>
-        and <span class="inline-code">config/</span> inside the install folder. The uninstaller removes all
-        three, including backups; in-app online updates keep them as they are. To protect data from
-        uninstalling, copy backups outside the install folder, or move both the data directory (Settings
-        → Data directory) and the backup location (Settings → General) outside it. Moving only the data
-        directory keeps invoices and the library, but the app lock password and settings are still removed.
+        <strong>Uninstalling deletes your data.</strong> By default, data, backups and settings live in
+        <span class="inline-code">data/</span>, <span class="inline-code">bak/</span> and
+        <span class="inline-code">config/</span> inside the install folder. The uninstaller removes them.
+        Back up first, or move the data directory outside the install folder in Settings → Data directory.
       </div>
 
       <div class="download-page-grid" style="margin-top:24px">
