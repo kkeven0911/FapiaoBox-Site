@@ -1,24 +1,223 @@
 ---
-import { getEntry, render } from 'astro:content'
+import { getEntry } from 'astro:content'
 import DocLayout from '../../layouts/DocLayout.astro'
 import release from '../../data/release.json'
 
 const entry = await getEntry('docs', 'zh-cn/changelog')
 if (!entry) throw new Error('缺少更新日志内容')
-const { Content, headings } = await render(entry)
+
+type Item = { type: 'p' | 'li'; text: string }
+type VersionRow = {
+  version: string
+  time: string
+  paras: string[]
+  bullets: string[]
+  dateLabel: string
+  dateKey: string
+}
+type Day = { y: number; mo: number; d: number; label: string; key: string; rows: VersionRow[] }
+
+/** 把同步后的「一天一节 + 每版一条」markdown 解析成结构化数据 */
+function parseChangelog(markdown: string): Day[] {
+  const days: Day[] = []
+  let day: Day | null = null
+  let row: VersionRow | null = null
+
+  for (const line of markdown.split(/\r?\n/)) {
+    const dm = line.match(/^##\s+(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日\s*$/)
+    if (dm) {
+      day = {
+        y: Number(dm[1]),
+        mo: Number(dm[2]),
+        d: Number(dm[3]),
+        label: `${dm[1]} 年 ${dm[2]} 月 ${dm[3]} 日`,
+        key: `${dm[1]}-${dm[2]}-${dm[3]}`,
+        rows: [],
+      }
+      days.push(day)
+      row = null
+      continue
+    }
+
+    const vm = line.match(/^###\s+\*\*V([^*\s]+)\*\*\s*(.*)$/)
+    if (vm && day) {
+      row = {
+        version: vm[1],
+        time: vm[2].trim(),
+        paras: [],
+        bullets: [],
+        dateLabel: day.label,
+        dateKey: day.key,
+      }
+      day.rows.push(row)
+      continue
+    }
+
+    if (!row) continue
+    const text = line.trim()
+    if (!text) continue
+    if (/^-\s+/.test(text)) row.bullets.push(text.replace(/^-\s+/, ''))
+    else row.paras.push(text)
+  }
+
+  for (const d of days) {
+    d.rows.sort((a, b) => (b.time || '').localeCompare(a.time || ''))
+  }
+  days.sort((a, b) => Date.UTC(b.y, b.mo - 1, b.d) - Date.UTC(a.y, a.mo - 1, a.d))
+  return days
+}
+
+function levelOf(version: string): 'major' | 'minor' | 'patch' {
+  const [major, minor, patch] = version.split('.').map((n) => Number.parseInt(n, 10))
+  if (![major, minor, patch].every(Number.isFinite)) return 'patch'
+  if (minor === 0 && patch === 0) return 'major'
+  if (patch === 0) return 'minor'
+  return 'patch'
+}
+
+const days = parseChangelog(entry.body ?? '')
+const levels = [
+  { key: 'patch', label: 'patch', rows: [] as VersionRow[] },
+  { key: 'minor', label: 'minor', rows: [] as VersionRow[] },
+  { key: 'major', label: 'major', rows: [] as VersionRow[] },
+]
+
+for (const day of days) {
+  for (const row of day.rows) {
+    levels.find((level) => level.key === levelOf(row.version))!.rows.push(row)
+  }
+}
+
+/** 同一天的版本合并成一个日期格（rowspan），每条版本仍各占一行 */
+function groupByDay(rows: VersionRow[]) {
+  const groups: { key: string; label: string; rows: VersionRow[] }[] = []
+  for (const row of rows) {
+    const last = groups[groups.length - 1]
+    if (last && last.key === row.dateKey) last.rows.push(row)
+    else groups.push({ key: row.dateKey, label: row.dateLabel, rows: [row] })
+  }
+  return groups
+}
+
+const panels = levels.map((level) => ({
+  ...level,
+  count: level.rows.length,
+  groups: groupByDay(level.rows),
+}))
 ---
 
 <DocLayout
   title={entry.data.title}
   description={entry.data.description}
   updatedAt={entry.data.updatedAt}
-  headings={headings}
   section="更新日志"
   showToc={false}
 >
-  <p style="margin:0 0 24px;padding:14px 16px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);color:var(--muted);font-size:13px">
-    当前版本 <strong style="color:var(--ink)">v{release.version}</strong> ·
+  <div class="changelog-lead">
+    <span>当前版本 <strong>v{release.version}</strong></span>
     <a href="/download/">下载 Windows 版</a>
-  </p>
-  <Content />
+  </div>
+
+  <div class="changelog-toolbar" role="tablist" aria-label="版本级别">
+    {panels.map((panel, index) => (
+      <button
+        type="button"
+        class="level-tab"
+        role="tab"
+        id={`changelog-tab-${panel.key}`}
+        aria-controls={`changelog-panel-${panel.key}`}
+        aria-selected={index === 0 ? 'true' : 'false'}
+        tabindex={index === 0 ? 0 : -1}
+        data-changelog-tab={panel.key}
+      >
+        {panel.label}
+        <span class="level-count">{panel.count}</span>
+      </button>
+    ))}
+  </div>
+
+  {panels.map((panel, index) => (
+    <section
+      class="changelog-panel"
+      id={`changelog-panel-${panel.key}`}
+      role="tabpanel"
+      aria-labelledby={`changelog-tab-${panel.key}`}
+      hidden={index !== 0}
+      data-changelog-panel={panel.key}
+    >
+      <table class="changelog-table">
+        <thead>
+          <tr>
+            <th scope="col">日期</th>
+            <th scope="col">版本 / 时间</th>
+            <th scope="col">更新内容</th>
+          </tr>
+        </thead>
+        <tbody>
+          {panel.groups.map((group) =>
+            group.rows.map((row, rowIndex) => (
+              <tr>
+                {rowIndex === 0 && (
+                  <td class="date" rowspan={group.rows.length}>
+                    {group.label}
+                  </td>
+                )}
+                <td class="version">
+                  <span class="version-date">{row.dateLabel}</span>
+                  <span class="version-chip">V{row.version}</span>
+                  {row.time && <span class="version-time">{row.time}</span>}
+                </td>
+                <td class="body">
+                  {row.paras.map((para) => <p>{para}</p>)}
+                  {row.bullets.length > 0 && (
+                    <ul>
+                      {row.bullets.map((bullet) => <li>{bullet}</li>)}
+                    </ul>
+                  )}
+                </td>
+              </tr>
+            )),
+          )}
+        </tbody>
+      </table>
+    </section>
+  ))}
 </DocLayout>
+
+<script is:inline>
+  (() => {
+    const tabs = Array.from(document.querySelectorAll('[data-changelog-tab]'))
+    const panels = Array.from(document.querySelectorAll('[data-changelog-panel]'))
+    if (!tabs.length) return
+
+    const show = (key, focus) => {
+      for (const tab of tabs) {
+        const active = tab.dataset.changelogTab === key
+        tab.setAttribute('aria-selected', active ? 'true' : 'false')
+        tab.tabIndex = active ? 0 : -1
+        if (active && focus) tab.focus()
+      }
+      for (const panel of panels) {
+        panel.hidden = panel.dataset.changelogPanel !== key
+      }
+    }
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => {
+        const key = tab.dataset.changelogTab
+        show(key)
+        history.replaceState(null, '', `#${key}`)
+      })
+      tab.addEventListener('keydown', (event) => {
+        if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return
+        event.preventDefault()
+        const step = event.key === 'ArrowRight' ? 1 : -1
+        const next = tabs[(index + step + tabs.length) % tabs.length]
+        show(next.dataset.changelogTab, true)
+      })
+    })
+
+    const initial = location.hash.slice(1)
+    if (tabs.some((tab) => tab.dataset.changelogTab === initial)) show(initial)
+  })()
+</script>
