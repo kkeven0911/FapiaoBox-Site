@@ -67,26 +67,7 @@ function parseChangelog(markdown: string): Day[] {
   return days
 }
 
-function levelOf(version: string): 'major' | 'minor' | 'patch' {
-  const [major, minor, patch] = version.split('.').map((n) => Number.parseInt(n, 10))
-  if (![major, minor, patch].every(Number.isFinite)) return 'patch'
-  if (minor === 0 && patch === 0) return 'major'
-  if (patch === 0) return 'minor'
-  return 'patch'
-}
-
 const days = parseChangelog(entry.body ?? '')
-const levels = [
-  { key: 'patch', label: 'patch', rows: [] as VersionRow[] },
-  { key: 'minor', label: 'minor', rows: [] as VersionRow[] },
-  { key: 'major', label: 'major', rows: [] as VersionRow[] },
-]
-
-for (const day of days) {
-  for (const row of day.rows) {
-    levels.find((level) => level.key === levelOf(row.version))!.rows.push(row)
-  }
-}
 
 /** 同一天的版本合并成一个日期格（rowspan），每条版本仍各占一行 */
 function groupByDay(rows: VersionRow[]) {
@@ -99,11 +80,7 @@ function groupByDay(rows: VersionRow[]) {
   return groups
 }
 
-const panels = levels.map((level) => ({
-  ...level,
-  count: level.rows.length,
-  groups: groupByDay(level.rows),
-}))
+const groups = groupByDay(days.flatMap((day) => day.rows))
 ---
 
 <DocLayout
@@ -118,106 +95,41 @@ const panels = levels.map((level) => ({
     <a href="/download/">下载 Windows 版</a>
   </div>
 
-  <div class="changelog-toolbar" role="tablist" aria-label="版本级别">
-    {panels.map((panel, index) => (
-      <button
-        type="button"
-        class="level-tab"
-        role="tab"
-        id={`changelog-tab-${panel.key}`}
-        aria-controls={`changelog-panel-${panel.key}`}
-        aria-selected={index === 0 ? 'true' : 'false'}
-        tabindex={index === 0 ? 0 : -1}
-        data-changelog-tab={panel.key}
-      >
-        {panel.label}
-        <span class="level-count">{panel.count}</span>
-      </button>
-    ))}
-  </div>
-
-  {panels.map((panel, index) => (
-    <section
-      class="changelog-panel"
-      id={`changelog-panel-${panel.key}`}
-      role="tabpanel"
-      aria-labelledby={`changelog-tab-${panel.key}`}
-      hidden={index !== 0}
-      data-changelog-panel={panel.key}
-    >
-      <table class="changelog-table">
-        <thead>
-          <tr>
-            <th scope="col">日期</th>
-            <th scope="col">版本 / 时间</th>
-            <th scope="col">更新内容</th>
-          </tr>
-        </thead>
-        <tbody>
-          {panel.groups.map((group) =>
-            group.rows.map((row, rowIndex) => (
-              <tr>
-                {rowIndex === 0 && (
-                  <td class="date" rowspan={group.rows.length}>
-                    {group.label}
-                  </td>
+  <section class="changelog-panel">
+    <table class="changelog-table">
+      <thead>
+        <tr>
+          <th scope="col">日期</th>
+          <th scope="col">版本 / 时间</th>
+          <th scope="col">更新内容</th>
+        </tr>
+      </thead>
+      <tbody>
+        {groups.map((group) =>
+          group.rows.map((row, rowIndex) => (
+            <tr>
+              {rowIndex === 0 && (
+                <td class="date" rowspan={group.rows.length}>
+                  {group.label}
+                </td>
+              )}
+              <td class="version">
+                <span class="version-date">{row.dateLabel}</span>
+                <span class="version-chip">V{row.version}</span>
+                {row.time && <span class="version-time">{row.time}</span>}
+              </td>
+              <td class="body">
+                {row.paras.map((para) => <p>{para}</p>)}
+                {row.bullets.length > 0 && (
+                  <ul>
+                    {row.bullets.map((bullet) => <li>{bullet}</li>)}
+                  </ul>
                 )}
-                <td class="version">
-                  <span class="version-date">{row.dateLabel}</span>
-                  <span class="version-chip">V{row.version}</span>
-                  {row.time && <span class="version-time">{row.time}</span>}
-                </td>
-                <td class="body">
-                  {row.paras.map((para) => <p>{para}</p>)}
-                  {row.bullets.length > 0 && (
-                    <ul>
-                      {row.bullets.map((bullet) => <li>{bullet}</li>)}
-                    </ul>
-                  )}
-                </td>
-              </tr>
-            )),
-          )}
-        </tbody>
-      </table>
-    </section>
-  ))}
+              </td>
+            </tr>
+          )),
+        )}
+      </tbody>
+    </table>
+  </section>
 </DocLayout>
-
-<script is:inline>
-  (() => {
-    const tabs = Array.from(document.querySelectorAll('[data-changelog-tab]'))
-    const panels = Array.from(document.querySelectorAll('[data-changelog-panel]'))
-    if (!tabs.length) return
-
-    const show = (key, focus) => {
-      for (const tab of tabs) {
-        const active = tab.dataset.changelogTab === key
-        tab.setAttribute('aria-selected', active ? 'true' : 'false')
-        tab.tabIndex = active ? 0 : -1
-        if (active && focus) tab.focus()
-      }
-      for (const panel of panels) {
-        panel.hidden = panel.dataset.changelogPanel !== key
-      }
-    }
-
-    tabs.forEach((tab, index) => {
-      tab.addEventListener('click', () => {
-        const key = tab.dataset.changelogTab
-        show(key)
-        history.replaceState(null, '', `#${key}`)
-      })
-      tab.addEventListener('keydown', (event) => {
-        if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return
-        event.preventDefault()
-        const step = event.key === 'ArrowRight' ? 1 : -1
-        const next = tabs[(index + step + tabs.length) % tabs.length]
-        show(next.dataset.changelogTab, true)
-      })
-    })
-
-    const initial = location.hash.slice(1)
-    if (tabs.some((tab) => tab.dataset.changelogTab === initial)) show(initial)
-  })()
-</script>
