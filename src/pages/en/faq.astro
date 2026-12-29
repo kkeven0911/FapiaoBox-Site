@@ -1,81 +1,244 @@
 ---
-import Base from '../../layouts/Base.astro'
+import SiteShell from '../../layouts/SiteShell.astro'
 
-const faqs = [
+const groups = [
   {
-    q: 'Are my invoices uploaded to a server?',
-    a: 'No. Merging, OFD conversion, itinerary cropping and XML parsing all run in your browser. Files never leave the device, and reloading the page clears them.',
-    href: '/en/privacy/',
-    label: 'Privacy',
+    id: 'start',
+    title: 'Getting started',
+    items: [
+      {
+        q: 'What is FapiaoBox?',
+        a: 'A Windows 10/11 x64 desktop app for Chinese invoices. Collect from email, files, QR codes and links; check the fields; build reimbursement claims; print on A4; or export originals to finance. The online merge tool and XML reader are install-free web tools for quick jobs.',
+        href: '/en/guides/',
+        label: 'Guides',
+      },
+      {
+        q: 'Which formats are supported, and how large can a file be?',
+        a: 'The desktop app accepts PDF, OFD, XML, JPG/PNG/BMP images and ZIP archives, up to 20 MB per file; ZIP files are split into separate items. The online merge tool accepts PDF, OFD and images, up to 40 files and 30 MB each.',
+        href: '/guide/',
+        label: 'User manual',
+      },
+      {
+        q: 'Do I need an account? Does it need network access?',
+        a: 'No account is needed; the app opens straight to the invoice library, and viewing, organising, merging, exporting and printing work offline. It connects only when you fetch from a mailbox, fetch from a QR code, check for updates, or enable weather and optional cloud sync.',
+        href: '/en/privacy/',
+        label: 'Privacy notice',
+      },
+      {
+        q: 'Is it free? Are there ads?',
+        a: 'The Windows app can be downloaded and installed directly, and the online tools are free. The website shows a small number of ads to cover hosting; they do not affect file processing and are not part of the desktop app.',
+        href: '/en/download/',
+        label: 'Download',
+      },
+      {
+        q: 'How do updates work? Do they delete my data?',
+        a: 'The app checks for updates after launch, and you can check manually in Settings. Downloading, verifying and installing happen inside the app. Upgrades keep invoices, backups and settings in data/, bak/ and config/; only the first installation uses the setup wizard.',
+        href: '/en/download/',
+        label: 'Download',
+      },
+      {
+        q: 'Can I use it on a phone?',
+        a: 'The desktop app is Windows 10/11 x64 only. The online merge tool and XML reader are designed for a desktop screen and are awkward on a phone; if the invoice is on your phone, send it to a PC first.',
+        href: '/merge/',
+        label: 'Online merge tool',
+      },
+      {
+        q: 'How do I report a problem?',
+        a: 'Email support with the version, Windows version and steps to reproduce; a screenshot helps. Never send invoice originals, mailbox authorisation codes or your whole data directory to anyone.',
+        href: '/contact/',
+        label: 'Contact',
+      },
+    ],
   },
   {
-    q: 'Which file formats are supported?',
-    a: 'The online merge tool takes PDF, OFD and images (JPG, PNG). XML e-invoices can be opened in the XML reader; the Windows app also imports ZIP archives.',
-    href: '/en/guides/electronic-invoice-pdf-ofd-xml/',
-    label: 'PDF / OFD / XML',
+    id: 'collect',
+    title: 'Collecting and checking',
+    items: [
+      {
+        q: 'Should I enter my mailbox password or an authorisation code?',
+        a: 'A client authorisation code, not your web login password. For QQ, 163 and similar providers, enable IMAP/SMTP in the web settings and generate an app-specific code. Multiple mailboxes are supported, and each can be enabled, disabled or removed separately.',
+        href: '/en/guides/',
+        label: 'Guides',
+      },
+      {
+        q: 'Do mailbox invoices go straight into the invoice library?',
+        a: 'No. After you click "Fetch from mailbox", matched invoices enter a confirmation queue, one invoice group per row. They are written to the library only after you tick them and click "Import selected". Invoices that are clearly not your company are unticked by default; unticked items stay in the queue for 30 days, and removing one deletes the whole invoice record and attachments immediately.',
+        href: '/guide/',
+        label: 'User manual',
+      },
+      {
+        q: 'Does it check the mailbox in the background?',
+        a: 'No. It connects only when you click "Fetch from mailbox" or test a mailbox; once done it stops. It does not poll in the background and never modifies or deletes your mail.',
+        href: '/en/privacy/',
+        label: 'Privacy notice',
+      },
+      {
+        q: 'How else can I add invoices?',
+        a: 'Drag files onto the window, paste with Ctrl+V, or click "Upload invoices". Images can be corner-corrected before parsing; ZIP archives are split to show invoices and itineraries separately. Uploads open a confirmation step before entering the library.',
+        href: '/guide/',
+        label: 'User manual',
+      },
+      {
+        q: 'Is QR-code fetching safe?',
+        a: 'The app parses the public fetch URL and downloads the original in a local browser session; unknown domains ask for confirmation first, and private or local addresses are blocked. Encrypted pages or ones requiring SMS verification may not work; download from the platform and upload instead.',
+        href: '/guide/',
+        label: 'User manual',
+      },
+      {
+        q: 'How does it recognise my company name?',
+        a: 'In Settings → Invoice titles, enter your company\'s full name; multiple aliases are allowed. Once configured, invoices with a different buyer are flagged: unticked by default in the mailbox queue and marked in the library. With no title configured, no company match is assumed.',
+        href: '/en/guides/invoice-title-tax-id/',
+        label: 'Invoice titles and tax IDs',
+      },
+      {
+        q: 'What is "Needs review"?',
+        a: 'If the invoice date, total or expense category is missing, the invoice enters "Needs review" instead of being guessed. Correct the fields against the original; it leaves the queue once all three are complete. If one seller parses poorly every time, save a crop template in Settings → Crop templates.',
+        href: '/guide/',
+        label: 'User manual',
+      },
+      {
+        q: 'Will the same invoice be imported twice?',
+        a: 'Identical files are de-duplicated by SHA-256 content hash; files already in the library or queue are skipped. The same invoice re-downloaded in another format may appear as a new file; the mailbox queue groups PDF/OFD/XML and its itinerary into one row so the whole invoice is ticked together.',
+        href: '/en/guides/invoice-duplicate-check/',
+        label: 'Duplicate checks',
+      },
+      {
+        q: 'Can I verify an invoice here?',
+        a: 'No. FapiaoBox handles collection, layout, reading and management; it does not verify signatures or query authenticity. Use the national VAT invoice verification platform or the tax authority portal.',
+        href: 'https://inv-veri.chinatax.gov.cn/fpcygzfw/national-invoice-check',
+        label: 'Verification platform',
+      },
+    ],
   },
   {
-    q: 'How many files can I add at once?',
-    a: 'Up to 40 files, 30 MB each. Split large batches or use the Windows app for bigger sets.',
-    href: '/en/',
-    label: 'Merge tool',
+    id: 'claim',
+    title: 'Claims and printing',
+    items: [
+      {
+        q: 'What statuses does a claim have?',
+        a: 'Currently "Not printed" and "Printed". Generating the final merged PDF marks a claim as printed automatically. An invoice can belong to only one claim, and duplicates are blocked. Deleting a claim deletes the claim itself and returns its invoices to unclaimed; claims do not go to the recycle bin.',
+        href: '/en/guides/',
+        label: 'Guides',
+      },
+      {
+        q: 'How many invoices fit on one A4 page?',
+        a: 'The desktop app supports 1, 2 or 3 per A4 page; the online merge tool supports 1–4, where 4 is a 2×2 grid on landscape A4. Dense invoices work best at 1–2, simple archive invoices at 3. Check the preview before printing.',
+        href: '/en/guides/a4-invoice-merge-print/',
+        label: 'A4 merge printing',
+      },
+      {
+        q: 'How do cut lines and the watermark work?',
+        a: 'Dashed cut lines run between bands and across the full sheet. Print on A4 at 100% with minimum margins, then cut along the lines. The desktop app\'s blank-space watermark is on by default ("可作报销底单使用", with adjustable text and font size) and can be turned off in Settings → General → Merge printing.',
+        href: '/en/guides/a4-invoice-merge-print/',
+        label: 'A4 merge printing',
+      },
+      {
+        q: 'Can I print only part of a ride itinerary?',
+        a: 'Yes. In the merge preview file list, click "Crop" on the itinerary, or crop it from the invoice library; drag the box to keep only the trip details and total. The merged file uses the cropped area and the original is unchanged. Save a fixed crop template in Settings → Crop templates for recurring platforms.',
+        href: '/en/guides/ride-itinerary-crop/',
+        label: 'Itinerary cropping',
+      },
+      {
+        q: 'How do I hand originals to finance?',
+        a: 'Both claims and the library export a ZIP of originals, named in claim order as sequence_seller_amount_date_type, with invoices and their itineraries in the same folder. When one invoice has several formats, only one is kept, PDF first; an OFD-only invoice also includes a converted PDF whose page count and readability are checked.',
+        href: '/guide/',
+        label: 'User manual',
+      },
+      {
+        q: 'What are business trip plans for?',
+        a: 'Create a plan with dates and destination. Candidate invoices are those whose invoice date falls within the inclusive range; invoices already in another claim are greyed out with their owner shown. "Generate claim" creates one draft claim, and each plan can generate at most one. After invoice changes, "Resync" shows how many will be added or removed before you confirm. Weather is off by default and can be enabled in Settings → General → Business trips.',
+        href: '/en/guides/',
+        label: 'Guides',
+      },
+      {
+        q: 'Can I recover deleted invoices?',
+        a: 'Invoices deleted from the library go to the recycle bin, kept for 30 days by default and adjustable from 1 to 365 days from its header. Restore singly or in bulk; if an invoice was in a claim, you can choose to put it back in that claim. "Delete permanently" and "Empty recycle bin" remove the originals for good. Deleted claims do not enter the recycle bin.',
+        href: '/en/guides/local-invoice-data-backup/',
+        label: 'Data and backups',
+      },
+    ],
   },
   {
-    q: 'How many invoices fit on one A4 page?',
-    a: 'One to four. Dense invoices work best at 1–2 per page; simple invoices for archiving can use 3, and small fixed-amount tickets fit 4 (a 2×2 grid on landscape A4).',
-    href: '/en/guides/a4-invoice-merge-print/',
-    label: 'A4 merge printing',
+    id: 'data',
+    title: 'Data, security and cloud sync',
+    items: [
+      {
+        q: 'Where is data stored? Does uninstalling delete it?',
+        a: 'By default under data/, bak/ and config/ in the install folder. Uninstalling may remove them, so back up first or move the data directory outside the install folder. Upgrades keep them. To move to a new PC, copy the whole install folder to restore invoices, backups and settings.',
+        href: '/en/guides/local-invoice-data-backup/',
+        label: 'Data and backups',
+      },
+      {
+        q: 'Does the startup password encrypt invoice files?',
+        a: 'No. A 6-digit startup password plus a security question protects only the app entry point; password and answer are stored as encrypted hashes. It supports idle auto-lock, locking with the Windows lock screen, and a lockout after 5 consecutive wrong entries. Invoice files are not encrypted by default; set a Windows login password too and remember the security answer.',
+        href: '/guide/',
+        label: 'User manual',
+      },
+      {
+        q: 'Is there cloud sync? Is it safe?',
+        a: 'There is optional third-party WebDAV sync: nothing happens until you configure a storage and create or join a sync space. Business data and originals are encrypted on this device before upload, so the storage provider cannot read them. The recovery code is shown once when the space is created; if it is lost and no device remains available, the cloud data cannot be decrypted, and the developer cannot recover it. Empty-library restore and on-demand original download are supported. Disconnecting clears only local sync state; it deletes neither local data nor existing cloud data.',
+        href: '/en/guides/local-vs-cloud-invoice-software/',
+        label: 'Local vs cloud',
+      },
+      {
+        q: 'Does the app upload my invoices? What is anonymous usage stats?',
+        a: 'Invoices and business data are processed locally and are not uploaded to the developer\'s servers. Connections go only to services you configure: mailbox, invoice platform, weather (off by default), update service or your cloud storage. Anonymous usage stats are on by default and can be turned off in Settings → General; they send only a random install ID, current version and reporting time, with no invoices, account or machine information.',
+        href: '/en/privacy/',
+        label: 'Privacy notice',
+      },
+      {
+        q: 'How do I move data to a new PC?',
+        a: 'Quit the app on the old PC and copy the whole data directory (at least data/, bak/ and config/) to the new one. Install the same or a newer version, put the folders in place, or point Settings → Data directory at the new location. Back up first and do not overwrite-merge data directories from two machines.',
+        href: '/en/guides/local-invoice-data-backup/',
+        label: 'Data and backups',
+      },
+    ],
   },
   {
-    q: 'How do the cut lines work?',
-    a: 'Dashed lines run between bands and across the full sheet. Print at 100% on A4, then cut along the lines. Do not use "fit to page", which shifts every line.',
-    href: '/en/guides/a4-invoice-merge-print/',
-    label: 'A4 merge printing',
-  },
-  {
-    q: 'Can I print only part of a ride itinerary?',
-    a: 'Yes. Open the crop dialog, keep the header and the rows you need, and confirm. The merged file uses the cropped area; the original file is unchanged.',
-    href: '/en/guides/ride-itinerary-crop/',
-    label: 'Itinerary cropping',
-  },
-  {
-    q: 'Why was one invoice skipped?',
-    a: 'The tool compares 20-digit invoice numbers and skips duplicates with a notice. If you really need the same invoice twice, remove the existing entry first.',
-    href: '/en/guides/invoice-duplicate-check/',
-    label: 'Duplicate checks',
-  },
-  {
-    q: 'What is the difference between the web tool and the Windows app?',
-    a: 'The web tool is a quick, install-free merge for printing. The Windows app also collects invoices, checks duplicates, builds reimbursement claims and manages local data.',
-    href: '/en/download/',
-    label: 'Download',
-  },
-  {
-    q: 'Where does the Windows app store data?',
-    a: 'By default under data/, bak/ and config/ in the install directory. Uninstalling removes them, so back up the whole data folder regularly.',
-    href: '/en/guides/local-invoice-data-backup/',
-    label: 'Data and backups',
-  },
-  {
-    q: 'Can I verify an invoice here?',
-    a: 'No. This tool is for layout and reading only. Verify authenticity with the national VAT invoice platform or your tax authority.',
-    href: 'https://inv-veri.chinatax.gov.cn/fpcygzfw/national-invoice-check',
-    label: 'Verification platform',
-  },
-  {
-    q: 'Is it free? Are there ads?',
-    a: 'The online tools are free. The site shows a small number of ads to cover hosting; they do not affect file processing.',
-    href: '/en/about/',
-    label: 'About',
-  },
-  {
-    q: 'How do I report a problem?',
-    a: 'Use the support address on the Contact page, with the version, Windows version and steps to reproduce; a screenshot helps.',
-    href: '/contact/',
-    label: 'Contact',
+    id: 'tools',
+    title: 'Online tools',
+    items: [
+      {
+        q: 'Does the online merge tool upload my files?',
+        a: 'No. Merging, itinerary cropping, OFD conversion and XML parsing all run in your browser. Files never reach the server and no copy is kept; reloading the page clears them.',
+        href: '/merge/',
+        label: 'Online merge tool',
+      },
+      {
+        q: 'How many invoices fit on one A4 page in the online tool?',
+        a: 'One to four. Dense invoices work best at 1–2; simple archive invoices can use 3; 4 is a 2×2 grid on landscape A4 and suits small fixed-amount tickets. Always check the preview before printing.',
+        href: '/en/guides/a4-invoice-merge-print/',
+        label: 'A4 merge printing',
+      },
+      {
+        q: 'Why was an invoice skipped in the online merge tool?',
+        a: 'The online tool compares 20-digit invoice numbers and skips duplicates with a notice. If you really need the same invoice twice, remove the existing entry first.',
+        href: '/en/guides/invoice-duplicate-check/',
+        label: 'Duplicate checks',
+      },
+      {
+        q: 'OFD keeps spinning or will not open?',
+        a: 'This is usually a failed first download of the renderer (about 13 MB); check the network and retry. Encrypted OFD files are not supported yet; convert them to PDF with a tax tool first.',
+        href: '/en/guides/electronic-invoice-pdf-ofd-xml/',
+        label: 'PDF / OFD / XML',
+      },
+      {
+        q: 'What is the difference between PDF, OFD and XML for digital invoices?',
+        a: 'They carry the same content for different purposes. PDF is the layout file and is easiest for printing and reading; OFD and XML are the signed electronic originals to archive when required. Open XML with the site\'s XML invoice reader.',
+        href: '/en/guides/electronic-invoice-pdf-ofd-xml/',
+        label: 'PDF / OFD / XML',
+      },
+      {
+        q: 'What is the difference between the web tool and the Windows app?',
+        a: 'The web tool is install-free and suited to quick merging or reading XML. The Windows app adds collection, the confirmation queue, needs-review, claims, business trip plans, the recycle bin, original export and optional cloud sync for long-term management.',
+        href: '/en/download/',
+        label: 'Download',
+      },
+    ],
   },
 ]
 
+const faqs = groups.flatMap((group) => group.items)
 const siteUrl = 'https://fapiaoxiazi.com'
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -100,63 +263,50 @@ const jsonLd = {
 }
 ---
 
-<Base
+<SiteShell
   locale="en"
   title="FAQ"
-  description="Common questions about the online merge tool, itinerary cropping, privacy, file formats, data location and the Windows app."
+  description="Common questions about collecting invoices, the confirmation queue, needs review, claims, A4 printing, original export, business trip plans, the recycle bin, startup password, optional cloud sync and the online tools."
   jsonLd={jsonLd}
   zhPath="/faq/"
 >
-  <header class="doc-header">
-    <div class="container">
-      <nav class="breadcrumb" aria-label="Breadcrumb">
+  <header class="border-b border-border bg-surface py-12 pb-8 [&_h1]:mt-3.5 [&_h1]:text-[clamp(32px,4.4vw,52px)] [&_h1]:leading-[1.12] [&_h1]:font-bold [&_h1]:tracking-[-0.03em] [&_h1]:text-balance [&_p]:mt-3 [&_p]:max-w-[720px] [&_p]:text-[15px] [&_p]:text-muted">
+    <div class="mx-auto w-[min(var(--container),calc(100%_-_48px))] max-[640px]:w-[calc(100%_-_32px)]">
+      <nav class="flex flex-wrap gap-2 text-xs text-faint [&_a:hover]:text-primary" aria-label="Breadcrumb">
         <a href="/en/">Home</a>
         <span>/</span>
         <span>FAQ</span>
       </nav>
       <h1>FAQ</h1>
-      <p>Privacy, formats, page layout, itinerary cropping and data location. Each answer links to the step-by-step guide.</p>
+      <p>Organised by stage: collecting, checking, claiming and printing, data and sync, and the online tools. Each card links to the manual or a guide.</p>
+      <div class="mt-5 flex flex-wrap gap-2 [&_a]:rounded-full [&_a]:border [&_a]:border-border [&_a]:bg-bg [&_a]:px-3.5 [&_a]:py-1.5 [&_a]:text-xs [&_a]:font-medium [&_a]:text-muted [&_a:hover]:border-primary [&_a:hover]:text-primary">
+        {groups.map((group) => <a href={`#${group.id}`}>{group.title}</a>)}
+      </div>
     </div>
   </header>
 
-  <section class="section section-tight">
-    <div class="container faq-list">
-      {faqs.map((item) => (
-        <article class="faq-item">
-          <h2>{item.q}</h2>
-          <p>{item.a}</p>
-          <a class="faq-link" href={item.href}>{item.label}</a>
-        </article>
+  <section class="py-[64px] pb-[88px]">
+    <div class="mx-auto grid w-[min(var(--container),calc(100%_-_48px))] max-w-[1060px] gap-12 max-[640px]:w-[calc(100%_-_32px)]">
+      {groups.map((group) => (
+        <section id={group.id} class="scroll-mt-28">
+          <div class="flex items-end justify-between gap-4 border-b border-border pb-4">
+            <h2 class="text-[22px] font-bold tracking-[-0.02em] text-ink">{group.title}</h2>
+            <span class="text-xs text-faint tabular-nums">{group.items.length} items</span>
+          </div>
+          <div class="mt-5 grid gap-4 md:grid-cols-2">
+            {group.items.map((item) => (
+              <article class="flex flex-col rounded-[14px] border border-border bg-surface p-5.5 transition hover:border-border-strong">
+                <h3 class="text-[15px] font-semibold leading-[1.5] text-ink">{item.q}</h3>
+                <p class="mt-2 flex-1 text-sm leading-[1.75] text-muted">{item.a}</p>
+                <a class="mt-3.5 inline-flex w-fit items-center gap-1 text-[13px] font-medium text-primary hover:text-primary-hover" href={item.href}>
+                  {item.label}
+                  <span aria-hidden="true">→</span>
+                </a>
+              </article>
+            ))}
+          </div>
+        </section>
       ))}
     </div>
   </section>
-</Base>
-
-<style>
-  .faq-list {
-    display: grid;
-    gap: 0;
-    max-width: 860px;
-  }
-  .faq-item {
-    padding: 22px 0;
-    border-bottom: 1px solid var(--border);
-  }
-  .faq-item h2 {
-    font-size: 16px;
-    font-weight: 600;
-    color: var(--ink);
-  }
-  .faq-item p {
-    margin-top: 8px;
-    color: var(--muted);
-    font-size: 14px;
-    line-height: 1.75;
-  }
-  .faq-link {
-    display: inline-block;
-    margin-top: 8px;
-    color: var(--primary);
-    font-size: 13px;
-  }
-</style>
+</SiteShell>

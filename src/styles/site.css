@@ -1,0 +1,91 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    margin: 0;
+    background: #ffffff;
+    color: #0b1220;
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+  summary {
+    font: inherit;
+  }
+  ::selection {
+    background: #0958d9;
+    color: #fff;
+  }
+  :focus-visible {
+    outline: 2px solid #0958d9;
+    outline-offset: 3px;
+  }
+}
+
+/* Astrowind 风格主题：渐变蓝紫强调色 + 圆角卡片（只作用于新站 SiteShell 页面，工具页仍用 tokens.css）。 */
+@theme inline {
+  --color-primary: #0958d9;
+  --color-primary-hover: #0747b8;
+  --color-primary-active: #063a9c;
+  --color-primary-soft: #e8f1fd;
+  --color-bg: #ffffff;
+  --color-bg-soft: #f6f8fd;
+  --color-surface: #ffffff;
+  --color-surface-hover: #f1f5fb;
+  --color-ink: #0b1220;
+  --color-muted: #526176;
+  --color-faint: #5b677a;
+  --color-border: #e4eaf3;
+  --color-border-strong: #cfd9e8;
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --container-site: var(--container);
+  --shadow-sm: 0 8px 24px -22px rgba(11, 18, 32, 0.4);
+  --shadow-md: 0 12px 30px -24px rgba(11, 18, 32, 0.35);
+  --shadow-lg: 0 30px 70px -40px rgba(11, 18, 32, 0.4);
+}
+
+.bg-brand-gradient {
+  background-image: linear-gradient(96deg, #2563eb 0%, #4f46e5 52%, #7c3aed 100%);
+}
+
+.text-brand-gradient {
+  background-image: linear-gradient(96deg, #2563eb 0%, #4f46e5 52%, #7c3aed 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.bg-hero-blobs {
+  background-image:
+    radial-gradient(760px 420px at 88% 4%, rgba(37, 99, 235, 0.09), transparent 68%),
+    radial-gradient(520px 320px at 6% 18%, rgba(6, 182, 212, 0.07), transparent 70%);
+}
+
+.card-hover {
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.card-hover:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 22px 46px -24px rgba(37, 99, 235, 0.35);
+}

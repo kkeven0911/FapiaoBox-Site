@@ -1,107 +1,149 @@
 ---
-import Base from '../../layouts/Base.astro'
+import SiteShell from '../../layouts/SiteShell.astro'
 import Icon from '../../components/Icon.astro'
 import release from '../../data/release.json'
 
 const downloadMB = Math.round(release.sizeBytes / 1024 / 1024)
+
+const steps = [
+  {
+    title: 'Collect',
+    body: 'A manual mailbox fetch first enters a confirmation queue and is imported only after you tick it. Upload PDF, OFD, XML, images or ZIP by drag and drop, or fetch originals from QR codes and links.',
+  },
+  {
+    title: 'Check',
+    body: 'Dates, totals and categories are parsed automatically; anything missing enters "Needs review". Configure your invoice titles to flag other companies, and save crop templates for recurring itineraries.',
+  },
+  {
+    title: 'Claim',
+    body: 'An invoice can belong to only one claim and totals are summed by category. Business trip plans pick invoices by invoice date and generate a claim, with a resync check after dates change.',
+  },
+  {
+    title: 'Print and deliver',
+    body: 'Merge a claim onto A4 at 1–3 invoices per page with cut lines and blank-space watermark, or export a named ZIP of originals with invoices and itineraries grouped for finance.',
+  },
+]
 ---
 
-<Base
+<SiteShell
   locale="en"
   title="About FapiaoBox"
-  description="What FapiaoBox is, who maintains it, how to get in touch, and where the app keeps its data."
+  description="What FapiaoBox is, how it works, who maintains it, how to get in touch, and where the app keeps its data."
   zhPath="/about/"
 >
-  <header class="doc-header">
-    <div class="container">
-      <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a href="/en/">Home</a>
+  <header class="border-b border-border bg-surface py-12 pb-8">
+    <div class="mx-auto w-[min(var(--container),calc(100%_-_48px))] max-[640px]:w-[calc(100%_-_32px)]">
+      <nav class="flex flex-wrap gap-2 text-xs text-faint" aria-label="Breadcrumb">
+        <a class="hover:text-primary" href="/en/">Home</a>
         <span>/</span>
         <span>About</span>
       </nav>
-      <h1>About FapiaoBox</h1>
-      <p>
-        A local Windows app for Chinese e-invoices: collect from email, files, QR codes and links, check
-        the fields, build reimbursement claims, and print on A4.
+      <h1 class="mt-3.5 text-[clamp(32px,4.4vw,52px)] leading-[1.12] font-bold tracking-[-0.03em] text-balance">About FapiaoBox</h1>
+      <p class="mt-3 max-w-[760px] text-[15px] leading-[1.75] text-muted">
+        A local Windows app for Chinese invoices: collect from email, files, QR codes and links, check the fields, build reimbursement claims, print on A4 or export originals for finance.
       </p>
-      <div class="hero-actions" style="margin-top:22px">
-        <a class="button button-primary" href="/en/download/">
+      <div class="mt-5.5 flex flex-wrap gap-3">
+        <a class="inline-flex h-[46px] items-center justify-center gap-2 rounded-md bg-primary px-5 text-[15px] font-semibold text-white transition hover:bg-primary-hover" href="/en/download/">
           <Icon name="download" size={18} />
           Download v{release.version}
         </a>
-        <a class="button button-secondary" href="/en/guides/">Browse the guides</a>
+        <a class="inline-flex h-[46px] items-center justify-center rounded-md border border-border-strong bg-surface px-5 text-[15px] font-semibold text-ink transition hover:border-faint hover:bg-surface-hover" href="/guide/">Read the manual</a>
       </div>
     </div>
   </header>
 
-  <section class="section section-tight">
-    <div class="container about-grid">
-      <div class="about-card">
-        <h2>Why it exists</h2>
-        <p>
-          After a business trip, invoices are spread across a mailbox, a photo roll and a chat thread; the
-          itinerary finance wants is in another email; at month end, dozens of invoices have to be laid
-          out on A4, cut and pasted.
-        </p>
-        <p>
-          FapiaoBox puts collection, checking, claiming and printing into one local tool. There is no
-          account system and no cloud sync; opening the app takes you straight to the invoice library.
-        </p>
+  <section class="py-[72px]">
+    <div class="mx-auto flex w-[min(var(--container),calc(100%_-_48px))] max-w-[1080px] flex-col gap-6 max-[860px]:w-[calc(100%_-_32px)]">
+      <div class="grid grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] gap-6 max-[860px]:grid-cols-1">
+        <div class="rounded-[14px] border border-border bg-surface p-7">
+          <h2 class="text-lg font-semibold text-ink">Why it exists</h2>
+          <p class="mt-2.5 text-sm leading-[1.75] text-muted">
+            After a business trip, invoices are spread across a mailbox, a photo roll and a chat thread; the itinerary finance wants is in another email; at month end, dozens of invoices have to be laid out on A4, cut and pasted.
+          </p>
+          <p class="mt-2.5 text-sm leading-[1.75] text-muted">
+            FapiaoBox puts collection, checking, claiming and printing into one local tool. There is no account to create and the app opens straight to the invoice library. Data stays on your machine by default, and cloud sync is optional. There are no ad SDKs, no account system and no team collaboration features.
+          </p>
+        </div>
+
+        <div class="rounded-[14px] border border-border bg-surface p-7">
+          <h2 class="text-lg font-semibold text-ink">Current version</h2>
+          <ul class="mt-4.5 grid list-none gap-0 p-0">
+            <li class="flex justify-between gap-5 border-b border-border py-2.5 text-sm text-muted last:border-b-0"><span class="text-faint">Version</span><strong class="text-right font-semibold text-ink">v{release.version}</strong></li>
+            <li class="flex justify-between gap-5 border-b border-border py-2.5 text-sm text-muted last:border-b-0"><span class="text-faint">Released</span><strong class="text-right font-semibold text-ink">{release.releasedAt}</strong></li>
+            <li class="flex justify-between gap-5 border-b border-border py-2.5 text-sm text-muted last:border-b-0"><span class="text-faint">System</span><strong class="text-right font-semibold text-ink">Windows 10 / 11 x64</strong></li>
+            <li class="flex justify-between gap-5 border-b border-border py-2.5 text-sm text-muted last:border-b-0"><span class="text-faint">Installer</span><strong class="text-right font-semibold text-ink">About {downloadMB} MB</strong></li>
+            <li class="flex justify-between gap-5 border-b border-border py-2.5 text-sm text-muted last:border-b-0"><span class="text-faint">Runtime</span><strong class="text-right font-semibold text-ink">Included</strong></li>
+            <li class="flex justify-between gap-5 border-b border-border py-2.5 text-sm text-muted last:border-b-0"><span class="text-faint">Interface</span><strong class="text-right font-semibold text-ink">Chinese</strong></li>
+          </ul>
+        </div>
       </div>
 
-      <div class="about-card">
-        <h2>Current version</h2>
-        <ul class="about-list">
-          <li><span>Version</span><strong>v{release.version}</strong></li>
-          <li><span>Released</span><strong>{release.releasedAt}</strong></li>
-          <li><span>System</span><strong>Windows 10 / 11 x64</strong></li>
-          <li><span>Installer</span><strong>About {downloadMB} MB</strong></li>
-          <li><span>Runtime</span><strong>Included</strong></li>
-          <li><span>Interface</span><strong>Chinese</strong></li>
-        </ul>
+      <div class="rounded-[14px] border border-border bg-surface p-7">
+        <h2 class="text-lg font-semibold text-ink">One complete reimbursement path</h2>
+        <div class="mt-5 grid grid-cols-4 gap-4 max-[860px]:grid-cols-2 max-[560px]:grid-cols-1">
+          {steps.map((step, index) => (
+            <div class="rounded-[10px] border border-border bg-bg p-4.5">
+              <span class="text-[11px] font-bold tracking-[0.1em] text-primary uppercase">0{index + 1}</span>
+              <h3 class="mt-1.5 text-[15px] font-semibold text-ink">{step.title}</h3>
+              <p class="mt-2 text-[13px] leading-[1.7] text-muted">{step.body}</p>
+            </div>
+          ))}
+        </div>
       </div>
 
-      <div class="about-card">
-        <h2>Who maintains it</h2>
-        <p>FapiaoBox@Dengmeng</p>
-        <p>
-          Contact: <!--email_off--><a href="mailto:dorothywild368@gmail.com" style="color:var(--primary)">dorothywild368@gmail.com</a><!--/email_off-->
-        </p>
-        <p>
-          Installation problems, data migration and feature requests can all go by email. For a bug,
-          include the version number and the steps that reproduce it.
-        </p>
+      <div class="grid grid-cols-2 gap-6 max-[860px]:grid-cols-1">
+        <div class="rounded-[14px] border border-border bg-surface p-7">
+          <h2 class="text-lg font-semibold text-ink">Who maintains it</h2>
+          <p class="mt-2.5 text-sm leading-[1.75] text-muted">FapiaoBox@Dengmeng</p>
+          <p class="mt-2.5 text-sm leading-[1.75] text-muted">
+            Contact: <!--email_off--><a class="text-primary hover:text-primary-hover" href="mailto:dorothywild368@gmail.com">dorothywild368@gmail.com</a><!--/email_off-->
+          </p>
+          <p class="mt-2.5 text-sm leading-[1.75] text-muted">
+            Installation problems, data migration and feature requests can all go by email. For a bug, include the version number, Windows version and steps that reproduce it.
+          </p>
+        </div>
+
+        <div class="rounded-[14px] border border-border bg-surface p-7">
+          <h2 class="text-lg font-semibold text-ink">Data and cloud sync</h2>
+          <p class="mt-2.5 text-sm leading-[1.75] text-muted">
+            By default, invoices, claims, backups and settings live in data/, bak/ and config/ inside the install folder, and can be moved elsewhere in Settings → Data directory. Uninstalling may remove the install folder; upgrades keep these folders.
+          </p>
+          <p class="mt-2.5 text-sm leading-[1.75] text-muted">
+            Cloud sync is optional: it works only after you configure a third-party WebDAV storage and create or join a sync space. Data is encrypted end to end on this device before upload; the recovery code is shown once, and the developer never takes part in the transfer. This website uses only cookies needed to remember your language choice and to serve ads; it does not collect invoice data.
+          </p>
+          <div class="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+            <a class="text-primary hover:text-primary-hover" href="/en/privacy/">Privacy notice</a>
+            <a class="text-primary hover:text-primary-hover" href="/en/terms/">Terms of Service</a>
+            <a class="text-primary hover:text-primary-hover" href="/licenses/">Licences</a>
+          </div>
+        </div>
       </div>
 
-      <div class="about-card">
-        <h2>Third-party components</h2>
-        <p>
-          The online merge tool renders OFD with
-          <a href="https://github.com/zc310/ofd" rel="noopener" style="color:var(--primary)">zc310/ofd</a>
-          (Apache-2.0). The fallback font is Noto Sans SC (SIL OFL 1.1).
-        </p>
-        <p>
-          <a href="/ofd/THIRD_PARTY_NOTICES.md" style="color:var(--primary)">Third-party notices</a> ·
-          <a href="/ofd/OFL.txt" style="color:var(--primary)">Font licence</a>
-        </p>
-      </div>
+      <div class="grid grid-cols-2 gap-6 max-[860px]:grid-cols-1">
+        <div class="rounded-[14px] border border-border bg-surface p-7">
+          <h2 class="text-lg font-semibold text-ink">Third-party components</h2>
+          <p class="mt-2.5 text-sm leading-[1.75] text-muted">
+            The online merge tool renders OFD with{' '}
+            <a class="text-primary hover:text-primary-hover" href="https://github.com/zc310/ofd" rel="noopener">zc310/ofd</a>{' '}
+            (Apache-2.0). The fallback font is Noto Sans SC (SIL OFL 1.1).
+          </p>
+          <div class="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+            <a class="text-primary hover:text-primary-hover" href="/ofd/THIRD_PARTY_NOTICES.md">Third-party notices</a>
+            <a class="text-primary hover:text-primary-hover" href="/ofd/OFL.txt">Font licence</a>
+          </div>
+        </div>
 
-      <div class="about-card">
-        <h2>Data and terms</h2>
-        <p>
-          By default, the app keeps invoices, claims, backups and settings in <span class="inline-code">data/</span>,
-          <span class="inline-code">bak/</span> and <span class="inline-code">config/</span> inside the install folder. This website uses only the
-          cookies needed to remember your language choice and to serve ads; it does not collect invoice
-          data.
-        </p>
-        <p>
-          <a href="/en/privacy/" style="color:var(--primary)">Privacy notice</a> ·
-          <a href="/en/terms/" style="color:var(--primary)">Terms of Service</a>
-        </p>
-        <p style="color:var(--faint);font-size:12px">
-          The Chinese versions of the privacy notice and terms prevail.
-        </p>
+        <div class="rounded-[14px] border border-border bg-surface p-7">
+          <h2 class="text-lg font-semibold text-ink">Content sources and updates</h2>
+          <p class="mt-2.5 text-sm leading-[1.75] text-muted">
+            Guides are written from hands-on use, common finance practice and public tax rules. Policies, platform rules and company procedures change; when in doubt, follow your finance team and the competent tax authority.
+          </p>
+          <p class="mt-2.5 text-sm leading-[1.75] text-muted">
+            Pages are reviewed periodically. If you spot an error, email us; once confirmed, the text and the last-updated date are corrected.
+          </p>
+          <p class="mt-2.5 text-xs leading-[1.7] text-faint">The Chinese versions of the privacy notice and terms prevail.</p>
+        </div>
       </div>
     </div>
   </section>
-</Base>
+</SiteShell>

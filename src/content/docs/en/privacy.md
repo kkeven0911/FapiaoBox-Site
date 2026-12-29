@@ -37,7 +37,7 @@ The website is a product introduction and download page. It has no public user a
 - **XML invoice reader** parses and exports in the browser. The XML is not uploaded; layout, PDF and spreadsheet generation happen locally. It records an anonymous count of successful parses in the same way (no files, invoice content or accounts).
 - **Google AdSense** may set advertising cookies; see “Ads and cookies” below.
 - The hosting provider may log IP address, User-Agent and request time for security and abuse prevention, subject to its own retention policy.
-- **Downloads.** The main download button on this site passes through `fapiaoxiazi.com/api/download`, which records an anonymous daily download count using a hashed IP and User-Agent for deduplication (no raw address is stored) and then redirects to the installer on dl.fapiaobox.download. GitCode and GitHub are mirrors; visiting them is subject to their privacy policies.
+- **Downloads.** The main download button on this site passes through `fapiaoxiazi.com/api/download`, which records an anonymous daily download count together with details (OS, device type, browser, country/region, referring page, a masked IP network prefix such as 123.45.67.x, and the connecting IP address), deduplicated with a hashed IP and User-Agent, and then redirects to the installer on dl.fapiaobox.download. The full IP address is visible only to the signed-in operator in the private statistics dashboard and is automatically cleared by a scheduled task 30 days after the download; other coarse details and daily counts are kept for 1 year. GitCode and GitHub are mirrors; visiting them is subject to their privacy policies.
 - **Language preference.** If you switch language, the site stores a language-preference cookie so the choice is remembered. The cookie is functional and is not used for tracking.
 - **Contact:** [dorothywild368@gmail.com](mailto:dorothywild368@gmail.com).
 
@@ -69,9 +69,9 @@ Disconnecting sync stops the connection and clears the local sync state. It does
 
 To estimate how many devices use the app and which versions are in use, the app reports anonymous statistics by default:
 
-- **Data:** a random installation identifier (a UUID generated at first launch and stored in the local config folder; it is not a hardware or device identifier, and a reinstall or config reset creates a new one), the current version number, report time, and update-download events (version and source: GitCode or GitHub).
+- **Data:** a random installation identifier (a UUID generated at first launch and stored in the local config folder; it is not a hardware or device identifier, and a reinstall or config reset creates a new one), the current version number, report time, and update-download events (version and source: GitCode or GitHub). The request also carries the connecting IP address, country/region and an OS label, stored as the device's latest report details.
 - **Where and when:** `https://fapiaoxiazi.com/api/ping` at app start and every 6 hours while the app is running.
-- **Not included:** invoices, claims, mailbox details, accounts, file names or any local file content. The endpoint does not store raw IP addresses; it stores daily device-and-version rows only.
+- **Not included:** invoices, claims, mailbox details, accounts, file names or any local file content. Daily device-and-version rows and coarse report details are kept for 1 year; the full IP address is visible only to the signed-in operator in the private statistics dashboard and is automatically cleared 30 days after the report.
 - **Opt out:** Settings → General → Anonymous usage statistics. Turning it off stops all reports and does not affect update checks or downloads.
 
 ### What the app does not do
@@ -85,7 +85,7 @@ The current version does not require an account, does not upload invoices to a d
 - Upload staging files are cleaned up after 24 hours.
 - Backups keep the most recent N copies (7 by default) and include the invoice files, data files and mailbox encryption key.
 - Logs remain until you clean the log directory; the backend log rotates at 5 MB.
-- Anonymous usage statistics keep daily device-and-version rows for 1 year; older rows are deleted by a scheduled task. Website download counts keep daily deduplicated rows for 1 year as well.
+- Anonymous usage statistics keep daily device-and-version rows for 1 year; older rows are deleted by a scheduled task. Website download counts keep daily deduplicated rows for 1 year as well. Full IP addresses stored with device heartbeats and download events are automatically cleared 30 days after the event.
 
 ### Uninstall and deletion
 

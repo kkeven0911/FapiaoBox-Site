@@ -1,5 +1,5 @@
 ---
-import Base from '../../layouts/Base.astro'
+import SiteShell from '../../layouts/SiteShell.astro'
 import Icon from '../../components/Icon.astro'
 import { getCollection } from 'astro:content'
 import { guideSlug } from '../../i18n/config'
@@ -12,13 +12,11 @@ const releasedAt = new Date(release.releasedAt).toLocaleDateString('en-US', {
   day: 'numeric',
 })
 
-const featuredSlugs = ['electronic-invoice-pdf-ofd-xml', 'a4-invoice-merge-print', 'invoice-duplicate-check']
-const featured = (await getCollection('guides'))
-  .filter((guide) => guide.id.startsWith('en/'))
-  .filter((guide) => featuredSlugs.includes(guideSlug(guide.id)))
-  .sort((a, b) => featuredSlugs.indexOf(guideSlug(a.id)) - featuredSlugs.indexOf(guideSlug(b.id)))
+const featured = (await getCollection('docs'))
+  .filter((guide) => guide.id.startsWith('en/guides/'))
+  .sort((a, b) => (b.data.updatedAt || '').localeCompare(a.data.updatedAt || ''))
+  .slice(0, 3)
 
-const siteUrl = 'https://fapiaoxiazi.com'
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
@@ -28,684 +26,788 @@ const jsonLd = {
   softwareVersion: release.version,
   inLanguage: 'en',
   description:
-    'Windows desktop app for Chinese e-invoices: collect from email, QR codes, links, files and ZIPs, check duplicates, build reimbursement claims and print invoices on A4. Data stays on your PC.',
+    'Local Windows invoice manager for Chinese invoices: collect from email, files, QR codes and links into a confirmation queue; send invoices missing date, total or category to Needs review; one invoice belongs to one claim; business trip plans pick invoices by invoice date; print claims on A4 or export a zip of originals. Data stays local by default, with optional cloud sync.',
   downloadUrl: release.siteDownloadUrl,
   fileSize: String(release.sizeBytes),
   datePublished: release.releasedAt,
 }
+
+const heroSlides = [
+  {
+    label: 'Invoice library',
+    image: '/home/ui-library.webp',
+    width: 2513,
+    height: 1565,
+    alt: 'FapiaoBox invoice library interface: invoice cards and filter toolbar, sample data',
+    caption: 'Invoice library: filter by month, status and category in card or table view',
+  },
+  {
+    label: 'Table view',
+    image: '/home/ui-table.webp',
+    width: 2513,
+    height: 1565,
+    alt: 'FapiaoBox invoice library table view: invoice fields and attachment formats in columns, sample data',
+    caption: 'Table view: check invoice fields, attachment formats and claim status in bulk',
+  },
+  {
+    label: 'Needs review',
+    image: '/home/ui-review.webp',
+    width: 2513,
+    height: 1565,
+    alt: 'FapiaoBox invoice library filtered to Needs review, sample data',
+    caption: 'Needs review: fix missing fields in one queue and leave it once complete',
+  },
+  {
+    label: 'Claims',
+    image: '/home/ui-claims.webp',
+    width: 2513,
+    height: 1565,
+    alt: 'FapiaoBox claim list interface: claim amounts and invoice mix, sample data',
+    caption: 'Claim list: see each claim’s amount, invoice mix and print status',
+  },
+  {
+    label: 'Claim detail',
+    image: '/home/ui-claim-detail.webp',
+    width: 2513,
+    height: 1565,
+    alt: 'FapiaoBox claim detail interface: category totals and invoice lines, sample data',
+    caption: 'Claim detail: totals by category, reorder invoices or remove them',
+  },
+  {
+    label: 'Business trips',
+    image: '/home/ui-trip.webp',
+    width: 2513,
+    height: 1565,
+    alt: 'FapiaoBox business trip plans interface with generate claim actions, sample data',
+    caption: 'Business trips: pick invoices by dates and places, generate and resync claims',
+  },
+  {
+    label: 'Invoice titles',
+    image: '/home/ui-company.webp',
+    width: 2513,
+    height: 1565,
+    alt: 'FapiaoBox invoice titles settings interface, sample data',
+    caption: 'Invoice titles: save company name, tax ID and aliases to flag other companies',
+  },
+  {
+    label: 'General settings',
+    image: '/home/ui-general.webp',
+    width: 2513,
+    height: 1565,
+    alt: 'FapiaoBox general settings interface, sample data',
+    caption: 'General settings: startup, merge printing, trips, backup and diagnostics',
+  },
+]
+
+const problems = [
+  {
+    title: 'Invoices everywhere',
+    body: 'Email attachments, platform downloads, phone photos and chat links. One invoice may arrive as PDF, OFD, XML plus a separate itinerary.',
+  },
+  {
+    title: 'Checking by eye',
+    body: 'Buyer name, tax ID, invoice number, date, amount and category one by one. One missed or duplicated invoice can come back from finance.',
+  },
+  {
+    title: 'Manual delivery',
+    body: 'Dozens of invoices printed one by one or pasted onto A4 by hand; electronic originals renamed, packed and page-checked manually.',
+  },
+]
+
+const channels = [
+  {
+    name: 'Email',
+    icon: 'mail',
+    body: 'QQ, 163, 126, Sina, Aliyun, 139, Outlook, Gmail and corporate mailboxes. Authorisation codes are encrypted locally; extraction is manual and results enter a confirmation queue first.',
+  },
+  {
+    name: 'Files',
+    icon: 'file',
+    body: 'PDF, OFD, XML, JPG/PNG/BMP and ZIP up to 20 MB per file. Drag and drop or paste with Ctrl+V; ZIPs split automatically and photos can be corner-corrected.',
+  },
+  {
+    name: 'QR code',
+    icon: 'eye',
+    body: 'Upload a screenshot of the invoice QR code or paste the image; the app resolves the public fetch URL locally and downloads the original.',
+  },
+  {
+    name: 'Link',
+    icon: 'globe',
+    body: 'Paste a platform invoice link. Unknown domains ask for confirmation first; private and local addresses are blocked.',
+  },
+]
+
+const workflowSteps = [
+  {
+    num: '01',
+    kicker: 'Collect',
+    title: 'Confirm first, then import',
+    lead: 'Four intake channels. Nothing enters the invoice library until you have seen it and decided.',
+    points: [
+      'Mailbox fetch puts matches into a confirmation queue first: one invoice group per row, with PDF, OFD, XML and its itinerary ticked together. Invoices that are not your company are unticked by default; unticked items stay 30 days and are then cleared.',
+      'Uploads keep a confirmation step; identical files are skipped by SHA-256 content hash. Configure an invoice title and invoices from other companies are flagged across the library.',
+      'Downloading the same invoice again in another format may show a separate item; keep the version you need so the same invoice is not handed in twice.',
+    ],
+    link: '/en/guides/',
+    linkLabel: 'Browse the guides',
+    visual: 'channels',
+  },
+  {
+    num: '02',
+    kicker: 'Check',
+    title: 'No guessing on missing fields',
+    lead: 'If the invoice date, total or expense category is missing, the invoice goes to Needs review instead of being guessed.',
+    points: [
+      'Correct the missing or wrong fields against the invoice attachment; once all three are complete, the invoice leaves the review queue automatically.',
+      'If one seller\'s itinerary parses poorly every time, save a fixed face region in Settings → Crop templates and future invoices from the same platform use it.',
+      'Hover a row for a thumbnail, click for a full preview. Search by invoice number, seller or item name and filter by scope, status, category, type or invoice date.',
+      'Card and table views; table columns adapt to the window, fields and order can be configured and remembered, and the action column stays pinned. 24, 48 or 96 rows per page.',
+    ],
+    link: '/en/guides/',
+    linkLabel: 'Browse the guides',
+    visual: 'review',
+  },
+  {
+    num: '03',
+    kicker: 'Claim',
+    title: 'One invoice, one claim',
+    lead: 'Tick invoices to build a claim with totals by expense category; pull trip invoices back by invoice date.',
+    points: [
+      'An invoice can belong to only one claim and duplicates are blocked. Deleting a claim returns its invoices to unclaimed; the claim itself does not go to the recycle bin.',
+      'Reorder invoices, remove them or show starred only. Claims have two statuses, not printed and printed; generating the final merged PDF marks a claim printed automatically.',
+      'A business trip plan lists invoices whose invoice date falls in the inclusive date range. Invoices already in another claim are greyed out with their owner shown; add or exclude invoices manually; invoices without a date are not listed.',
+      'One plan generates at most one claim. After dates or the library change, Resync shows how many invoices will be added or removed before writing.',
+    ],
+    link: '/en/guides/',
+    linkLabel: 'Browse the guides',
+    visual: 'claim',
+  },
+  {
+    num: '04',
+    kicker: 'Deliver',
+    title: 'Hand in printouts, or a tidy set of originals',
+    lead: 'No manual pasting or renaming: merged A4 printouts and the original ZIP both come straight from the claim.',
+    points: [
+      'One, two or three invoices per A4 sheet with cut lines at equal divisions; the desktop app keeps 5 mm top/bottom and 4 mm left/right print safety margins.',
+      'Crop an itinerary to just the rows and total you need. The blank-slot watermark defaults to a backing-sheet notice, with adjustable text up to 16 characters and font size, and can be turned off.',
+      'The original ZIP is named sequence_seller_amount_date_type; each invoice and its itinerary sit in the same folder, so files stay identifiable on their own.',
+      'When an invoice has several formats only one is kept, PDF first; an OFD-only invoice also includes a converted PDF whose page count and readability are checked.',
+    ],
+    link: '/en/guides/a4-invoice-merge-print/',
+    linkLabel: 'Read the A4 merge guide',
+    image: '/home/ui-a4.webp',
+    alt: 'Merged A4 sample with three invoices on one page, cut lines and blank-slot watermark, sample data',
+    width: 2382,
+    height: 3368,
+    caption: 'Merged A4 sample: A4 layout, cut lines and a configurable blank-slot watermark',
+    portrait: true,
+  },
+]
+
+const comparisons = [
+  {
+    name: 'Excel',
+    good: 'Fields, totals, filtering',
+    gap: 'Attachments still live in folders; titles, duplicates and review are manual; no merged printing or original ZIP.',
+  },
+  {
+    name: 'Folders + cloud drive',
+    good: 'Storing and syncing files',
+    gap: 'You cannot tell which invoice is already in a claim; duplicate checks, review and print layout stay manual.',
+  },
+  {
+    name: 'Online merge tool',
+    good: 'Quick A4 layout in a browser',
+    gap: 'Reloading clears everything; it does not collect, claim, archive or export originals.',
+  },
+  {
+    name: 'FapiaoBox',
+    good: 'Connecting the whole flow',
+    gap: 'Confirmation queue, Needs review, one invoice one claim, trip selection, A4 printing and original export in one local window.',
+    highlight: true,
+  },
+]
+
+const dataFacts = [
+  {
+    title: 'Local by default',
+    body: 'Invoices, claims, backups and settings live in data/, bak/ and config/ inside the install folder and can be moved in Settings → Data directory. Viewing, organising, merging, exporting and printing work offline.',
+    icon: 'lock',
+  },
+  {
+    title: 'Startup password protects entry only',
+    body: 'A 6-digit PIN plus a security question, stored as encrypted hashes. Supports idle auto-lock, locking with Windows and a lockout after 5 wrong entries. Invoice files themselves are not encrypted by default.',
+    icon: 'shield',
+  },
+  {
+    title: 'Anonymous stats can be turned off',
+    body: 'On by default and disabled in Settings → General. It sends only a random install ID, current version and reporting time, with no invoices, account or machine data, and never affects updates or downloads.',
+    icon: 'clock',
+  },
+  {
+    title: 'Optional cloud sync, encrypted end to end',
+    body: 'Works only after you configure third-party WebDAV and create or join a sync space. Data is encrypted on this device before upload, so the storage cannot read plaintext. The recovery code is shown once; if lost with no available device the data cannot be decrypted, and the developer cannot recover it.',
+    icon: 'globe',
+  },
+]
+
+const featureGroups = [
+  {
+    title: 'Collect',
+    summary: 'Confirm first',
+    items: [
+      ['Mailbox', 'QQ, 163, 126, Aliyun, 139, Gmail and other major mailboxes'],
+      ['Confirmation queue', 'Queue first; other-company unticked; 30-day retention'],
+      ['Formats', 'PDF, OFD, XML, images, ZIP; 20 MB per file'],
+      ['Invoice titles', 'Company name and aliases; other companies flagged'],
+    ],
+  },
+  {
+    title: 'Check',
+    summary: 'No guessing',
+    items: [
+      ['Needs review', 'Missing date, total or category queues it; complete fields to leave'],
+      ['Crop templates', 'Crop once per platform and reuse it'],
+      ['Search and filters', 'Search number, seller or item; filter by scope, status, category, date'],
+      ['Views and fields', 'Card or table view; adjustable columns and fields; action column pinned'],
+    ],
+  },
+  {
+    title: 'Claim',
+    summary: 'One invoice, one claim',
+    items: [
+      ['Claims', 'One invoice one claim; Not printed / Printed'],
+      ['Category totals', 'Totals by category; reorder, remove, starred only'],
+      ['Business trips', 'Inclusive dates, one claim per plan, resync preview'],
+      ['Recycle bin', 'Invoices only; 30 days by default, 1–365 adjustable'],
+    ],
+  },
+  {
+    title: 'Deliver',
+    summary: 'Print or export',
+    items: [
+      ['A4 merge', '1–3 per page, cut lines, 5 mm / 4 mm safety margins'],
+      ['Itinerary crop', 'Keep rows and total only; original unchanged'],
+      ['Blank-slot watermark', 'Backing-sheet notice; custom text and size; can be off'],
+      ['Original export', 'Ordered ZIP; one copy per invoice; verified PDF for OFD-only'],
+    ],
+  },
+  {
+    title: 'Data and tools',
+    summary: 'Local-first',
+    items: [
+      ['Data folders', 'data/, bak/, config/; movable; updates keep them'],
+      ['Startup password', '6-digit PIN + security question; auto-lock; 5-try lockout'],
+      ['Anonymous stats', 'On by default, off in Settings; install ID and version only'],
+      ['In-app updates', 'Check, download, verify, install; GitCode or GitHub'],
+      ['Online tools', '/merge/ A4 (1–4 per page), /xml/ reader'],
+      ['Cloud sync', 'Optional WebDAV, encrypted locally; restore and on-demand originals'],
+    ],
+  },
+]
+
+const container = 'mx-auto w-[min(var(--container),calc(100%-48px))] max-[640px]:w-[calc(100%-32px)]'
+const primaryBtn = 'inline-flex h-11 items-center justify-center gap-2 rounded-[10px] bg-[var(--accent)] px-5 text-sm font-medium text-white transition-colors duration-200 hover:bg-[var(--accent-hover)]'
+const secondaryBtn = 'inline-flex h-11 items-center justify-center rounded-[10px] border border-[var(--hair-strong)] px-5 text-sm font-medium text-[var(--ink)] transition-colors duration-200 hover:bg-[var(--surface)]'
+const check = 'mt-1 h-4 w-4 flex-none text-[var(--muted)]'
 ---
 
-<Base
+<SiteShell
   locale="en"
   title="FapiaoBox — Local-first invoice management for Windows"
-  description="FapiaoBox is a Windows desktop app for Chinese e-invoices: collect from email, QR codes, links, files and ZIPs, check duplicates, build reimbursement claims and print invoices on A4. Data stays on your PC."
+  description="FapiaoBox is a local Windows invoice manager for Chinese invoices: collect from email, files, QR codes and links into a confirmation queue; review missing fields; one invoice one claim; build claims from business trips; print on A4 or export originals. Data stays local by default, with optional cloud sync."
   jsonLd={jsonLd}
   zhPath="/"
 >
-  <div class="en-home">
-    <section class="en-hero">
-      <div class="container en-hero-inner">
-        <div class="en-hero-copy">
-          <span class="eyebrow">Windows desktop app · Chinese e-invoices</span>
-          <h1>Invoices in.<br /><em>Reimbursements out.</em></h1>
-          <p class="en-lead">
-            FapiaoBox collects Chinese e-invoices from email, QR codes, download links, files and ZIPs;
-            checks the fields; builds reimbursement claims; and prints one to three invoices on a single
-            A4 sheet. Everything runs on your PC.
-          </p>
-          <div class="en-actions">
-            <a class="button button-primary" href="/en/download/">Download for Windows</a>
-            <a class="button button-secondary" href="/en/guides/">Read the guides</a>
-          </div>
-          <p class="en-note">
-            Windows 10/11 · No account · Files stay on your computer · The app interface is in Chinese
-          </p>
-        </div>
-
-        <figure class="en-shot">
-          <div class="en-shot-frame">
-            <img
-              src="/home/mock-library.png"
-              width="1600"
-              height="1000"
-              fetchpriority="high"
-              alt="FapiaoBox invoice library on Windows, shown with sample data and a Chinese interface"
-            />
-          </div>
-          <figcaption>The invoice library on Windows.</figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <section class="en-workflow">
-      <div class="container">
-        <div class="en-section-head">
-          <span class="eyebrow">Workflow</span>
-          <h2>From mailbox to A4, without retyping.</h2>
-          <p>One local library handles the whole trip: collect, check, claim, print.</p>
-        </div>
-
-        <div class="en-feature-grid">
-          <article class="en-feature">
-            <div class="en-feature-top">
-              <span class="en-step">01</span>
-              <span class="en-icon"><Icon name="mail" size={20} /></span>
-            </div>
-            <h3>Collect from anywhere</h3>
-            <p>
-              Connect a mailbox, scan a QR code, paste a download link, drag in files or drop a ZIP.
-              PDF, OFD, XML and images all land in one invoice library.
-            </p>
-            <ul>
-              <li>Mailbox extraction with IMAP</li>
-              <li>QR and link pickup in a local browser</li>
-              <li>Multi-file ZIPs and nested attachments</li>
-            </ul>
-          </article>
-
-          <article class="en-feature">
-            <div class="en-feature-top">
-              <span class="en-step">02</span>
-              <span class="en-icon"><Icon name="shield" size={20} /></span>
-            </div>
-            <h3>Check before you file</h3>
-            <p>
-              Hover over a row to preview the invoice face. If the date, amount or expense category is
-              missing, the invoice goes to review instead of straight into a claim.
-            </p>
-            <ul>
-              <li>Hover preview without opening the file</li>
-              <li>Review queue for incomplete fields</li>
-              <li>Duplicate invoice numbers are skipped</li>
-            </ul>
-          </article>
-
-          <article class="en-feature">
-            <div class="en-feature-top">
-              <span class="en-step">03</span>
-              <span class="en-icon"><Icon name="folder" size={20} /></span>
-            </div>
-            <h3>Build the claim</h3>
-            <p>
-              Select invoices and the total calculates by expense category. An invoice belongs to one
-              claim, and each claim moves through unprinted, to print, printed and archived.
-            </p>
-            <ul>
-              <li>Totals by transport, hotel, meals and more</li>
-              <li>One invoice, one reimbursement claim</li>
-              <li>Claim status from draft to archive</li>
-            </ul>
-          </article>
-
-          <article class="en-feature">
-            <div class="en-feature-top">
-              <span class="en-step">04</span>
-              <span class="en-icon"><Icon name="printer" size={20} /></span>
-            </div>
-            <h3>Print on A4</h3>
-            <p>
-              Merge one to three invoices onto an A4 sheet with cut marks, or crop a ride-hailing
-              itinerary to the rows you need. The original file never changes.
-            </p>
-            <ul>
-              <li>1–3 invoices per A4 page</li>
-              <li>Cut marks and optional backing-sheet watermark</li>
-              <li>Itinerary crop for the printed copy only</li>
-            </ul>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="en-local">
-      <div class="container en-local-inner">
-        <div class="en-local-copy">
-          <span class="eyebrow">Local by default</span>
-          <h2>Your invoices stay on your computer.</h2>
-          <p>
-            There is no account and no cloud invoice library. FapiaoBox reads files, mailboxes and QR
-            codes on your PC; parsing and OCR run locally. The developer does not receive your invoices.
-          </p>
-          <a class="en-text-link" href="/en/privacy/">Read the privacy note <span aria-hidden="true">→</span></a>
-        </div>
-
-        <div class="en-local-facts">
+  <div class="home overflow-x-clip bg-[var(--paper)] text-[var(--ink)]">
+    <section class="relative">
+      <div class="hero-wrap mx-auto w-[min(1360px,calc(100%-48px))] py-10 max-[1024px]:py-8 max-[640px]:w-[calc(100%-32px)] max-[640px]:py-6">
+        <div class="grid items-center gap-10 lg:grid-cols-[minmax(0,430px)_minmax(0,1fr)] lg:gap-12 max-[1024px]:grid-cols-1 max-[1024px]:gap-8">
           <div>
-            <h3>Data lives in the install folder</h3>
-            <p>
-              Invoices, backups and settings sit in <span class="inline-code">data/</span>,
-              <span class="inline-code">bak/</span> and <span class="inline-code">config/</span>. Copy them
-              before uninstalling: the uninstaller removes the folder.
+            <p class="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs text-[var(--muted)] tabular-nums">
+              <span>v{release.version}</span>
+              <span>Windows 10/11 x64</span>
+              <span>about {downloadMB} MB</span>
             </p>
+            <h1 class="mt-5 text-[clamp(36px,3.4vw,48px)] leading-[1.08] font-bold tracking-[-0.015em] text-[var(--ink)]">
+              Invoices from everywhere,<br />one box
+            </h1>
+            <p class="mt-5 text-[15px] leading-[1.75] text-[var(--ink-2)]">
+              A local Windows invoice manager. Collect from email, files, QR codes and links; review anything missing; build claims by trip; print on A4 or export a zip of originals for finance.
+            </p>
+            <div class="mt-6 flex flex-wrap items-center gap-3">
+              <a class={primaryBtn} href={release.siteDownloadUrl}>
+                <Icon name="download" size={16} />
+                Download Windows version
+              </a>
+              <a class={secondaryBtn} href="#workflow">See the full workflow</a>
+            </div>
           </div>
-          <div>
-            <h3>Mailbox passwords are encrypted</h3>
-            <p>
-              Mailbox credentials are stored with AES-256-GCM. The startup password protects the app
-              entry, not the invoice files on disk.
-            </p>
-          </div>
-          <div>
-            <h3>Network calls are limited</h3>
-            <p>
-              Update checks contact GitCode or GitHub. Mailbox, QR pickup, printing and the optional
-              weather lookup connect directly from your PC, not through a developer server.
-            </p>
+
+          <div class="min-w-0" data-hero-gallery>
+            <div class="rounded-[20px] bg-[var(--paper-soft)] p-3 max-[640px]:p-2">
+              <div class="relative aspect-[2513/1565] w-full overflow-hidden rounded-[14px] bg-white shadow-[0_16px_40px_-26px_rgba(15,23,42,0.3)]" aria-label="Product interface carousel">
+                {heroSlides.map((slide, index) => (
+                  <div
+                    class="hero-panel absolute inset-0"
+                    data-hero-panel={index}
+                    data-active={index === 0 ? 'true' : 'false'}
+                    data-caption={slide.caption}
+                    aria-hidden={index === 0 ? 'false' : 'true'}
+                  >
+                    <img
+                      src={slide.image}
+                      width={slide.width}
+                      height={slide.height}
+                      alt={slide.alt}
+                      fetchpriority={index === 0 ? 'high' : 'auto'}
+                      class="block h-full w-full object-contain"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+            <p class="mt-3 min-h-[1.5rem] text-xs text-[var(--muted)] tabular-nums" data-hero-caption>{heroSlides[0].caption}</p>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="en-guides">
-      <div class="container">
-        <div class="en-section-head en-section-head-row">
+    <section class="border-y border-dashed border-[var(--hair-strong)] py-8">
+      <div class={`${container} grid grid-cols-4 gap-6 max-[760px]:grid-cols-2 max-[760px]:gap-y-8`}>
+        {[
+          ['4', 'intake channels: email, files, QR, link'],
+          ['3', 'missing fields trigger Needs review'],
+          ['1–3', 'invoices per A4 sheet in a claim'],
+          ['0 accounts', 'local by default, no registration'],
+        ].map(([value, label]) => (
           <div>
-            <span class="eyebrow">Guides</span>
-            <h2>Practical notes for Chinese invoices</h2>
+            <strong class="block text-[32px] leading-none font-semibold tracking-[-0.01em] text-[var(--ink)] tabular-nums">{value}</strong>
+            <span class="mt-2 block text-[13px] leading-[1.6] text-[var(--muted)]">{label}</span>
           </div>
-          <a class="en-text-link" href="/en/guides/">All guides <span aria-hidden="true">→</span></a>
+        ))}
+      </div>
+    </section>
+
+    <section class="scroll-mt-24 py-20 max-[640px]:py-14" id="problem">
+      <div class={container}>
+        <div class="grid gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-14">
+          <div class="max-w-[34rem]">
+            <h2 class="text-[clamp(28px,3.2vw,38px)] leading-[1.18] font-semibold tracking-[-0.01em] text-balance">The tiring part is rarely filling the form</h2>
+            <p class="mt-4 text-[15px] leading-[1.75] text-[var(--ink-2)]">FapiaoBox puts collection, checking, claiming and delivery into one local Windows app: gather everything and keep junk out, work through exceptions, build claims, then print or export.</p>
+          </div>
+          <div>
+            {problems.map((problem, index) => (
+              <div class="grid grid-cols-[40px_1fr] gap-4 border-t border-[var(--hair)] py-5 first:border-t-0 first:pt-0 last:pb-0">
+                <span class="pt-0.5 font-mono text-xs text-[var(--muted)]">0{index + 1}</span>
+                <div>
+                  <h3 class="text-base font-semibold text-[var(--ink)]">{problem.title}</h3>
+                  <p class="mt-1.5 text-sm leading-[1.75] text-[var(--ink-2)]">{problem.body}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="scroll-mt-24 border-y border-[var(--hair)] bg-[var(--paper-soft)] py-20 max-[640px]:py-14" id="workflow">
+      <div class={container}>
+        <div class="max-w-[42rem]">
+          <h2 class="text-[clamp(28px,3.2vw,38px)] leading-[1.18] font-semibold tracking-[-0.01em] text-balance">From one invoice to one claim</h2>
         </div>
 
-        <div class="en-guide-grid">
+        <div class="mt-14 flex flex-col gap-16 max-[640px]:mt-10 max-[640px]:gap-12">
+          {workflowSteps.map((step, index) => (
+            <div class:list={['grid items-center gap-10 lg:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)] lg:gap-14', index % 2 === 1 ? 'lg:[&>*:first-child]:order-2' : '']}>
+              <div>
+                <div class="flex items-center gap-3 font-mono text-xs text-[var(--muted)]">
+                  <span>STEP {step.num}</span>
+                  <span>{step.kicker}</span>
+                </div>
+                <h3 class="mt-3 text-[clamp(22px,2.2vw,28px)] leading-[1.25] font-semibold tracking-[-0.01em] text-[var(--ink)]">{step.title}</h3>
+                <p class="mt-3 text-[15px] leading-[1.75] text-[var(--ink-2)]">{step.lead}</p>
+                <ul class="mt-5 grid list-none gap-2 p-0">
+                  {step.points.map((point) => (
+                    <li class="flex items-start gap-2 text-sm leading-[1.75] text-[var(--ink-2)]">
+                      <svg class={check} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
+                <a class="mt-5 inline-flex items-center gap-1 text-sm font-medium text-[var(--accent)] transition-colors duration-200 hover:text-[var(--accent-hover)]" href={step.link}>{step.linkLabel} <span aria-hidden="true">→</span></a>
+              </div>
+
+              {step.visual === 'channels' ? (
+                <div class="divide-y divide-[var(--hair)] rounded-[12px] bg-[var(--surface)] px-5">
+                  {channels.map((channel) => (
+                    <div class="flex items-start gap-3 py-4">
+                      <span class="mt-0.5 text-[var(--muted)]"><Icon name={channel.icon} size={18} stroke={1.6} /></span>
+                      <div>
+                        <strong class="block text-sm font-semibold text-[var(--ink)]">{channel.name}</strong>
+                        <span class="mt-1 block text-[13px] leading-[1.7] text-[var(--ink-2)]">{channel.body}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : step.visual === 'review' ? (
+                <div class="rounded-[16px] bg-[var(--surface)] p-6">
+                  <p class="font-mono text-xs text-[var(--muted)]">Needs review: three fields</p>
+                  <div class="mt-4 grid grid-cols-3 gap-2 max-[560px]:grid-cols-1">
+                    {['Invoice date', 'Total', 'Expense category'].map((field) => (
+                      <div class="rounded-[10px] bg-[var(--paper-soft)] px-3 py-4 text-center text-sm font-medium text-[var(--ink)]">{field}</div>
+                    ))}
+                  </div>
+                  <div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-[var(--ink-2)]">
+                    <span>Any one missing</span>
+                    <span class="text-[var(--accent)]" aria-hidden="true">→</span>
+                    <span>Needs review</span>
+                    <span class="mx-2 h-px min-w-6 flex-1 bg-[var(--hair)]"></span>
+                    <span>Complete all three</span>
+                    <span class="text-[var(--accent)]" aria-hidden="true">→</span>
+                    <span>Leaves the queue</span>
+                  </div>
+                  <p class="mt-5 border-t border-[var(--hair)] pt-4 text-[13px] leading-[1.7] text-[var(--ink-2)]">The app does not guess fields it cannot confirm. If one seller's itinerary keeps parsing poorly, save a fixed region in Settings → Crop templates and reuse it for that platform.</p>
+                </div>
+              ) : step.visual === 'claim' ? (
+                <div class="rounded-[16px] bg-[var(--surface)] p-6">
+                  <p class="font-mono text-xs text-[var(--muted)]">Claims: three rules</p>
+                  <dl class="mt-4 grid gap-0">
+                    {[
+                      ['One invoice, one claim', 'Duplicates are blocked; move an invoice out before claiming it elsewhere.'],
+                      ['Not printed → Printed', 'Generating the final merged PDF marks the claim printed; these are the only two statuses.'],
+                      ['Delete claim → unclaimed', 'Claims do not enter the recycle bin; invoices stay in the library and can be claimed again.'],
+                    ].map(([title, desc]) => (
+                      <div class="border-t border-[var(--hair)] py-3 first:border-t-0 first:pt-0">
+                        <dt class="text-sm font-semibold text-[var(--ink)]">{title}</dt>
+                        <dd class="m-0 mt-1 text-[13px] leading-[1.7] text-[var(--ink-2)]">{desc}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <p class="mt-4 border-t border-[var(--hair)] pt-4 text-[13px] leading-[1.7] text-[var(--ink-2)]">A business trip plan picks by inclusive invoice date; one plan generates at most one claim, and Resync previews additions and removals first.</p>
+                </div>
+              ) : (
+                <figure class="m-0">
+                  {step.portrait ? (
+                    <div class="flex justify-center">
+                      <img src={step.image} width={step.width} height={step.height} alt={step.alt} loading="lazy" class="h-auto max-h-[560px] w-auto rounded-[10px] shadow-[0_10px_28px_rgba(15,23,42,0.16)]" />
+                    </div>
+                  ) : (
+                    <img src={step.image} width={step.width} height={step.height} alt={step.alt} loading="lazy" class="block h-auto w-full rounded-[10px] shadow-[0_10px_28px_rgba(15,23,42,0.16)]" />
+                  )}
+                  <figcaption class:list={['mt-3 text-xs text-[var(--muted)]', step.portrait ? 'text-center' : '']}>{step.caption}</figcaption>
+                </figure>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="scroll-mt-24 py-20 max-[640px]:py-14" id="trip">
+      <div class={container}>
+        <div class="grid items-start gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-14 max-[1024px]:grid-cols-1">
+          <div>
+            <h2 class="text-[clamp(28px,3.2vw,38px)] leading-[1.18] font-semibold tracking-[-0.01em] text-balance">One trip, invoices pulled back by invoice date</h2>
+            <p class="mt-4 max-w-[30rem] text-[15px] leading-[1.75] text-[var(--ink-2)]">Enter the project, dates and destination; invoices whose invoice date falls inside are listed, and one click builds a draft claim.</p>
+            <a class="mt-4 inline-flex items-center gap-1 text-sm font-medium text-[var(--accent)] transition-colors duration-200 hover:text-[var(--accent-hover)]" href="/en/guides/">Browse the guides <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="grid grid-cols-2 gap-x-8 gap-y-6 max-[560px]:grid-cols-1">
+            {[
+              ['Dates decide the candidates', 'Inclusive invoice-date range covering both ends. Invoices already in another claim are greyed out with their owner shown; invoices without an invoice date are not listed.'],
+              ['Add, exclude, resync', 'Untick items before generating; they are recorded as excluded. Add from the library. After dates or the library change, Resync previews additions and removals first.'],
+              ['At most one claim per plan', 'Deleting a claim returns the plan to not generated; once a claim is printed the plan cannot resync; deleting a plan only unlinks it and keeps the claim.'],
+              ['Places and weather', 'Chinese province/city/district fuzzy search. Weather is off by default; when enabled it sends only the city coordinates and shows weather, clothing and travel hints.'],
+            ].map(([title, desc]) => (
+              <div class="border-t border-[var(--hair)] pt-4">
+                <strong class="block text-sm font-semibold text-[var(--ink)]">{title}</strong>
+                <span class="mt-1.5 block text-[13px] leading-[1.7] text-[var(--ink-2)]">{desc}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div class="mt-10 grid grid-cols-2 gap-x-10 gap-y-4 max-[760px]:grid-cols-1">
+          <div class="border-t border-[var(--hair)] pt-4">
+            <strong class="block text-sm font-semibold text-[var(--ink)]">Who it suits</strong>
+            <p class="mt-1.5 text-[13px] leading-[1.7] text-[var(--ink-2)]">A single user handling a dozen to dozens of invoices a month, travelling often, delivering A4 printouts or electronic originals, and preferring invoices to stay on their own PC by default.</p>
+          </div>
+          <div class="border-t border-[var(--hair)] pt-4">
+            <strong class="block text-sm font-semibold text-[var(--ink)]">What it is not for</strong>
+            <p class="mt-1.5 text-[13px] leading-[1.7] text-[var(--ink-2)]">Teams editing the same claim together, or checking invoices on a phone. The desktop app is Windows 10/11 x64 only; the online tools are designed for a desktop screen, with no mobile version.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="scroll-mt-24 border-y border-[var(--hair)] bg-[var(--paper-soft)] py-20 max-[640px]:py-14" id="compare">
+      <div class={container}>
+        <div class="max-w-[46rem]">
+          <h2 class="text-[clamp(28px,3.2vw,38px)] leading-[1.18] font-semibold tracking-[-0.01em] text-balance">Excel keeps fields, a drive keeps files, FapiaoBox runs the flow</h2>
+          <p class="mt-4 text-[15px] leading-[1.75] text-[var(--ink-2)]">Each tool does one thing well; FapiaoBox connects the gaps between collecting, checking, claiming and delivering.</p>
+        </div>
+        <div class="mt-10 grid grid-cols-4 gap-6 max-[1024px]:grid-cols-2 max-[640px]:grid-cols-1">
+          {comparisons.map((item) => (
+            <article class:list={['border-t pt-4', item.highlight ? 'border-[var(--accent)]' : 'border-[var(--hair)]']}>
+              <h3 class:list={['text-base font-semibold', item.highlight ? 'text-[var(--accent)]' : 'text-[var(--ink)]']}>{item.name}</h3>
+              <p class="mt-3 text-[13px] leading-[1.7] text-[var(--ink-2)]">Good at: {item.good}</p>
+              <p class="mt-2 text-[13px] leading-[1.7] text-[var(--muted)]">{item.highlight ? item.gap : `Gap: ${item.gap}`}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="scroll-mt-24 py-20 max-[640px]:py-14" id="local">
+      <div class={container}>
+        <div class="grid items-start gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-14 max-[1024px]:grid-cols-1">
+          <div>
+            <h2 class="text-[clamp(28px,3.2vw,38px)] leading-[1.18] font-semibold tracking-[-0.01em] text-balance">Your invoices stay on your PC, connections only go where you choose</h2>
+            <p class="mt-4 max-w-[30rem] text-[15px] leading-[1.75] text-[var(--ink-2)]">Originals, recognition results, claims, backups and settings live in data/, bak/ and config/ inside the install folder by default. There is no cloud recognition, and invoice content never transits the developer's server.</p>
+            <a class="mt-4 inline-flex items-center gap-1 text-sm font-medium text-[var(--accent)] transition-colors duration-200 hover:text-[var(--accent-hover)]" href="/en/privacy/">Read the privacy notice <span aria-hidden="true">→</span></a>
+          </div>
+
+          <div class="rounded-[16px] bg-[var(--paper-soft)] p-6">
+            <div class="rounded-[12px] bg-[var(--surface)] p-5">
+              <div class="flex items-center gap-2 text-[var(--ink)]"><span class="text-[var(--muted)]"><Icon name="lock" size={16} stroke={1.6} /></span><strong class="text-sm font-semibold">Your PC</strong></div>
+              <div class="mt-4 grid grid-cols-3 gap-4 max-[560px]:grid-cols-1">
+                {[
+                  ['data/', 'Originals, claims, recycle bin'],
+                  ['bak/', 'Backup files'],
+                  ['config/', 'Titles, crop templates, settings'],
+                ].map(([dir, desc]) => (
+                  <div>
+                    <code class="font-mono text-xs font-medium text-[var(--ink)]">{dir}</code>
+                    <span class="mt-1 block text-xs leading-[1.55] text-[var(--muted)]">{desc}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div class="my-4 flex items-center gap-3 text-xs text-[var(--muted)]">
+              <span class="h-px flex-1 border-t border-dashed border-[var(--hair-strong)]"></span>
+              <span>Connects only to services you configure</span>
+              <span class="h-px flex-1 border-t border-dashed border-[var(--hair-strong)]"></span>
+            </div>
+            <div class="grid grid-cols-2 gap-x-6 gap-y-4 max-[560px]:grid-cols-1">
+              {[
+                ['Mailbox server', 'Only when you click fetch or test a mailbox'],
+                ['Invoice platform', 'QR or link fetch; unknown domains ask first'],
+                ['Third-party WebDAV', 'Only with cloud sync enabled; encrypted first'],
+                ['Update service', 'When checking updates; automatic checks can be off'],
+                ['Weather service', 'Optional, off by default, city coordinates only'],
+              ].map(([name, when]) => (
+                <div>
+                  <strong class="block text-[13px] font-medium text-[var(--ink)]">{name}</strong>
+                  <span class="mt-0.5 block text-xs leading-[1.55] text-[var(--muted)]">{when}</span>
+                </div>
+              ))}
+            </div>
+            <p class="mt-5 border-t border-[var(--hair)] pt-4 text-xs leading-[1.65] text-[var(--muted)]">Anonymous usage stats are on by default and can be turned off in Settings. They send only a random install ID, current version and reporting time, with no invoices, account or machine information.</p>
+          </div>
+        </div>
+
+        <div class="mt-12 grid grid-cols-2 gap-x-10 gap-y-8 max-[860px]:grid-cols-1">
+          {dataFacts.map((fact) => (
+            <div class="border-t border-[var(--hair)] pt-4">
+              <div class="flex items-center gap-2 text-[var(--ink)]">
+                <span class="text-[var(--muted)]"><Icon name={fact.icon} size={16} stroke={1.6} /></span>
+                <strong class="text-[15px] font-semibold">{fact.title}</strong>
+              </div>
+              <p class="mt-2 text-[13px] leading-[1.75] text-[var(--ink-2)]">{fact.body}</p>
+            </div>
+          ))}
+        </div>
+
+        <div class="mt-10 rounded-[12px] bg-[var(--danger-bg)] px-5 py-4 text-[13px] leading-[1.75] text-[var(--danger-ink)]">
+          <strong>Updates and uninstalling differ.</strong> In-app updates keep data/, bak/ and config/; uninstalling may remove them from the install folder. Moving the data directory moves invoice data only; settings and backups need their own backup. Keep a whole-folder backup of anything important.
+        </div>
+      </div>
+    </section>
+
+    <section class="scroll-mt-24 border-y border-[var(--hair)] bg-[var(--paper-soft)] py-14 max-[640px]:py-10" id="features">
+      <div class={container}>
+        <h2 class="text-[clamp(28px,3.2vw,38px)] leading-[1.18] font-semibold tracking-[-0.01em] text-balance">Checking whether a feature exists? Look here</h2>
+        <div class="mt-8 border-t border-[var(--hair)]">
+          {featureGroups.map((group, groupIndex) => (
+            <div class="grid gap-4 border-b border-[var(--hair)] py-5 lg:grid-cols-[168px_minmax(0,1fr)] lg:gap-10">
+              <div class="flex items-baseline gap-2.5 lg:block">
+                <span class="font-mono text-xs text-[var(--muted)]">0{groupIndex + 1}</span>
+                <h3 class="text-sm font-semibold text-[var(--ink)] lg:mt-1">{group.title}</h3>
+                <p class="mt-1.5 hidden text-xs leading-[1.55] text-[var(--muted)] lg:block">{group.summary}</p>
+              </div>
+              <ul class="feature-list m-0 list-none p-0">
+                {group.items.map(([term, desc]) => (
+                  <li class="feature-item">
+                    <span class="font-medium text-[var(--ink)]">{term}</span>
+                    <span class="text-[var(--ink-2)]">{desc}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="scroll-mt-24 py-20 max-[640px]:py-14" id="guides">
+      <div class={container}>
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div class="max-w-[36rem]">
+            <h2 class="text-[clamp(28px,3.2vw,38px)] leading-[1.18] font-semibold tracking-[-0.01em] text-balance">Chinese invoices, explained</h2>
+            <p class="mt-4 text-[15px] leading-[1.75] text-[var(--ink-2)]">From receiving an e-invoice to handing it to finance: which file to keep, how to catch duplicates and how to fit invoices on A4.</p>
+          </div>
+          <a class="text-sm font-medium text-[var(--accent)] transition-colors duration-200 hover:text-[var(--accent-hover)]" href="/en/guides/">Browse all guides →</a>
+        </div>
+        <div class="mt-10 grid grid-cols-3 gap-6 max-[760px]:grid-cols-1">
           {featured.map((guide) => (
-            <a class="en-guide-card" href={`/en/guides/${guideSlug(guide.id)}/`}>
-              <span>{guide.data.category}</span>
-              <h3>{guide.data.title}</h3>
-              <p>{guide.data.description}</p>
-              <small>{guide.data.updatedAt}</small>
+            <a class="group border-t border-[var(--hair)] pt-4" href={`/en/guides/${guideSlug(guide.id)}/`}>
+              <span class="block text-xs text-[var(--muted)]">{guide.data.category}</span>
+              <h3 class="mt-2 text-[17px] leading-[1.4] font-semibold text-[var(--ink)] transition-colors duration-200 group-hover:text-[var(--accent)]">{guide.data.title}</h3>
+              <p class="mt-2 text-[13px] leading-[1.7] text-[var(--ink-2)]">{guide.data.description}</p>
+              <span class="mt-4 flex items-center justify-between text-xs text-[var(--muted)]">
+                <span class="tabular-nums">{guide.data.updatedAt}</span>
+                <span class="text-[var(--accent)]" aria-hidden="true">→</span>
+              </span>
             </a>
           ))}
         </div>
       </div>
     </section>
 
-    <section class="en-download">
-      <div class="container">
-        <div class="en-download-card">
-          <div class="en-download-copy">
-            <span class="eyebrow">Download</span>
-            <h2>FapiaoBox {release.version} for Windows</h2>
-            <p>
-              Windows 10/11 x64 · about {downloadMB} MB · released {releasedAt}.
-            </p>
-            <div class="en-actions">
-              <a class="button button-primary" href={release.siteDownloadUrl}>
-                <Icon name="download" size={18} /> Download the installer
-              </a>
-              <a class="button button-secondary" href="/en/download/">Checksum and install steps</a>
-            </div>
+    <section class="py-20 max-[640px]:py-14" id="download">
+      <div class={container}>
+        <div class="rounded-[16px] bg-[#0f172a] px-10 py-12 text-center text-[#f5f7fb] max-[640px]:px-6 max-[640px]:py-10">
+          <div class="mx-auto mb-8 w-24 border-t border-dashed border-white/25"></div>
+          <h2 class="text-[clamp(26px,3vw,34px)] leading-[1.2] font-semibold tracking-[-0.01em]">Download FapiaoBox v{release.version}</h2>
+          <p class="mx-auto mt-4 max-w-[36rem] text-sm leading-[1.7] text-white/70">Windows 10/11 x64, installer about {downloadMB} MB, released {releasedAt}, runtime included. Direct download from the official site, plus GitHub / GitCode mirrors and SHA-256 checksums.</p>
+          <div class="mt-8 flex flex-wrap justify-center gap-3">
+            <a class="inline-flex h-11 items-center justify-center gap-2 rounded-[10px] bg-[#f5f7fb] px-5 text-sm font-medium text-[#0f172a] transition-colors duration-200 hover:bg-white" href={release.siteDownloadUrl}>
+              <Icon name="download" size={16} stroke={1.6} />
+              Download the installer
+            </a>
+            <a class="inline-flex h-11 items-center justify-center rounded-[10px] border border-white/20 px-5 text-sm font-medium text-white transition-colors duration-200 hover:bg-white/10" href="/en/download/">Checksum and install steps</a>
           </div>
-          <div class="en-download-side">
-            <div><span>Version</span><strong>v{release.version}</strong></div>
-            <div><span>Platform</span><strong>Windows 10/11 x64</strong></div>
-            <div><span>Account</span><strong>Not required</strong></div>
-            <div><span>Interface</span><strong>Chinese</strong></div>
-          </div>
+          <p class="mx-auto mt-6 max-w-[36rem] text-xs leading-[1.65] text-white/55">Back up before uninstalling; data location, migration and cloud sync boundaries are explained above.</p>
         </div>
-        <p class="en-download-note">
-          The installer, license and privacy pages are available in English for reference; the Chinese
-          versions prevail.
-        </p>
       </div>
     </section>
   </div>
-</Base>
 
 <style>
-  .en-home {
-    background: var(--bg);
+  .home {
+    --paper: #f5f7fb;
+    --paper-soft: #eaf0f8;
+    --surface: #ffffff;
+    --ink: #0f172a;
+    --ink-2: #475569;
+    --muted: #64748b;
+    --hair: #e2e8f0;
+    --hair-strong: #cbd5e1;
+    --accent: #0958d9;
+    --accent-hover: #0747b8;
+    --accent-soft: #e8f1fd;
+    --danger-bg: #fdecea;
+    --danger-ink: #8a2a22;
+    color-scheme: light;
   }
-
-  .en-hero {
-    position: relative;
-    overflow: hidden;
-    padding: 64px 0 72px;
-    border-bottom: 1px solid var(--border);
-    background:
-      radial-gradient(760px 420px at 88% 4%, rgba(9, 88, 217, 0.09), transparent 68%),
-      radial-gradient(520px 320px at 6% 18%, rgba(14, 165, 233, 0.06), transparent 70%),
-      var(--bg);
-  }
-
-  .en-hero-inner {
+  .feature-list {
     display: grid;
-    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
-    align-items: center;
-    gap: 56px;
+    border-top: 1px solid var(--hair);
   }
-
-  .en-hero-copy h1 {
-    max-width: 620px;
-    margin-top: 18px;
-    font-size: clamp(40px, 4vw, 58px);
-    font-weight: 750;
-    line-height: 1.03;
-    letter-spacing: -0.045em;
-    text-wrap: balance;
-  }
-
-  .en-hero-copy h1 em {
-    font-style: normal;
-    color: var(--primary);
-  }
-
-  .en-lead {
-    max-width: 560px;
-    margin-top: 22px;
-    color: var(--muted);
-    font-size: 17px;
-    line-height: 1.75;
-    text-wrap: pretty;
-  }
-
-  .en-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px;
-    margin-top: 28px;
-  }
-
-  .en-note {
-    margin-top: 18px;
-    color: var(--faint);
-    font-size: 12px;
-    line-height: 1.6;
-  }
-
-  .en-shot {
-    min-width: 0;
-  }
-
-  .en-shot-frame {
-    overflow: hidden;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    background: var(--surface);
-    box-shadow:
-      0 1px 2px rgba(15, 23, 42, 0.05),
-      0 24px 60px -24px rgba(15, 23, 42, 0.28);
-  }
-
-  .en-shot-frame img {
-    width: 100%;
-    height: auto;
-  }
-
-  .en-shot figcaption {
-    margin-top: 12px;
-    color: var(--faint);
-    font-size: 12px;
-    text-align: right;
-  }
-
-  .en-section-head {
-    max-width: 760px;
-  }
-
-  .en-section-head h2 {
-    margin-top: 14px;
-    font-size: clamp(30px, 3.6vw, 44px);
-    font-weight: 720;
-    line-height: 1.12;
-    letter-spacing: -0.03em;
-    text-wrap: balance;
-  }
-
-  .en-section-head p {
-    max-width: 620px;
-    margin-top: 14px;
-    color: var(--muted);
-    font-size: 16px;
-    line-height: 1.75;
-  }
-
-  .en-workflow {
-    padding: 88px 0 92px;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .en-feature-grid {
+  .feature-item {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
-    margin-top: 40px;
-  }
-
-  .en-feature {
-    padding: 28px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    background: var(--surface);
-    box-shadow: var(--shadow-sm);
-  }
-
-  .en-feature-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .en-step {
-    color: var(--faint);
-    font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: 0.08em;
-  }
-
-  .en-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 38px;
-    height: 38px;
-    border-radius: 9px;
-    background: var(--primary-soft);
-    color: var(--primary);
-  }
-
-  .en-feature h3 {
-    margin-top: 20px;
-    font-size: 19px;
-    font-weight: 680;
-    letter-spacing: -0.015em;
-  }
-
-  .en-feature p {
-    margin-top: 10px;
-    color: var(--muted);
+    grid-template-columns: 96px minmax(0, 1fr);
+    column-gap: 12px;
+    padding: 10px 0;
+    border-top: 1px solid var(--hair);
     font-size: 14px;
-    line-height: 1.7;
+    line-height: 1.65;
   }
-
-  .en-feature ul {
-    margin-top: 14px;
-    padding-left: 1.1em;
-    color: var(--faint);
-    font-size: 13px;
-    line-height: 1.8;
+  .feature-item:first-child {
+    border-top: 0;
+    padding-top: 0;
   }
-
-  .en-local {
-    padding: 88px 0;
-    border-bottom: 1px solid var(--border);
-    background: var(--bg-soft);
+  .feature-item:last-child {
+    padding-bottom: 0;
   }
-
-  .en-local-inner {
-    display: grid;
-    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
-    gap: 56px;
-    align-items: start;
-  }
-
-  .en-local-copy h2 {
-    max-width: 500px;
-    margin-top: 14px;
-    font-size: clamp(30px, 3.6vw, 44px);
-    font-weight: 720;
-    line-height: 1.12;
-    letter-spacing: -0.03em;
-    text-wrap: balance;
-  }
-
-  .en-local-copy p {
-    max-width: 520px;
-    margin-top: 16px;
-    color: var(--muted);
-    font-size: 16px;
-    line-height: 1.75;
-  }
-
-  .en-text-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    margin-top: 20px;
-    color: var(--primary);
-    font-size: 14px;
-    font-weight: 600;
-  }
-
-  .en-text-link:hover {
-    color: var(--primary-hover);
-  }
-
-  .en-local-facts {
-    display: grid;
-    gap: 0;
-    border-top: 1px solid var(--border-strong);
-  }
-
-  .en-local-facts > div {
-    padding: 20px 0;
-    border-bottom: 1px solid var(--border-strong);
-  }
-
-  .en-local-facts h3 {
-    font-size: 15px;
-    font-weight: 680;
-  }
-
-  .en-local-facts p {
-    max-width: 560px;
-    margin-top: 6px;
-    color: var(--muted);
-    font-size: 13px;
-    line-height: 1.7;
-  }
-
-  .inline-code {
-    padding: 1px 5px;
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    background: var(--surface);
-    color: var(--ink);
-    font-family: var(--font-mono);
-    font-size: 0.92em;
-  }
-
-  .en-guides {
-    padding: 88px 0;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .en-section-head-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 20px;
-    max-width: none;
-  }
-
-  .en-section-head-row .en-text-link {
-    margin-top: 0;
-    padding-bottom: 6px;
-  }
-
-  .en-guide-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
-    margin-top: 36px;
-  }
-
-  .en-guide-card {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    padding: 24px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    background: var(--surface);
-    transition:
-      border-color var(--duration) var(--ease),
-      transform var(--duration) var(--ease),
-      box-shadow var(--duration) var(--ease);
-  }
-
-  .en-guide-card:hover {
-    border-color: var(--border-strong);
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-lg);
-  }
-
-  .en-guide-card > span {
-    color: var(--primary);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-  }
-
-  .en-guide-card h3 {
-    margin-top: 10px;
-    font-size: 18px;
-    font-weight: 660;
-    line-height: 1.35;
-    letter-spacing: -0.015em;
-  }
-
-  .en-guide-card p {
-    margin-top: 10px;
-    color: var(--muted);
-    font-size: 13px;
-    line-height: 1.7;
-  }
-
-  .en-guide-card small {
-    margin-top: auto;
-    padding-top: 18px;
-    color: var(--faint);
-    font-size: 12px;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .en-download {
-    padding: 88px 0 96px;
-  }
-
-  .en-download-card {
-    display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
-    gap: 48px;
-    padding: 40px;
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    background:
-      radial-gradient(620px 320px at 92% 0%, rgba(9, 88, 217, 0.08), transparent 70%),
-      var(--surface);
-    box-shadow: var(--shadow-lg);
-  }
-
-  .en-download-copy h2 {
-    margin-top: 14px;
-    font-size: clamp(26px, 3vw, 36px);
-    font-weight: 720;
-    line-height: 1.15;
-    letter-spacing: -0.03em;
-  }
-
-  .en-download-copy p {
-    max-width: 620px;
-    margin-top: 14px;
-    color: var(--muted);
-    font-size: 14px;
-    line-height: 1.75;
-  }
-
-  .en-download-side {
-    display: grid;
-    gap: 0;
-    align-content: start;
-    border-top: 1px solid var(--border);
-  }
-
-  .en-download-side > div {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 12px 0;
-    border-bottom: 1px solid var(--border);
-    font-size: 13px;
-  }
-
-  .en-download-side span {
-    color: var(--faint);
-  }
-
-  .en-download-side strong {
-    color: var(--ink);
-    font-weight: 600;
-    text-align: right;
-  }
-
-  .en-download-note {
-    margin-top: 16px;
-    color: var(--faint);
-    font-size: 12px;
-    line-height: 1.7;
-  }
-
-  @media (max-width: 1080px) {
-    .en-hero-inner,
-    .en-local-inner {
-      gap: 36px;
+  @media (min-width: 640px) {
+    .feature-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 40px;
     }
-    .en-hero-copy h1 {
-      font-size: clamp(38px, 4.4vw, 52px);
-    }
-    .en-shot-frame {
-      transform: none;
+    .feature-item:nth-child(-n + 2) {
+      border-top: 0;
+      padding-top: 0;
     }
   }
-
-  @media (max-width: 860px) {
-    .en-hero {
-      padding: 48px 0 56px;
-    }
-    .en-hero-inner,
-    .en-local-inner,
-    .en-download-card {
-      grid-template-columns: 1fr;
-    }
-    .en-hero-copy h1 {
-      font-size: clamp(34px, 8.2vw, 46px);
-    }
-    .en-shot {
-      order: 2;
-    }
-    .en-shot figcaption {
-      text-align: left;
-    }
-    .en-workflow,
-    .en-local,
-    .en-guides {
-      padding: 64px 0;
-    }
-    .en-download {
-      padding: 64px 0 72px;
-    }
-    .en-download-card {
-      padding: 28px;
-      gap: 28px;
-    }
-    .en-guide-grid {
-      grid-template-columns: 1fr;
-    }
+  .hero-panel {
+    opacity: 0;
+    transition: opacity 500ms cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
   }
-
-  @media (max-width: 640px) {
-    .en-feature-grid {
-      grid-template-columns: 1fr;
-    }
-    .en-feature {
-      padding: 22px;
-    }
-    .en-actions .button {
-      width: 100%;
+  .hero-panel[data-active='true'] {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-panel {
+      transition: none;
     }
   }
 </style>
+
+<script>
+  (() => {
+    const root = document.querySelector('[data-hero-gallery]')
+    if (!root) return
+    const panels = [...root.querySelectorAll('[data-hero-panel]')]
+    const caption = root.querySelector('[data-hero-caption]')
+    if (!panels.length) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let index = 0
+    let timer
+    const show = (next) => {
+      index = (next + panels.length) % panels.length
+      panels.forEach((panel, i) => {
+        const on = i === index
+        panel.dataset.active = on ? 'true' : 'false'
+        panel.setAttribute('aria-hidden', on ? 'false' : 'true')
+      })
+      if (caption) caption.textContent = panels[index].getAttribute('data-caption') || ''
+    }
+    const stop = () => clearInterval(timer)
+    const start = () => {
+      stop()
+      timer = setInterval(() => show(index + 1), 4800)
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stop()
+      else start()
+    })
+    start()
+  })()
+</script>
+
+<style is:global>
+  body:has(.home) > header {
+    background-color: rgba(245, 247, 251, 0.9);
+    border-color: #e2e8f0;
+  }
+  body:has(.home) > footer {
+    background-color: #edf2f9;
+    border-color: #e2e8f0;
+  }
+  body:has(.home) > footer a {
+    color: #475569;
+  }
+  body:has(.home) > footer a:hover {
+    color: #0958d9;
+  }
+  body:has(.home) > footer summary {
+    color: #0f172a;
+    font-weight: 600;
+  }
+  body:has(.home) > footer .border-border {
+    border-color: #e2e8f0;
+  }
+</style>
+</SiteShell>

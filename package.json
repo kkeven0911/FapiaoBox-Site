@@ -10,7 +10,9 @@
     "dev": "astro dev",
     "prebuild": "node scripts/check-release.mjs && node scripts/copy-pdfjs-assets.mjs",
     "build": "astro build",
+    "postbuild": "node scripts/prune-fallback.mjs",
     "preview": "astro preview",
+    "verify:urls": "node scripts/verify-url-parity.mjs",
     "sync": "node scripts/sync-content.mjs && node scripts/sync-release.mjs",
     "check": "node scripts/check-release.mjs",
     "test:xml": "node --test test/xml-parse.test.mjs",
@@ -19,24 +21,38 @@
     "upload:ofd": "node scripts/upload-ofd-engine.mjs",
     "submit:indexnow": "node scripts/submit-indexnow.mjs",
     "configure:cf": "node scripts/configure-cloudflare.mjs",
-    "deploy:cf": "npm run build && wrangler pages deploy dist --project-name fapiaobox --branch main --commit-dirty=true"
+    "deploy:cf": "npm run build && npx cf deploy --prebuilt"
   },
   "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "@xmldom/xmldom": "^0.9.12",
+    "cf": "^1.4.0",
     "typescript": "^7.0.2",
     "wrangler": "^4.171.0"
   },
   "dependencies": {
+    "@astrojs/cloudflare": "^15.0.1",
     "@astrojs/markdown-remark": "^7.3.10",
+    "@astrojs/react": "^7.1.11",
     "@astrojs/sitemap": "^3.7.7",
+    "@astrojs/starlight": "^0.43.4",
     "@aws-sdk/client-s3": "^3.1185.0",
     "@aws-sdk/lib-storage": "^3.1185.0",
-    "astro": "^7.4.14",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.3",
+    "clsx": "^2.1.1",
+    "drizzle-orm": "^0.45.4",
+    "lucide-react": "^1.96.0",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^6.5.438",
     "pdfkit": "^0.21.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "rehype-slug": "^6.0.0",
     "sharp": "^0.35.6",
+    "tailwind-merge": "^3.7.3",
+    "tailwindcss": "^4.3.5",
     "write-excel-file": "^4.1.10"
   }
 }

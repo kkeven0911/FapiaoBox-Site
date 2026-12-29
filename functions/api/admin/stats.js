@@ -190,6 +190,70 @@ export async function onRequestGet({ request, env }) {
     const retentionTotal = Number(retentionBaseRow?.n || 0)
     const retentionBack = Number(retentionBackRow?.n || 0)
 
+    const [recentRows, osRows, deviceRows, browserRows, countryRows, sourceRows] = await Promise.all([
+      db
+        .prepare(
+          `SELECT id, day, channel, version, created_at, os, device, browser, country, region, city, referer, ip_prefix, ip
+           FROM download_events ORDER BY created_at DESC LIMIT 50`,
+        )
+        .all(),
+      db
+        .prepare(
+          `SELECT COALESCE(NULLIF(os, ''), '未知') AS name, COUNT(*) AS n
+           FROM download_events GROUP BY name ORDER BY n DESC LIMIT 10`,
+        )
+        .all(),
+      db
+        .prepare(
+          `SELECT COALESCE(NULLIF(device, ''), '未知') AS name, COUNT(*) AS n
+           FROM download_events GROUP BY name ORDER BY n DESC LIMIT 10`,
+        )
+        .all(),
+      db
+        .prepare(
+          `SELECT COALESCE(NULLIF(browser, ''), '未知') AS name, COUNT(*) AS n
+           FROM download_events GROUP BY name ORDER BY n DESC LIMIT 10`,
+        )
+        .all(),
+      db
+        .prepare(
+          `SELECT COALESCE(NULLIF(country, ''), '未知') AS name, COUNT(*) AS n
+           FROM download_events GROUP BY name ORDER BY n DESC LIMIT 10`,
+        )
+        .all(),
+      db
+        .prepare(
+          `SELECT COALESCE(NULLIF(referer, ''), '直接访问') AS name, COUNT(*) AS n
+           FROM download_events GROUP BY name ORDER BY n DESC LIMIT 10`,
+        )
+        .all(),
+    ])
+    const [pingDeviceRows, mergeRecentRows, xmlRecentRows] = await Promise.all([
+      db
+        .prepare(
+          `SELECT d.install_id, d.version, d.os, d.ip, d.country, d.region, d.city, d.last_seen_at,
+                  (SELECT MIN(x.first_seen_at) FROM update_pings x WHERE x.install_id = d.install_id) AS first_seen_at,
+                  (SELECT COUNT(*) FROM update_pings x WHERE x.install_id = d.install_id) AS days,
+                  (SELECT COALESCE(SUM(x.pings), 0) FROM update_pings x WHERE x.install_id = d.install_id) AS pings,
+                  (SELECT COUNT(*) FROM update_pings x WHERE x.install_id = d.install_id AND x.day = ?) AS active_today,
+                  (SELECT COUNT(*) FROM update_pings x WHERE x.install_id = d.install_id AND x.day >= ?) AS active_7,
+                  (SELECT COUNT(*) FROM update_pings x WHERE x.install_id = d.install_id AND x.day >= ?) AS active_30,
+                  (SELECT COUNT(*) FROM update_pings x WHERE x.install_id = d.install_id AND x.day >= ? AND x.day < ?) AS prev_7
+           FROM update_pings d
+           WHERE d.rowid = (
+             SELECT x.rowid FROM update_pings x WHERE x.install_id = d.install_id
+             ORDER BY x.last_seen_at DESC, x.rowid DESC LIMIT 1
+           )
+           ORDER BY d.last_seen_at DESC LIMIT 200`,
+        )
+        .bind(today, start7, start30, prev7Start, prev7End)
+        .all(),
+      db.prepare('SELECT id, created_at, ip_hash FROM merges ORDER BY created_at DESC LIMIT 50').all(),
+      db.prepare('SELECT id, created_at, ip_hash FROM xml_uses ORDER BY created_at DESC LIMIT 50').all(),
+    ])
+
+    const dist = (rows) => (rows.results || []).map((r) => ({ name: String(r.name || '未知'), n: Number(r.n || 0) }))
+
     const snapRows = snapshots.results || []
     let ghTotal = 0
     let ghDelta = 0
@@ -267,6 +331,64 @@ export async function onRequestGet({ request, env }) {
           last30: Number(xml30?.n || 0),
           daily: dayList.map((day) => Number((xmlDaily.results || []).find((r) => r.day === day)?.n || 0)),
         },
+      },
+      downloadDetails: {
+        recent: (recentRows.results || []).map((r) => ({
+          id: Number(r.id),
+          day: r.day,
+          channel: r.channel,
+          version: r.version,
+          createdAt: Number(r.created_at),
+          os: r.os || '',
+          device: r.device || '',
+          browser: r.browser || '',
+          country: r.country || '',
+          region: r.region || '',
+          city: r.city || '',
+          referer: r.referer || '',
+          ipPrefix: r.ip_prefix || '',
+          ip: r.ip || '',
+        })),
+        byOs: dist(osRows),
+        byDevice: dist(deviceRows),
+        byBrowser: dist(browserRows),
+        byCountry: dist(countryRows),
+        bySource: dist(sourceRows),
+      },
+      deviceDetails: (pingDeviceRows.results || []).map((r) => ({
+        installId: r.install_id,
+        version: r.version || '',
+        os: r.os || '',
+        ip: r.ip || '',
+        country: r.country || '',
+        region: r.region || '',
+        city: r.city || '',
+        firstSeenAt: Number(r.first_seen_at || 0),
+        lastSeenAt: Number(r.last_seen_at || 0),
+        days: Number(r.days || 0),
+        pings: Number(r.pings || 0),
+        activeToday: Number(r.active_today || 0) > 0,
+        active7: Number(r.active_7 || 0) > 0,
+        active30: Number(r.active_30 || 0) > 0,
+        retained7: Number(r.active_7 || 0) > 0 && Number(r.prev_7 || 0) > 0,
+      })),
+      toolDetails: {
+        recent: [
+          ...(mergeRecentRows.results || []).map((r) => ({
+            id: Number(r.id),
+            tool: 'merge',
+            createdAt: Number(r.created_at),
+            ipHash: String(r.ip_hash || '').slice(0, 12),
+          })),
+          ...(xmlRecentRows.results || []).map((r) => ({
+            id: Number(r.id),
+            tool: 'xml',
+            createdAt: Number(r.created_at),
+            ipHash: String(r.ip_hash || '').slice(0, 12),
+          })),
+        ]
+          .sort((a, b) => b.createdAt - a.createdAt)
+          .slice(0, 60),
       },
     })
   } catch (e) {

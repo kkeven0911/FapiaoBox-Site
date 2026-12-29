@@ -1,12 +1,11 @@
 ---
 import { getEntry } from 'astro:content'
-import DocLayout from '../../layouts/DocLayout.astro'
+import SiteShell from '../../layouts/SiteShell.astro'
 import release from '../../data/release.json'
 
-const entry = await getEntry('docs', 'zh-cn/changelog')
+const entry = await getEntry('pages', 'zh-cn/changelog')
 if (!entry) throw new Error('缺少更新日志内容')
 
-type Item = { type: 'p' | 'li'; text: string }
 type VersionRow = {
   version: string
   time: string
@@ -81,55 +80,70 @@ function groupByDay(rows: VersionRow[]) {
 }
 
 const groups = groupByDay(days.flatMap((day) => day.rows))
+const th = 'px-3 pb-2.5 text-left text-[11.5px] font-semibold tracking-[0.04em] whitespace-nowrap text-faint border-b border-border'
+const td = 'border-b border-border px-3 py-3.5 align-top'
 ---
 
-<DocLayout
+<SiteShell
   title={entry.data.title}
-  description={entry.data.description}
-  updatedAt={entry.data.updatedAt}
-  section="更新日志"
-  showToc={false}
+  description={entry.data.description ?? ''}
+  enPath={undefined}
 >
-  <div class="changelog-lead">
-    <span>当前版本 <strong>v{release.version}</strong></span>
-    <a href="/download/">下载 Windows 版</a>
-  </div>
+  <header class="border-b border-border bg-surface py-12 pb-8">
+    <div class="mx-auto w-[min(var(--container),calc(100%_-_48px))] max-[640px]:w-[calc(100%_-_32px)]">
+      <nav class="flex flex-wrap gap-2 text-xs text-faint [&_a:hover]:text-primary" aria-label="面包屑">
+        <a href="/">首页</a>
+        <span>/</span>
+        <span>更新日志</span>
+      </nav>
+      <h1 class="mt-3.5 text-[clamp(32px,4.4vw,50px)] leading-[1.12] font-bold tracking-[-0.03em] text-balance">{entry.data.title}</h1>
+      {entry.data.description && <p class="mt-3 max-w-[720px] text-[15px] text-muted">{entry.data.description}</p>}
+      {entry.data.updatedAt && <p class="mt-3.5 text-xs text-faint tabular-nums">更新于：{entry.data.updatedAt}</p>}
+    </div>
+  </header>
 
-  <section class="changelog-panel">
-    <table class="changelog-table">
-      <thead>
-        <tr>
-          <th scope="col">日期</th>
-          <th scope="col">版本 / 时间</th>
-          <th scope="col">更新内容</th>
-        </tr>
-      </thead>
-      <tbody>
-        {groups.map((group) =>
-          group.rows.map((row, rowIndex) => (
-            <tr>
-              {rowIndex === 0 && (
-                <td class="date" rowspan={group.rows.length}>
-                  {group.label}
-                </td>
-              )}
-              <td class="version">
-                <span class="version-date">{row.dateLabel}</span>
-                <span class="version-chip">V{row.version}</span>
-                {row.time && <span class="version-time">{row.time}</span>}
-              </td>
-              <td class="body">
-                {row.paras.map((para) => <p>{para}</p>)}
-                {row.bullets.length > 0 && (
-                  <ul>
-                    {row.bullets.map((bullet) => <li>{bullet}</li>)}
-                  </ul>
+  <div class="mx-auto w-[min(var(--container),calc(100%_-_48px))] py-11 pb-24 max-[640px]:w-[calc(100%_-_32px)]">
+    <div class="mb-6 flex max-w-[760px] flex-wrap items-center gap-x-[18px] gap-y-1.5 rounded-md border border-border bg-surface px-4 py-3.5 text-[13px] text-muted">
+      <span>当前版本 <strong class="text-ink tabular-nums">v{release.version}</strong></span>
+      <a class="font-semibold text-primary hover:text-primary-hover" href="/download/">下载 Windows 版</a>
+    </div>
+
+    <section class="max-w-[760px]">
+      <table class="w-full border-collapse text-sm max-[640px]:block max-[640px]:text-[13px]">
+        <thead class="max-[640px]:hidden">
+          <tr>
+            <th class={`${th} w-[136px]`} scope="col">日期</th>
+            <th class={`${th} w-[106px]`} scope="col">版本 / 时间</th>
+            <th class={th} scope="col">更新内容</th>
+          </tr>
+        </thead>
+        <tbody class="max-[640px]:block">
+          {groups.map((group) =>
+            group.rows.map((row, rowIndex) => (
+              <tr class="max-[640px]:block max-[640px]:border-b max-[640px]:border-border max-[640px]:py-3.5">
+                {rowIndex === 0 && (
+                  <td class="border-b border-border px-3 py-3.5 align-top text-[12.5px] leading-[1.6] text-faint tabular-nums max-[640px]:hidden" rowspan={group.rows.length}>
+                    {group.label}
+                  </td>
                 )}
-              </td>
-            </tr>
-          )),
-        )}
-      </tbody>
-    </table>
-  </section>
-</DocLayout>
+                <td class="border-b border-border px-3 py-3.5 align-top whitespace-nowrap max-[640px]:flex max-[640px]:flex-wrap max-[640px]:items-center max-[640px]:gap-x-2 max-[640px]:gap-y-1.5 max-[640px]:border-0 max-[640px]:p-0 max-[640px]:whitespace-normal">
+                  <span class="hidden text-faint text-[11px] leading-[1.5] tabular-nums max-[640px]:block max-[640px]:w-full">{row.dateLabel}</span>
+                  <span class="inline-block rounded-sm border border-border bg-surface px-1.5 py-px font-mono text-[11.5px] font-semibold leading-[1.6] text-ink max-[640px]:px-1.5 max-[640px]:text-[10.5px]">V{row.version}</span>
+                  {row.time && <span class="mt-1.5 block font-mono text-[11.5px] text-faint tabular-nums max-[640px]:mt-0 max-[640px]:text-[10.5px]">{row.time}</span>}
+                </td>
+                <td class="border-b border-border px-3 py-3.5 align-top leading-[1.75] text-muted [&_p]:mb-1.5 [&_p:last-child]:mb-0 [&_ul]:m-0 [&_ul]:pl-[1.15em] [&_li]:my-[3px] [&_li::marker]:text-border-strong max-[640px]:mt-1.5 max-[640px]:border-0 max-[640px]:p-0 max-[640px]:leading-[1.7]">
+                  {row.paras.map((para) => <p>{para}</p>)}
+                  {row.bullets.length > 0 && (
+                    <ul>
+                      {row.bullets.map((bullet) => <li>{bullet}</li>)}
+                    </ul>
+                  )}
+                </td>
+              </tr>
+            )),
+          )}
+        </tbody>
+      </table>
+    </section>
+  </div>
+</SiteShell>

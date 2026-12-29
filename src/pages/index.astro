@@ -1,6 +1,61 @@
 ---
-import Base from '../layouts/Base.astro'
+import SiteShell from '../layouts/SiteShell.astro'
+import Icon from '../components/Icon.astro'
+import { getCollection } from 'astro:content'
+import { guideSlug } from '../i18n/config'
 import release from '../data/release.json'
+
+// 根路径按需渲染：在 Worker 上先做语言推荐（原 functions/index.js 的逻辑）。
+export const prerender = false
+
+const BOT = /bot|crawler|spider|slurp|googlebot|bingbot|baiduspider|google-inspectiontool|adsbot|mediapartners-google|yandex|duckduckbot/i
+const CJK_COUNTRIES = new Set(['CN', 'HK', 'MO', 'TW'])
+
+const langRedirect = (target: string, cookieValue?: string) =>
+  new Response(null, {
+    status: 302,
+    headers: {
+      location: target,
+      'cache-control': 'no-store',
+      ...(cookieValue
+        ? { 'set-cookie': `fapiao-locale=${cookieValue}; Path=/; Max-Age=31536000; SameSite=Lax; Secure` }
+        : {}),
+    },
+  })
+
+if (Astro.request.method === 'GET') {
+  const url = new URL(Astro.request.url)
+  const ua = Astro.request.headers.get('user-agent') || ''
+  if (!BOT.test(ua)) {
+    const query = url.searchParams.get('lang')
+    if (query === 'en' || query === 'zh') {
+      return langRedirect(query === 'en' ? '/en/' : '/', query)
+    }
+    const cookie = Astro.request.headers.get('cookie') || ''
+    const preference = /(?:^|;\s*)fapiao-locale=(zh|en)(?:;|$)/.exec(cookie)?.[1]
+    if (preference === 'en') return langRedirect('/en/')
+    if (preference !== 'zh') {
+      const country = (
+        (Astro.request as Request & { cf?: { country?: string } }).cf?.country || ''
+      ).toUpperCase()
+      const acceptLanguage = Astro.request.headers.get('accept-language') || ''
+      const preferEnglish = country ? !CJK_COUNTRIES.has(country) : /^en\b/i.test(acceptLanguage)
+      if (preferEnglish) return langRedirect('/en/')
+    }
+  }
+}
+
+const downloadMB = Math.round(release.sizeBytes / 1024 / 1024)
+const releasedAt = new Date(release.releasedAt).toLocaleDateString('zh-CN', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+})
+
+const featured = (await getCollection('docs'))
+  .filter((guide) => guide.id.startsWith('guides/'))
+  .sort((a, b) => (b.data.updatedAt || '').localeCompare(a.data.updatedAt || ''))
+  .slice(0, 3)
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -11,1529 +66,787 @@ const jsonLd = {
   softwareVersion: release.version,
   inLanguage: 'zh-CN',
   description:
-    'Windows 本地发票管理工具：从邮箱、文件、二维码、链接提取发票，PDF、OFD、XML、图片和压缩包直接导入；核对后勾选成单，金额自动合计，合并打印到 A4。数据默认只存本机。',
+    'Windows 本地发票管理工具：邮箱、文件、二维码、链接收票，先经待确认队列再入库；开票日期、价税合计或消费类别缺失的票进入待复核；一张票只进一张报销单，出差计划按开票日期圈票，报销单可合并打印 A4 或导出原件 ZIP。数据默认存本机，云同步可选。',
   downloadUrl: release.githubDownloadUrl,
   fileSize: String(release.sizeBytes),
   datePublished: release.releasedAt,
 }
+
+const heroSlides = [
+  {
+    label: '发票库',
+    image: '/home/ui-library.webp',
+    width: 2513,
+    height: 1565,
+    alt: '发票匣子发票库界面：发票卡片列表与筛选工具栏，示例数据',
+    caption: '发票库：按月份、状态与类别筛选，支持卡片和表格视图',
+  },
+  {
+    label: '表格视图',
+    image: '/home/ui-table.webp',
+    width: 2513,
+    height: 1565,
+    alt: '发票匣子发票库表格视图：按列展示发票字段与附件格式，示例数据',
+    caption: '表格视图：批量核对票面字段、附件格式与归集状态',
+  },
+  {
+    label: '待复核',
+    image: '/home/ui-review.webp',
+    width: 2513,
+    height: 1565,
+    alt: '发票匣子发票库待复核筛选界面，示例数据',
+    caption: '待复核：集中处理缺失字段，补齐后自动离开队列',
+  },
+  {
+    label: '报销单',
+    image: '/home/ui-claims.webp',
+    width: 2513,
+    height: 1565,
+    alt: '发票匣子报销单列表界面：单据金额与发票构成，示例数据',
+    caption: '报销单列表：查看每个单据的金额、发票构成与打印状态',
+  },
+  {
+    label: '报销单详情',
+    image: '/home/ui-claim-detail.webp',
+    width: 2513,
+    height: 1565,
+    alt: '发票匣子报销单详情界面：费用汇总与发票明细，示例数据',
+    caption: '报销单详情：按费用类别汇总，调整顺序与移出单据',
+  },
+  {
+    label: '出差计划',
+    image: '/home/ui-trip.webp',
+    width: 2513,
+    height: 1565,
+    alt: '发票匣子出差计划界面：计划列表与生成报销单操作，示例数据',
+    caption: '出差计划：按起止日期与地点圈票，生成并重新同步报销单',
+  },
+  {
+    label: '发票抬头',
+    image: '/home/ui-company.webp',
+    width: 2513,
+    height: 1565,
+    alt: '发票匣子发票标题配置界面，示例数据',
+    caption: '发票抬头：登记本公司名称、税号与别名，自动标记非本公司发票',
+  },
+  {
+    label: '通用配置',
+    image: '/home/ui-general.webp',
+    width: 2513,
+    height: 1565,
+    alt: '发票匣子通用配置界面，示例数据',
+    caption: '通用配置：管理启动、合并打印、出差计划、备份与诊断',
+  },
+]
+
+const problems = [
+  {
+    title: '票散在四处',
+    body: '邮箱附件、平台下载、手机照片、聊天里的链接；一张票还可能同时带 PDF、OFD、XML 和一份行程单。',
+  },
+  {
+    title: '核对全靠眼睛',
+    body: '抬头、税号、号码、日期、金额、消费类别逐张看。漏一张、重复一张，月底都可能被退回。',
+  },
+  {
+    title: '交付靠手工',
+    body: '几十张票逐张打印，或用 A4 手工拼版；交电子原件还要逐份改名、打包、核对页数。',
+  },
+]
+
+const channels = [
+  {
+    name: '邮箱',
+    icon: 'mail',
+    body: 'QQ、163、126、Sina、阿里、139、Outlook、Gmail 与企业邮箱；授权码加密保存，手动触发提取，扫描结果先进入待确认队列。',
+  },
+  {
+    name: '文件',
+    icon: 'file',
+    body: 'PDF、OFD、XML、JPG/PNG/BMP 与 ZIP，单个文件不超过 20 MB；可拖拽、Ctrl+V 粘贴；ZIP 自动拆包，图片可拖四角校正。',
+  },
+  {
+    name: '二维码',
+    icon: 'eye',
+    body: '上传发票获取二维码截图，或直接粘贴二维码图片，本机解析公开取票地址并下载原件。',
+  },
+  {
+    name: '链接',
+    icon: 'globe',
+    body: '粘贴平台取票链接；未知域名先征得确认，不访问内网地址或本机资源。',
+  },
+]
+
+const workflowSteps = [
+  {
+    num: '01',
+    kicker: '收票',
+    title: '先确认，再入库',
+    lead: '邮箱、文件、二维码、链接四个入口，收到的票先看清楚，再决定哪些进发票库。',
+    points: [
+      '邮箱手动提取，扫描结果先进入「待确认」：一个发票合集一行，同一张票的 PDF、OFD、XML 和行程单一起勾选；非本公司默认不勾选，未勾选的票保留 30 天后清理。',
+      '入库前保留上传确认窗口；相同文件按内容 SHA-256 去重。配置「发票抬头」后，全库自动标出非本公司的发票。',
+      '相同文件按内容 SHA-256 跳过；同一张票换了格式重新下载，可能单独显示，核对后保留需要的版本，不把同一张票重复交出去。',
+    ],
+    link: '/guides/email-invoice-fetch-setup/',
+    linkLabel: '看邮箱收票与待确认队列',
+    visual: 'channels',
+  },
+  {
+    num: '02',
+    kicker: '核对',
+    title: '缺字段的票，不硬猜',
+    lead: '开票日期、价税合计、消费类别，缺任何一项就进入「待复核」，不拿猜测凑数。',
+    points: [
+      '对照发票附件修正缺失或错误的字段；三项齐全后，发票自动离开待复核队列。',
+      '同一销售方的行程单反复识别不准，可在「配置 → 裁剪模板」框选固定票面区域，后续同平台票据自动套用。',
+      '列表悬停看票面缩略图，点击看大图；搜索支持发票号码、销售方和项目名称，可按范围、状态、类别、票种或开票日期筛选。',
+      '卡片和表格两种视图；表格列宽自适应，字段与顺序可调并记住，右侧操作列固定。每页 24、48、96 条。',
+    ],
+    link: '/guide/',
+    linkLabel: '打开使用手册',
+    visual: 'review',
+  },
+  {
+    num: '03',
+    kicker: '归集',
+    title: '一张票，只能进一张报销单',
+    lead: '勾选成单，金额按费用类别自动汇总；出差票按开票日期圈回来。',
+    points: [
+      '一张发票只能归集进一张报销单，重复添加会被拦截；删除报销单会把发票退回未归集，单据本身不进入回收站。',
+      '报销单支持调整顺序、移出单据和仅看星标；状态只有「未打印 / 已打印」，生成正式合并 PDF 后自动标记为已打印。',
+      '出差计划按开票日期闭区间列出候选，含起止两天；已在其他单里的票置灰并说明归属，可手动补票或排除，没有开票日期的票不列入。',
+      '一个计划最多生成一张报销单；日期或票库变化后点「重新同步」，先看新增和移除张数，确认后才写入。',
+    ],
+    link: '/guides/business-trip-reimbursement/',
+    linkLabel: '看出差报销流程',
+    visual: 'claim',
+  },
+  {
+    num: '04',
+    kicker: '交单',
+    title: '交打印件，或交一套原件',
+    lead: '最后一步不靠手工拼版和改名：A4 合并打印和导出原件 ZIP 都从报销单直接出。',
+    points: [
+      '报销单每页 1、2、3 张，按 A4 排版；裁切线在等分处，桌面版预留上下 5 mm、左右 4 mm 打印安全边距。',
+      '行程单可只保留明细与合计；空位水印默认「可作报销底单使用」，文案最多 16 个字、字号可调，也可以在配置里关闭。',
+      '导出原件 ZIP 按「序号_销售方_金额_日期_票种」命名；发票和对应行程单放在同一文件夹，单独拿出来也能分清。',
+      '同一张票有多种格式只留一份，默认 PDF 优先；只有 OFD 时同时输出 OFD 和一份校验过页数、可读性的 PDF。',
+    ],
+    link: '/guides/a4-invoice-merge-print/',
+    linkLabel: '看 A4 合并打印与导出规则',
+    image: '/home/ui-a4.webp',
+    alt: '合并打印样张：一张 A4 排 3 张发票，带裁切线与空位水印，示例票面',
+    width: 2382,
+    height: 3368,
+    caption: '合并打印样张：A4 排版、裁切线与可配置的空位水印',
+    portrait: true,
+  },
+]
+
+const comparisons = [
+  {
+    name: 'Excel',
+    good: '记字段、算合计、筛选',
+    gap: '附件还在各个文件夹；抬头、重复和待复核要自己标；不能合并打印或导出原件包。',
+  },
+  {
+    name: '文件夹和网盘',
+    good: '存文件、同步文件',
+    gap: '看不出哪张票进过报销单；查重、复核、打印排版仍然靠手工。',
+  },
+  {
+    name: '在线合并工具',
+    good: '临时把发票排到 A4',
+    gap: '刷新页面就清空；不收票、不成单、不留档，也没有报销单和原件导出。',
+  },
+  {
+    name: '发票匣子',
+    good: '把整条流程接起来',
+    gap: '待确认、待复核、一张票一单、出差圈票、合并打印和导出原件，在一个本地窗口里完成。',
+    highlight: true,
+  },
+]
+
+const dataFacts = [
+  {
+    title: '默认在本地',
+    body: '发票、报销单、备份和配置默认放在安装目录的 data/、bak/、config/，可在「配置 → 数据目录」迁移。断网也能查看、整理、合并、导出和打印。',
+    icon: 'lock',
+  },
+  {
+    title: '启动密码只保护入口',
+    body: '6 位数字加安全问题；密码和答案只存加密哈希。支持闲置自动上锁、跟随 Windows 锁屏，连续输错 5 次锁定。发票文件本身默认不加密。',
+    icon: 'shield',
+  },
+  {
+    title: '匿名统计可关闭',
+    body: '默认开启，可在「配置 → 通用」关闭；只发送随机安装标识、当前版本号和上报时间，不含发票、账号或机器信息，不影响更新检查与下载。',
+    icon: 'clock',
+  },
+  {
+    title: '云同步可选，端到端加密',
+    body: '只有你自行配置第三方 WebDAV 并创建或接入同步空间后才启用。数据在本机加密后上传，存储服务读不到明文；恢复码只显示一次，丢失且无可用设备时无法解密，开发者也无法恢复。',
+    icon: 'globe',
+  },
+]
+
+const featureGroups = [
+  {
+    title: '收票',
+    summary: '先确认再入库',
+    items: [
+      ['邮箱', 'QQ、163、126、阿里、139、Gmail 等主流邮箱'],
+      ['待确认', '先入队列，勾选入库；非本公司默认不勾，保留 30 天'],
+      ['格式', 'PDF、OFD、XML、图片、ZIP；单文件 ≤ 20 MB'],
+      ['发票抬头', '登记本公司名称与别名，非本公司发票自动标出'],
+    ],
+  },
+  {
+    title: '核对',
+    summary: '缺字段不硬猜',
+    items: [
+      ['待复核', '缺开票日期、价税合计或消费类别即入队，补齐自动出队'],
+      ['裁剪模板', '常用行程单框选一次，同平台票据自动套用'],
+      ['搜索筛选', '按号码、销售方、项目搜索；多条件筛选'],
+      ['视图与字段', '卡片 / 表格切换；列宽、字段可调，操作列固定'],
+    ],
+  },
+  {
+    title: '成单',
+    summary: '一票一单',
+    items: [
+      ['报销单', '一张票只进一张单；状态未打印 / 已打印'],
+      ['费用汇总', '按费用类别自动合计，可排序、移出、仅看星标'],
+      ['出差计划', '按开票日期闭区间圈票，一计划一单，重新同步'],
+      ['回收站', '仅发票删除进入；默认 30 天，可调 1–365 天'],
+    ],
+  },
+  {
+    title: '交付',
+    summary: '打印与导出',
+    items: [
+      ['A4 合并', '每页 1–3 张，带裁切线，上下 5 mm、左右 4 mm 边距'],
+      ['行程单裁剪', '只保留行程明细与合计，原件不变'],
+      ['空位水印', '默认「可作报销底单使用」，文案、字号可调可关'],
+      ['导出原件', 'ZIP 按顺序命名；同票多格式留一份；OFD 附校验 PDF'],
+    ],
+  },
+  {
+    title: '数据与工具',
+    summary: '本地优先',
+    items: [
+      ['数据目录', 'data/、bak/、config/；可迁移，升级保留'],
+      ['启动密码', '6 位数字 + 安全问题；自动锁屏、输错 5 次锁定'],
+      ['匿名统计', '默认开启可关闭，只发安装标识与版本号'],
+      ['应用内更新', '检查、下载、校验、安装；支持 GitCode / GitHub'],
+      ['在线工具', '/merge/ 合并 A4（1–4 张）、/xml/ 读 XML'],
+      ['云同步', '可选 WebDAV，本机加密；空库恢复与按需下载'],
+    ],
+  },
+]
+
+const container = 'mx-auto w-[min(var(--container),calc(100%-48px))] max-[640px]:w-[calc(100%-32px)]'
+const primaryBtn = 'inline-flex h-11 items-center justify-center gap-2 rounded-[10px] bg-[var(--accent)] px-5 text-sm font-medium text-white transition-colors duration-200 hover:bg-[var(--accent-hover)]'
+const secondaryBtn = 'inline-flex h-11 items-center justify-center rounded-[10px] border border-[var(--hair-strong)] px-5 text-sm font-medium text-[var(--ink)] transition-colors duration-200 hover:bg-[var(--surface)]'
+const check = 'mt-1 h-4 w-4 flex-none text-[var(--muted)]'
 ---
 
-<Base
-  overlayHeader
+<SiteShell
   title="发票匣子 - 个人发票全能管理、报销与归集在线合并打印工具"
-  description="发票匣子是一款 Windows 本地发票管理工具：从邮箱、文件、二维码、链接提取发票，PDF、OFD、XML、图片和压缩包直接导入；核对后勾选成单，金额自动合计，合并打印到 A4。数据默认只存本机。"
+  description="发票匣子是一款 Windows 本地发票管理工具：邮箱、文件、二维码、链接收票，待确认后入库；待复核集中处理；一张票只进一张报销单，出差计划按开票日期圈票；报销单可合并打印 A4 或导出原件 ZIP。数据默认存本机，云同步可选。"
   jsonLd={jsonLd}
   enPath="/en/"
 >
-  <div class="home-v2">
-<section class="hero-carousel" id="top" aria-label="核心功能轮播">
-      <div class="slides">
-        <article class="slide is-active" id="slide-0" aria-label="收票" data-slide="0">
-          <div class="container slide-inner">
-            <div class="slide-copy">
-              <span class="slide-kicker">01 / 收票</span>
-              <h1>多渠道<br /><em>提取发票</em></h1>
-              <p class="slide-text">邮箱、文件、二维码、粘贴取票链接，四种方式都能收。PDF、OFD、XML、图片和压缩包可以直接导入，压缩包里装多张也能一次处理。</p>
-              <div class="slide-actions">
-                <a class="btn btn-primary" href="#download">下载 Windows 版</a>
-                <button class="btn btn-ghost" data-next>看下一张</button>
-              </div>
-            </div>
-            <div class="slide-visual">
-              <div class="app-frame">
-                <div class="app-window">
-                  <div class="demo">
-                    <img src="/home/mock-library.png" width="1600" height="1000" fetchpriority="high" alt="发票匣子发票库示例界面，示例数据" />
-                    <div class="demo-layer" aria-hidden="true">
-                      <div class="demo-veil s1-veil"><b>松开，导入发票</b><small>PDF · OFD · XML · 图片 · 压缩包</small></div>
-                      <span class="demo-file s1-file" style="left: 6.5%">PDF<span>发票</span></span>
-                      <span class="demo-file s1-file" style="left: 14%">OFD<span>发票</span></span>
-                      <span class="demo-file s1-file" style="left: 21.5%">XML<span>数据</span></span>
-                      <svg class="demo-cursor s1-cursor" viewBox="0 0 24 24"><path d="M5 3.2 19 12l-6.2 1.4L10 20z" fill="#fff" stroke="#0f172a" stroke-width="1.7" stroke-linejoin="round" /></svg>
-                      <span class="demo-ripple s1-ripple" style="left: 19.2%; top: 9.2%"></span>
-                      <div class="demo-toast s1-toast">3 张发票已识别</div>
-                    </div>
-                  </div>
-                </div>
-                <span class="float-chip" data-status="拖入文件|识别 PDF / OFD / XML|等待核对" aria-hidden="true">拖入文件</span>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        <article class="slide" id="slide-1" aria-label="核对" data-slide="1">
-          <div class="container slide-inner">
-            <div class="slide-copy">
-              <span class="slide-kicker">02 / 核对</span>
-              <h1>核对清楚，<br /><em>再入库。</em></h1>
-              <p class="slide-text">鼠标停在列表上就能看票面，不用打开原文件。发票日期、金额、消费类别缺任何一项，会自动进「待复核」；同一张票也不会重复入库。</p>
-              <div class="slide-actions">
-                <button class="btn btn-ghost" data-next>看下一张</button>
-              </div>
-            </div>
-            <div class="slide-visual">
-              <div class="app-frame">
-                <div class="app-window">
-                  <div class="demo">
-                    <img src="/home/mock-library-preview.png" width="1600" height="1000" loading="lazy" alt="发票库与悬浮票面预览，示例数据" />
-                    <div class="demo-layer" aria-hidden="true">
-                      <span class="demo-ring s2-ring" style="left: 44.2%; top: 18.8%; width: 28.3%; height: 13.2%"></span>
-                      <div class="demo-scan s2-scan" style="left: 72.6%; top: 5.6%; width: 27.4%; height: 94.4%"></div>
-                      <svg class="demo-cursor s2-cursor" viewBox="0 0 24 24"><path d="M5 3.2 19 12l-6.2 1.4L10 20z" fill="#fff" stroke="#0f172a" stroke-width="1.7" stroke-linejoin="round" /></svg>
-                    </div>
-                  </div>
-                </div>
-                <span class="float-chip" data-status="悬停第 2 张|票面与字段对照|标记为待复核" aria-hidden="true">悬停第 2 张</span>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        <article class="slide" id="slide-2" aria-label="归集" data-slide="2">
-          <div class="container slide-inner">
-            <div class="slide-copy">
-              <span class="slide-kicker">03 / 归集</span>
-              <h1>勾选发票，<br /><em>自动合计。</em></h1>
-              <p class="slide-text">勾选发票，金额会按费用类型自动汇总。一张票只能进一张报销单；从「未打印」到「待打印」「已打印」「已归档」，每一步状态都有记录。</p>
-              <div class="slide-actions">
-                <button class="btn btn-ghost" data-next>看下一张</button>
-              </div>
-            </div>
-            <div class="slide-visual">
-              <div class="app-frame">
-                <div class="app-window">
-                  <div class="demo">
-                    <img src="/home/mock-claim.png" width="1600" height="1000" loading="lazy" alt="报销单详情示例界面，示例数据" />
-                    <div class="demo-layer" aria-hidden="true">
-                      <span class="demo-row s3-rows" style="left: 17.2%; top: 46%; width: 65.6%; height: 6.4%"></span>
-                      <div class="demo-formula s3-formula">¥938.10 + ¥824.21 = <b>¥1,762.31</b></div>
-                      <svg class="demo-cursor s3-cursor" viewBox="0 0 24 24"><path d="M5 3.2 19 12l-6.2 1.4L10 20z" fill="#fff" stroke="#0f172a" stroke-width="1.7" stroke-linejoin="round" /></svg>
-                      <span class="demo-ripple s3-ripple" style="left: 75%; top: 29.6%"></span>
-                    </div>
-                  </div>
-                </div>
-                <span class="float-chip" data-status="勾选发票|费用自动合计|合并打印" aria-hidden="true">勾选发票</span>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        <article class="slide" id="slide-3" aria-label="打印" data-slide="3">
-          <div class="container slide-inner">
-            <div class="slide-copy">
-              <span class="slide-kicker">04 / 打印</span>
-              <h1>合并打印，<br /><em>一张 A4。</em></h1>
-              <p class="slide-text">每页可以放 1、2、3 张，打印后沿裁切线裁开。行程单不用整页打，框选需要的明细，只裁那一块。</p>
-              <div class="slide-actions">
-                <a class="btn btn-primary" href="#download">下载 Windows 版</a>
-                <a class="btn btn-ghost" href="#data">查看数据说明</a>
-              </div>
-            </div>
-            <div class="slide-visual print-scene">
-              <div class="paper-frame print-backdrop" aria-hidden="true">
-                <img src="/home/mock-a4.png" width="1191" height="1684" loading="lazy" alt="" />
-              </div>
-              <div class="crop-dialog">
-                <div class="crop-head">
-                  <strong>裁剪行程单</strong>
-                  <span>真实行程单 · 手机号与详细地址已处理</span>
-                  <span class="crop-close" aria-hidden="true">×</span>
-                </div>
-                <div class="crop-tools">
-                  <span class="crop-detect">⚡ 自动识别行程明细</span>
-                  <small>只影响预览与打印，原件不变。</small>
-                </div>
-                <div class="crop-stage">
-                  <img src="/home/itinerary-real.png" width="1040" height="430" loading="lazy" alt="真实行程单示例，手机号与详细地址已处理" />
-                  <div class="crop-box" aria-hidden="true">
-                    <i class="hnw"></i><i class="hn"></i><i class="hne"></i><i class="hw"></i>
-                    <i class="he"></i><i class="hsw"></i><i class="hs"></i><i class="hse"></i>
-                  </div>
-                  <span class="crop-toast" aria-hidden="true">识别到 2 条行程</span>
-                </div>
-                <div class="crop-foot">
-                  <span>拖动框选；拖边角微调</span>
-                  <span class="crop-actions"><span class="crop-btn">取消</span><span class="crop-btn primary">保存裁剪</span></span>
-                </div>
-              </div>
-              <span class="print-chip s4-tag" data-status="自动识别明细|框选要打印的部分|保存后合并到 A4" aria-hidden="true">自动识别明细</span>
-            </div>
-          </div>
-        </article>
-      </div>
-
-      <button class="carousel-arrow prev" data-prev aria-label="上一张">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"></path></svg>
-      </button>
-      <button class="carousel-arrow next" data-next-arrow aria-label="下一张">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"></path></svg>
-      </button>
-
-      <div class="carousel-dots" role="group" aria-label="轮播页码">
-        <button class="dot is-active" data-dot="0" aria-label="第 1 张：收票" aria-current="true"></button>
-        <button class="dot" data-dot="1" aria-label="第 2 张：核对"></button>
-        <button class="dot" data-dot="2" aria-label="第 3 张：归集"></button>
-        <button class="dot" data-dot="3" aria-label="第 4 张：打印"></button>
-      </div>
-      <button class="carousel-toggle" data-toggle aria-label="暂停轮播"></button>
-
-      <a class="scroll-hint" href="#data">下滑了解更多 <span>↓</span></a>
-    </section>
-
-    <section class="data" id="data">
-      <div class="container data-grid">
-        <div class="data-copy">
-          <span class="eyebrow">数据</span>
-          <h2>票面不上传，识别也在本机。</h2>
-          <p>发票原件、识别结果、报销单和备份默认都在安装目录的 data/。只有你主动收票、取票或者检查更新时，它才会连对应的服务。</p>
-          <div class="facts">
-            <div class="fact">
-              <strong>邮箱授权码</strong>
-              <span>加密保存在本机，不写明文；换电脑时把整个目录拷走就行。</span>
-            </div>
-            <div class="fact">
-              <strong>启动密码</strong>
-              <span>只保护应用入口，不加密磁盘上的发票文件，不能替代文件加密。</span>
-            </div>
-            <div class="fact">
-              <strong>联网可关</strong>
-              <span>不想让它联网，可以在配置里关掉自动检查更新。</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="data-card">
-          <div class="flow">
-            <div class="flow-node">
-              <strong>你的电脑</strong>
-              <span>发票 / 报销单 / 备份</span>
-            </div>
-            <div class="flow-mid">不经过<br />开发者服务器</div>
-            <div class="flow-services">
-              <div class="flow-node"><strong>你的邮箱</strong><span>收票时</span></div>
-              <div class="flow-node"><strong>发票交付平台</strong><span>扫码 / 链接取票</span></div>
-              <div class="flow-node"><strong>更新源</strong><span>检查更新</span></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="download" id="download">
-      <div class="container">
-        <div class="download-card">
+  <div class="home overflow-x-clip bg-[var(--paper)] text-[var(--ink)]">
+    <section class="relative">
+      <div class="hero-wrap mx-auto w-[min(1360px,calc(100%-48px))] py-10 max-[1024px]:py-8 max-[640px]:w-[calc(100%-32px)] max-[640px]:py-6">
+        <div class="grid items-center gap-10 lg:grid-cols-[minmax(0,430px)_minmax(0,1fr)] lg:gap-12 max-[1024px]:grid-cols-1 max-[1024px]:gap-8">
           <div>
-            <span class="eyebrow">下载</span>
-            <h2>下载发票匣子</h2>
-            <div class="download-actions">
-              <a class="btn btn-primary" href={release.siteDownloadUrl}>直接下载 Windows 版</a>
-              <a class="btn btn-ghost" href={release.githubDownloadUrl}>GitHub 下载</a>
+            <p class="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs text-[var(--muted)] tabular-nums">
+              <span>v{release.version}</span>
+              <span>Windows 10/11 x64</span>
+              <span>约 {downloadMB} MB</span>
+            </p>
+            <h1 class="mt-5 text-[clamp(36px,3.4vw,48px)] leading-[1.1] font-bold tracking-[-0.015em] text-[var(--ink)]">
+              把散在各处的发票，<br />收进一个匣子
+            </h1>
+            <p class="mt-5 text-[15px] leading-[1.75] text-[var(--ink-2)]">
+              Windows 本地发票管理工具。邮箱、文件、二维码、链接都能收；异常字段先复核，按出差圈票成单，最后打印 A4 或把原件打包给财务。
+            </p>
+            <div class="mt-6 flex flex-wrap items-center gap-3">
+              <a class={primaryBtn} href={release.siteDownloadUrl}>
+                <Icon name="download" size={16} />
+                下载 Windows 版
+              </a>
+              <a class={secondaryBtn} href="#workflow">看完整流程</a>
             </div>
-            <p class="download-alt">只想把几张票排到一张 A4？<a href="/merge/">用在线合并，不用装软件</a>。手里只有 XML？<a href="/xml/">用在线转换看票面、导 PDF</a>。</p>
           </div>
-          <div class="download-side">
-            <h3>校验</h3>
-            <div class="checksum">SHA-256<br />{release.sha256}</div>
-            <button class="copy-btn" data-copy={release.sha256}>复制 SHA-256</button>
-            <p>下载后可在命令行运行：<br /><code>certutil -hashfile FapiaoBox-Setup-{release.version}.exe SHA256</code></p>
+
+          <div class="min-w-0" data-hero-gallery>
+            <div class="rounded-[20px] bg-[var(--paper-soft)] p-3 max-[640px]:p-2">
+              <div class="relative aspect-[2513/1565] w-full overflow-hidden rounded-[14px] bg-white shadow-[0_16px_40px_-26px_rgba(15,23,42,0.3)]" aria-label="产品界面轮播">
+                {heroSlides.map((slide, index) => (
+                  <div
+                    class="hero-panel absolute inset-0"
+                    data-hero-panel={index}
+                    data-active={index === 0 ? 'true' : 'false'}
+                    data-caption={slide.caption}
+                    aria-hidden={index === 0 ? 'false' : 'true'}
+                  >
+                    <img
+                      src={slide.image}
+                      width={slide.width}
+                      height={slide.height}
+                      alt={slide.alt}
+                      fetchpriority={index === 0 ? 'high' : 'auto'}
+                      class="block h-full w-full object-contain"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+            <p class="mt-3 min-h-[1.5rem] text-xs text-[var(--muted)] tabular-nums" data-hero-caption>{heroSlides[0].caption}</p>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="border-y border-dashed border-[var(--hair-strong)] py-8">
+      <div class={`${container} grid grid-cols-4 gap-6 max-[760px]:grid-cols-2 max-[760px]:gap-y-8`}>
+        {[
+          ['4 个', '收票入口：邮箱、文件、扫码、链接'],
+          ['3 项', '缺任一项即进入待复核'],
+          ['1–3 张', '报销单每页 A4 合并打印'],
+          ['0 账号', '默认本地使用，无需注册'],
+        ].map(([value, label]) => (
+          <div>
+            <strong class="block text-[32px] leading-none font-semibold tracking-[-0.01em] text-[var(--ink)] tabular-nums">{value}</strong>
+            <span class="mt-2 block text-[13px] leading-[1.6] text-[var(--muted)]">{label}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="scroll-mt-24 py-20 max-[640px]:py-14" id="problem">
+      <div class={container}>
+        <div class="grid gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-14">
+          <div class="max-w-[34rem]">
+            <h2 class="text-[clamp(28px,3.2vw,38px)] leading-[1.18] font-semibold tracking-[-0.01em] text-balance">报销最累的，往往不是填单</h2>
+            <p class="mt-4 text-[15px] leading-[1.75] text-[var(--ink-2)]">发票匣子把收票、核对、归集和交付放进一个本地 Windows 应用：先把票收全并挡掉废票，再集中处理异常，按报销单归集，最后打印或导出。</p>
+          </div>
+          <div>
+            {problems.map((problem, index) => (
+              <div class="grid grid-cols-[40px_1fr] gap-4 border-t border-[var(--hair)] py-5 first:border-t-0 first:pt-0 last:pb-0">
+                <span class="pt-0.5 font-mono text-xs text-[var(--muted)]">0{index + 1}</span>
+                <div>
+                  <h3 class="text-base font-semibold text-[var(--ink)]">{problem.title}</h3>
+                  <p class="mt-1.5 text-sm leading-[1.75] text-[var(--ink-2)]">{problem.body}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="scroll-mt-24 border-y border-[var(--hair)] bg-[var(--paper-soft)] py-20 max-[640px]:py-14" id="workflow">
+      <div class={container}>
+        <div class="max-w-[42rem]">
+          <h2 class="text-[clamp(28px,3.2vw,38px)] leading-[1.18] font-semibold tracking-[-0.01em] text-balance">从一张票，到一张报销单</h2>
+        </div>
+
+        <div class="mt-14 flex flex-col gap-16 max-[640px]:mt-10 max-[640px]:gap-12">
+          {workflowSteps.map((step, index) => (
+            <div class:list={['grid items-center gap-10 lg:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)] lg:gap-14', index % 2 === 1 ? 'lg:[&>*:first-child]:order-2' : '']}>
+              <div>
+                <div class="flex items-center gap-3 font-mono text-xs text-[var(--muted)]">
+                  <span>STEP {step.num}</span>
+                  <span>{step.kicker}</span>
+                </div>
+                <h3 class="mt-3 text-[clamp(22px,2.2vw,28px)] leading-[1.25] font-semibold tracking-[-0.01em] text-[var(--ink)]">{step.title}</h3>
+                <p class="mt-3 text-[15px] leading-[1.75] text-[var(--ink-2)]">{step.lead}</p>
+                <ul class="mt-5 grid list-none gap-2 p-0">
+                  {step.points.map((point) => (
+                    <li class="flex items-start gap-2 text-sm leading-[1.75] text-[var(--ink-2)]">
+                      <svg class={check} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
+                <a class="mt-5 inline-flex items-center gap-1 text-sm font-medium text-[var(--accent)] transition-colors duration-200 hover:text-[var(--accent-hover)]" href={step.link}>{step.linkLabel} <span aria-hidden="true">→</span></a>
+              </div>
+
+              {step.visual === 'channels' ? (
+                <div class="divide-y divide-[var(--hair)] rounded-[12px] bg-[var(--surface)] px-5">
+                  {channels.map((channel) => (
+                    <div class="flex items-start gap-3 py-4">
+                      <span class="mt-0.5 text-[var(--muted)]"><Icon name={channel.icon} size={18} stroke={1.6} /></span>
+                      <div>
+                        <strong class="block text-sm font-semibold text-[var(--ink)]">{channel.name}</strong>
+                        <span class="mt-1 block text-[13px] leading-[1.7] text-[var(--ink-2)]">{channel.body}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : step.visual === 'review' ? (
+                <div class="rounded-[16px] bg-[var(--surface)] p-6">
+                  <p class="font-mono text-xs text-[var(--muted)]">待复核：三个字段</p>
+                  <div class="mt-4 grid grid-cols-3 gap-2 max-[560px]:grid-cols-1">
+                    {['开票日期', '价税合计', '消费类别'].map((field) => (
+                      <div class="rounded-[10px] bg-[var(--paper-soft)] px-3 py-4 text-center text-sm font-medium text-[var(--ink)]">{field}</div>
+                    ))}
+                  </div>
+                  <div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-[var(--ink-2)]">
+                    <span>任一缺失</span>
+                    <span class="text-[var(--accent)]" aria-hidden="true">→</span>
+                    <span>进入待复核</span>
+                    <span class="mx-2 h-px min-w-6 flex-1 bg-[var(--hair)]"></span>
+                    <span>补齐三项</span>
+                    <span class="text-[var(--accent)]" aria-hidden="true">→</span>
+                    <span>自动离开队列</span>
+                  </div>
+                  <p class="mt-5 border-t border-[var(--hair)] pt-4 text-[13px] leading-[1.7] text-[var(--ink-2)]">系统不对无法确认的字段强行猜测。同一销售方的行程单反复识别不准，可在「配置 → 裁剪模板」框选固定区域，后续同平台票据自动套用。</p>
+                </div>
+              ) : step.visual === 'claim' ? (
+                <div class="rounded-[16px] bg-[var(--surface)] p-6">
+                  <p class="font-mono text-xs text-[var(--muted)]">报销单：三条规则</p>
+                  <dl class="mt-4 grid gap-0">
+                    {[
+                      ['一张票只进一张单', '重复添加会被拦截；放错单先移出，再归集到正确的单。'],
+                      ['未打印 → 已打印', '生成正式合并 PDF 后自动标记；报销单状态只有这两个。'],
+                      ['删除单据 → 退回未归集', '报销单不进入回收站；发票仍留在发票库，可以重新成单。'],
+                    ].map(([title, desc]) => (
+                      <div class="border-t border-[var(--hair)] py-3 first:border-t-0 first:pt-0">
+                        <dt class="text-sm font-semibold text-[var(--ink)]">{title}</dt>
+                        <dd class="m-0 mt-1 text-[13px] leading-[1.7] text-[var(--ink-2)]">{desc}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <p class="mt-4 border-t border-[var(--hair)] pt-4 text-[13px] leading-[1.7] text-[var(--ink-2)]">出差计划按开票日期闭区间圈票；一个计划最多生成一张报销单，重新同步前先确认新增与移除张数。</p>
+                </div>
+              ) : (
+                <figure class="m-0">
+                  {step.portrait ? (
+                    <div class="flex justify-center">
+                      <img src={step.image} width={step.width} height={step.height} alt={step.alt} loading="lazy" class="h-auto max-h-[560px] w-auto rounded-[10px] shadow-[0_10px_28px_rgba(15,23,42,0.16)]" />
+                    </div>
+                  ) : (
+                    <img src={step.image} width={step.width} height={step.height} alt={step.alt} loading="lazy" class="block h-auto w-full rounded-[10px] shadow-[0_10px_28px_rgba(15,23,42,0.16)]" />
+                  )}
+                  <figcaption class:list={['mt-3 text-xs text-[var(--muted)]', step.portrait ? 'text-center' : '']}>{step.caption}</figcaption>
+                </figure>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="scroll-mt-24 py-20 max-[640px]:py-14" id="trip">
+      <div class={container}>
+        <div class="grid items-start gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-14 max-[1024px]:grid-cols-1">
+          <div>
+            <h2 class="text-[clamp(28px,3.2vw,38px)] leading-[1.18] font-semibold tracking-[-0.01em] text-balance">一次出差，按开票日期把票圈回来</h2>
+            <p class="mt-4 max-w-[30rem] text-[15px] leading-[1.75] text-[var(--ink-2)]">填写出差项目、起止日期和地点；系统列出开票日期在区间内的发票，点一下生成报销单草稿。</p>
+            <a class="mt-4 inline-flex items-center gap-1 text-sm font-medium text-[var(--accent)] transition-colors duration-200 hover:text-[var(--accent-hover)]" href="/guides/business-trip-reimbursement/">看出差报销指南 <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="grid grid-cols-2 gap-x-8 gap-y-6 max-[560px]:grid-cols-1">
+            {[
+              ['日期决定候选', '按开票日期闭区间筛选，含起止两天；已在其他报销单里的票置灰并说明归属，没有开票日期的票不列入。'],
+              ['可补可排可同步', '生成前逐张取消勾选，取消的票记为已排除；也能从发票库补票。日期或票库变化后「重新同步」先看新增与移除张数。'],
+              ['一计划最多一张单', '删除报销单后计划回到未生成；报销单已打印后计划侧不能再同步；删除计划只解除关联，不删除已生成的报销单。'],
+              ['地点与天气', '省市区中文模糊搜索；天气默认关闭，打开后只发送所选地点的城市坐标，给出天气、穿衣与出行建议。'],
+            ].map(([title, desc]) => (
+              <div class="border-t border-[var(--hair)] pt-4">
+                <strong class="block text-sm font-semibold text-[var(--ink)]">{title}</strong>
+                <span class="mt-1.5 block text-[13px] leading-[1.7] text-[var(--ink-2)]">{desc}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div class="mt-10 grid grid-cols-2 gap-x-10 gap-y-4 max-[760px]:grid-cols-1">
+          <div class="border-t border-[var(--hair)] pt-4">
+            <strong class="block text-sm font-semibold text-[var(--ink)]">适合谁</strong>
+            <p class="mt-1.5 text-[13px] leading-[1.7] text-[var(--ink-2)]">每月十几到几十张票、出差较多、需要交 A4 打印件或电子原件，并且希望发票默认留在自己电脑上的单用户。</p>
+          </div>
+          <div class="border-t border-[var(--hair)] pt-4">
+            <strong class="block text-sm font-semibold text-[var(--ink)]">不适合的场景</strong>
+            <p class="mt-1.5 text-[13px] leading-[1.7] text-[var(--ink-2)]">多人同时编辑同一张报销单，或需要手机端随时看票。桌面版只支持 Windows 10/11 x64；在线工具按电脑屏幕设计，不做移动端。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="scroll-mt-24 border-y border-[var(--hair)] bg-[var(--paper-soft)] py-20 max-[640px]:py-14" id="compare">
+      <div class={container}>
+        <div class="max-w-[46rem]">
+          <h2 class="text-[clamp(28px,3.2vw,38px)] leading-[1.18] font-semibold tracking-[-0.01em] text-balance">Excel 记字段，网盘放文件，发票匣子管流程</h2>
+          <p class="mt-4 text-[15px] leading-[1.75] text-[var(--ink-2)]">这些工具各自擅长一件事；发票匣子补的是它们之间断开的收票、核对、成单和交付。</p>
+        </div>
+        <div class="mt-10 grid grid-cols-4 gap-6 max-[1024px]:grid-cols-2 max-[640px]:grid-cols-1">
+          {comparisons.map((item) => (
+            <article class:list={['border-t pt-4', item.highlight ? 'border-[var(--accent)]' : 'border-[var(--hair)]']}>
+              <h3 class:list={['text-base font-semibold', item.highlight ? 'text-[var(--accent)]' : 'text-[var(--ink)]']}>{item.name}</h3>
+              <p class="mt-3 text-[13px] leading-[1.7] text-[var(--ink-2)]">擅长：{item.good}</p>
+              <p class="mt-2 text-[13px] leading-[1.7] text-[var(--muted)]">{item.highlight ? item.gap : `不足：${item.gap}`}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="scroll-mt-24 py-20 max-[640px]:py-14" id="local">
+      <div class={container}>
+        <div class="grid items-start gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-14 max-[1024px]:grid-cols-1">
+          <div>
+            <h2 class="text-[clamp(28px,3.2vw,38px)] leading-[1.18] font-semibold tracking-[-0.01em] text-balance">票面留在你的电脑，联网只去你指定的地方</h2>
+            <p class="mt-4 max-w-[30rem] text-[15px] leading-[1.75] text-[var(--ink-2)]">发票原件、识别结果、报销单、备份和设置默认都在安装目录的 data/、bak/、config/。应用不做云端识别，发票内容不经过开发者服务器中转。</p>
+            <a class="mt-4 inline-flex items-center gap-1 text-sm font-medium text-[var(--accent)] transition-colors duration-200 hover:text-[var(--accent-hover)]" href="/privacy/">读隐私说明 <span aria-hidden="true">→</span></a>
+          </div>
+
+          <div class="rounded-[16px] bg-[var(--paper-soft)] p-6">
+            <div class="rounded-[12px] bg-[var(--surface)] p-5">
+              <div class="flex items-center gap-2 text-[var(--ink)]"><span class="text-[var(--muted)]"><Icon name="lock" size={16} stroke={1.6} /></span><strong class="text-sm font-semibold">你的电脑</strong></div>
+              <div class="mt-4 grid grid-cols-3 gap-4 max-[560px]:grid-cols-1">
+                {[
+                  ['data/', '发票原件、报销单、回收站'],
+                  ['bak/', '备份文件'],
+                  ['config/', '发票抬头、裁剪模板、设置'],
+                ].map(([dir, desc]) => (
+                  <div>
+                    <code class="font-mono text-xs font-medium text-[var(--ink)]">{dir}</code>
+                    <span class="mt-1 block text-xs leading-[1.55] text-[var(--muted)]">{desc}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div class="my-4 flex items-center gap-3 text-xs text-[var(--muted)]">
+              <span class="h-px flex-1 border-t border-dashed border-[var(--hair-strong)]"></span>
+              <span>只连接你指定的服务</span>
+              <span class="h-px flex-1 border-t border-dashed border-[var(--hair-strong)]"></span>
+            </div>
+            <div class="grid grid-cols-2 gap-x-6 gap-y-4 max-[560px]:grid-cols-1">
+              {[
+                ['邮箱服务器', '仅手动点「从邮箱提取」或测试连接时'],
+                ['发票交付平台', '扫码或链接取票时，未知域名先确认'],
+                ['第三方 WebDAV', '仅启用云同步时，数据先在本机加密'],
+                ['更新服务', '检查更新时，可关闭自动检查'],
+                ['天气服务', '可选，默认关闭，只发送城市坐标'],
+              ].map(([name, when]) => (
+                <div>
+                  <strong class="block text-[13px] font-medium text-[var(--ink)]">{name}</strong>
+                  <span class="mt-0.5 block text-xs leading-[1.55] text-[var(--muted)]">{when}</span>
+                </div>
+              ))}
+            </div>
+            <p class="mt-5 border-t border-[var(--hair)] pt-4 text-xs leading-[1.65] text-[var(--muted)]">匿名使用统计默认开启、可在配置关闭，只发送随机安装标识、当前版本号和上报时间，不含发票、账号或机器信息。</p>
+          </div>
+        </div>
+
+        <div class="mt-12 grid grid-cols-2 gap-x-10 gap-y-8 max-[860px]:grid-cols-1">
+          {dataFacts.map((fact) => (
+            <div class="border-t border-[var(--hair)] pt-4">
+              <div class="flex items-center gap-2 text-[var(--ink)]">
+                <span class="text-[var(--muted)]"><Icon name={fact.icon} size={16} stroke={1.6} /></span>
+                <strong class="text-[15px] font-semibold">{fact.title}</strong>
+              </div>
+              <p class="mt-2 text-[13px] leading-[1.75] text-[var(--ink-2)]">{fact.body}</p>
+            </div>
+          ))}
+        </div>
+
+        <div class="mt-10 rounded-[12px] bg-[var(--danger-bg)] px-5 py-4 text-[13px] leading-[1.75] text-[var(--danger-ink)]">
+          <strong>升级与卸载不一样。</strong>在线更新会保留 data/、bak/、config/；卸载可能删除安装目录内的这些目录。改数据目录只迁移发票数据，设置与备份需另行备份；重要资料请保留一份整目录备份。
+        </div>
+      </div>
+    </section>
+
+    <section class="scroll-mt-24 border-y border-[var(--hair)] bg-[var(--paper-soft)] py-14 max-[640px]:py-10" id="features">
+      <div class={container}>
+        <h2 class="text-[clamp(28px,3.2vw,38px)] leading-[1.18] font-semibold tracking-[-0.01em] text-balance">想确认某个功能有没有，看这里</h2>
+        <div class="mt-8 border-t border-[var(--hair)]">
+          {featureGroups.map((group, groupIndex) => (
+            <div class="grid gap-4 border-b border-[var(--hair)] py-5 lg:grid-cols-[168px_minmax(0,1fr)] lg:gap-10">
+              <div class="flex items-baseline gap-2.5 lg:block">
+                <span class="font-mono text-xs text-[var(--muted)]">0{groupIndex + 1}</span>
+                <h3 class="text-sm font-semibold text-[var(--ink)] lg:mt-1">{group.title}</h3>
+                <p class="mt-1.5 hidden text-xs leading-[1.55] text-[var(--muted)] lg:block">{group.summary}</p>
+              </div>
+              <ul class="feature-list m-0 list-none p-0">
+                {group.items.map(([term, desc]) => (
+                  <li class="feature-item">
+                    <span class="font-medium text-[var(--ink)]">{term}</span>
+                    <span class="text-[var(--ink-2)]">{desc}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="scroll-mt-24 py-20 max-[640px]:py-14" id="guides">
+      <div class={container}>
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div class="max-w-[36rem]">
+            <h2 class="text-[clamp(28px,3.2vw,38px)] leading-[1.18] font-semibold tracking-[-0.01em] text-balance">发票与报销，讲清楚</h2>
+            <p class="mt-4 text-[15px] leading-[1.75] text-[var(--ink-2)]">从收到一张电子发票，到把它交给财务：格式怎么留、重复怎么查、A4 怎么排。</p>
+          </div>
+          <a class="text-sm font-medium text-[var(--accent)] transition-colors duration-200 hover:text-[var(--accent-hover)]" href="/guides/">浏览全部指南 →</a>
+        </div>
+        <div class="mt-10 grid grid-cols-3 gap-6 max-[760px]:grid-cols-1">
+          {featured.map((guide) => (
+            <a class="group border-t border-[var(--hair)] pt-4" href={`/guides/${guideSlug(guide.id)}/`}>
+              <span class="block text-xs text-[var(--muted)]">{guide.data.category}</span>
+              <h3 class="mt-2 text-[17px] leading-[1.4] font-semibold text-[var(--ink)] transition-colors duration-200 group-hover:text-[var(--accent)]">{guide.data.title}</h3>
+              <p class="mt-2 text-[13px] leading-[1.7] text-[var(--ink-2)]">{guide.data.description}</p>
+              <span class="mt-4 flex items-center justify-between text-xs text-[var(--muted)]">
+                <span class="tabular-nums">{guide.data.updatedAt}</span>
+                <span class="text-[var(--accent)]" aria-hidden="true">→</span>
+              </span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="py-20 max-[640px]:py-14" id="download">
+      <div class={container}>
+        <div class="rounded-[16px] bg-[#0f172a] px-10 py-12 text-center text-[#f5f7fb] max-[640px]:px-6 max-[640px]:py-10">
+          <div class="mx-auto mb-8 w-24 border-t border-dashed border-white/25"></div>
+          <h2 class="text-[clamp(26px,3vw,34px)] leading-[1.2] font-semibold tracking-[-0.01em]">下载发票匣子 v{release.version}</h2>
+          <p class="mx-auto mt-4 max-w-[36rem] text-sm leading-[1.7] text-white/70">Windows 10/11 x64，安装包约 {downloadMB} MB，{releasedAt} 发布，自带运行环境。官网直链点击即下载，也提供 GitHub / GitCode 备用源与 SHA-256 校验值。</p>
+          <div class="mt-8 flex flex-wrap justify-center gap-3">
+            <a class="inline-flex h-11 items-center justify-center gap-2 rounded-[10px] bg-[#f5f7fb] px-5 text-sm font-medium text-[#0f172a] transition-colors duration-200 hover:bg-white" href={release.siteDownloadUrl}>
+              <Icon name="download" size={16} stroke={1.6} />
+              下载安装包
+            </a>
+            <a class="inline-flex h-11 items-center justify-center rounded-[10px] border border-white/20 px-5 text-sm font-medium text-white transition-colors duration-200 hover:bg-white/10" href="/download/">校验值与安装步骤</a>
+          </div>
+          <p class="mx-auto mt-6 max-w-[36rem] text-xs leading-[1.65] text-white/55">卸载前请备份；数据位置、迁移与云同步边界见上方说明。</p>
         </div>
       </div>
     </section>
   </div>
-</Base>
-
-<script>
-const carousel = document.querySelector('.hero-carousel')
-    const slides = [...document.querySelectorAll('.slide')]
-    const dots = [...document.querySelectorAll('.dot')]
-    const prevButton = document.querySelector('[data-prev]')
-    const nextButton = document.querySelector('[data-next-arrow]')
-    const toggleButton = document.querySelector('[data-toggle]')
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const pauseIcon = '<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.5" y="2" width="2.4" height="8" rx="0.5" fill="currentColor"></rect><rect x="7.1" y="2" width="2.4" height="8" rx="0.5" fill="currentColor"></rect></svg>'
-    const playIcon = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.2 1.9v8.2L10.3 6z" fill="currentColor"></path></svg>'
-    let index = 0
-    let timer = null
-    let statusTimer = null
-    let paused = false
-    let manual = false
-
-    function updateToggle() {
-      if (!toggleButton) return
-      toggleButton.innerHTML = manual ? playIcon : pauseIcon
-      toggleButton.setAttribute('aria-label', manual ? '继续自动轮播' : '暂停自动轮播')
-    }
-
-    function syncStatus() {
-      if (statusTimer) clearInterval(statusTimer)
-      statusTimer = null
-      slides.forEach((slide) => {
-        const chip = slide.querySelector('[data-status]')
-        if (chip) chip.textContent = chip.dataset.status.split('|')[0]
-      })
-      const chip = slides[index].querySelector('[data-status]')
-      if (!chip) return
-      const steps = chip.dataset.status.split('|')
-      if (reducedMotion) {
-        chip.textContent = steps[steps.length - 1]
-        return
-      }
-      let step = 0
-      statusTimer = setInterval(() => {
-        step = (step + 1) % steps.length
-        chip.textContent = steps[step]
-      }, 2000)
-    }
-
-    function render(nextIndex) {
-      index = (nextIndex + slides.length) % slides.length
-      slides.forEach((slide, i) => slide.classList.toggle('is-active', i === index))
-      dots.forEach((dot, i) => {
-        dot.classList.toggle('is-active', i === index)
-        if (i === index) dot.setAttribute('aria-current', 'true')
-        else dot.removeAttribute('aria-current')
-      })
-      syncStatus()
-    }
-
-    function next() { render(index + 1) }
-    function prev() { render(index - 1) }
-
-    function start() {
-      if (reducedMotion || manual) return
-      stop()
-      timer = setInterval(() => {
-        if (!paused) next()
-      }, 6000)
-    }
-
-    function stop() {
-      if (timer) clearInterval(timer)
-      timer = null
-    }
-
-    function goManual(nextIndex) {
-      manual = true
-      stop()
-      updateToggle()
-      render(nextIndex)
-    }
-
-    dots.forEach((dot) => dot.addEventListener('click', () => goManual(Number(dot.dataset.dot))))
-    prevButton.addEventListener('click', () => goManual(index - 1))
-    nextButton.addEventListener('click', () => goManual(index + 1))
-    document.querySelectorAll('[data-next]').forEach((button) => button.addEventListener('click', () => goManual(index + 1)))
-
-    if (toggleButton) {
-      if (reducedMotion) toggleButton.hidden = true
-      toggleButton.addEventListener('click', () => {
-        if (manual) {
-          manual = false
-          paused = false
-          updateToggle()
-          start()
-        } else {
-          manual = true
-          stop()
-          updateToggle()
-        }
-      })
-    }
-
-    carousel.addEventListener('mouseenter', () => { paused = true })
-    carousel.addEventListener('mouseleave', () => { paused = false })
-    carousel.addEventListener('focusin', () => { paused = true })
-    carousel.addEventListener('focusout', () => { paused = false })
-
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'ArrowLeft') goManual(index - 1)
-      if (event.key === 'ArrowRight') goManual(index + 1)
-    })
-
-    let touchStartX = 0
-    carousel.addEventListener('touchstart', (event) => {
-      touchStartX = event.changedTouches[0].clientX
-    }, { passive: true })
-    carousel.addEventListener('touchend', (event) => {
-      const dx = event.changedTouches[0].clientX - touchStartX
-      if (Math.abs(dx) < 40) return
-      goManual(dx > 0 ? index - 1 : index + 1)
-    })
-
-
-    document.querySelectorAll('.copy-btn').forEach((button) => {
-      button.addEventListener('click', async () => {
-        try {
-          await navigator.clipboard.writeText(button.dataset.copy || '')
-          button.textContent = '已复制'
-          setTimeout(() => (button.textContent = '复制 SHA-256'), 1800)
-        } catch {
-          button.textContent = '复制失败'
-        }
-      })
-    })
-
-    render(0)
-    updateToggle()
-    start()
-</script>
 
 <style>
-.home-v2 {
-  --blue: var(--primary);
-  --blue-hover: var(--primary-hover);
-  --blue-soft: var(--primary-soft);
-  --mono: var(--font-mono);
-}
-.home-v2 .hero-carousel { height: 100svh; min-height: 620px; }
-
-@media (max-width: 1024px) {
-  .home-v2 .slide-inner { padding-top: 88px; padding-bottom: 80px; gap: 18px; }
-  .home-v2 .slide-text { font-size: 14px; }
-  .home-v2 .slide-visual { max-height: 34vh; }
-  .home-v2 .app-frame { max-height: 34vh; }
-  .home-v2 .app-window { max-height: 32vh; }
-}
-
-@media (max-width: 680px) {
-  .home-v2 .hero-carousel { min-height: 640px; }
-  .home-v2 .slide-inner { padding-top: 80px; padding-bottom: 72px; gap: 14px; }
-  .home-v2 .slide-copy h1 { font-size: clamp(28px, 8.4vw, 36px); }
-  .home-v2 .slide-text { margin-top: 14px; font-size: 13px; line-height: 1.65; }
-  .home-v2 .slide-actions { margin-top: 16px; }
-  .home-v2 .slide-actions .btn { height: 42px; }
-  .home-v2 .slide-visual { max-height: 27vh; }
-  .home-v2 .app-frame { max-height: 27vh; }
-  .home-v2 .app-window { max-height: 25vh; }
-  .home-v2 .paper-frame { max-height: 27vh; }
-  .home-v2 .paper-frame img { max-height: 27vh; }
-  .home-v2 .scroll-hint { bottom: 46px; }
-  .home-v2 .carousel-dots { bottom: 12px; }
-  .home-v2 .carousel-toggle { bottom: 9px; }
-}
-
-* { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--ink);
-      font-family: var(--font);
-      font-size: 16px;
-      line-height: 1.7;
-      -webkit-font-smoothing: antialiased;
-    }
-    a { color: inherit; text-decoration: none; }
-    img { display: block; max-width: 100%; }
-    p, h1, h2, h3 { margin: 0; }
-    :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; border-radius: 4px; }
-    .container { width: min(1240px, calc(100% - 48px)); margin-inline: auto; }
-    section { scroll-margin-top: 80px; }
-
-    /* header */
-    .site-header {
-      position: fixed;
-      inset: 0 0 auto 0;
-      z-index: 60;
-      border-bottom: 1px solid transparent;
-      transition: background 0.25s ease, border-color 0.25s ease, backdrop-filter 0.25s ease;
-    }
-    .site-header.scrolled {
-      background: rgba(250, 251, 252, 0.86);
-      border-bottom-color: var(--border);
-      backdrop-filter: blur(16px) saturate(140%);
-      -webkit-backdrop-filter: blur(16px) saturate(140%);
-    }
-    .header-inner {
-      height: 68px;
-      display: flex;
-      align-items: center;
-      gap: 20px;
-    }
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      color: var(--ink);
-      font-weight: 650;
-      letter-spacing: -0.01em;
-    }
-    .brand svg { width: 26px; height: 26px; flex: none; }
-    .proto {
-      padding: 2px 8px;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      color: var(--faint);
-      font-size: 10px;
-      font-weight: 500;
-    }
-    .nav {
-      display: flex;
-      gap: 28px;
-      margin-left: auto;
-      color: var(--muted);
-      font-size: 14px;
-    }
-    .nav a { transition: color 0.18s ease; }
-    .nav a:hover { color: var(--ink); }
-    .header-cta {
-      display: inline-flex;
-      align-items: center;
-      height: 38px;
-      padding: 0 16px;
-      border-radius: 6px;
-      background: var(--blue);
-      color: #fff;
-      font-size: 13px;
-      font-weight: 650;
-      white-space: nowrap;
-    }
-
-    /* buttons */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      height: 48px;
-      padding: 0 22px;
-      border-radius: 6px;
-      border: 1px solid transparent;
-      font-size: 15px;
-      font-weight: 650;
-      transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
-    }
-    .btn:hover { transform: translateY(-1px); }
-    .btn-primary { background: var(--blue); color: #fff; }
-    .btn-primary:hover { background: var(--blue-hover); }
-    .btn-ghost {
-      background: #fff;
-      border-color: var(--border-strong);
-      color: var(--ink);
-    }
-    .btn-ghost:hover { background: var(--bg-soft); }
-
-    /* carousel */
-    .hero-carousel {
-      position: relative;
-      height: 100svh;
-      min-height: 660px;
-      overflow: hidden;
-      background: var(--bg);
-    }
-    .hero-carousel::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background:
-        radial-gradient(760px 500px at 80% 16%, rgba(9, 88, 217, 0.12), transparent 66%),
-        radial-gradient(620px 440px at 6% 82%, rgba(9, 88, 217, 0.06), transparent 70%);
-    }
-    .hero-carousel::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background-image:
-        linear-gradient(rgba(15, 23, 42, 0.035) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(15, 23, 42, 0.035) 1px, transparent 1px);
-      background-size: 64px 64px;
-      mask-image: radial-gradient(70% 62% at 55% 28%, #000 18%, transparent 100%);
-    }
-    .slides { position: relative; z-index: 1; height: 100%; }
-    .slide {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      visibility: hidden;
-      transform: translateY(10px);
-      transition: opacity 0.55s ease, transform 0.55s ease, visibility 0.55s ease;
-    }
-    .slide.is-active {
-      opacity: 1;
-      visibility: visible;
-      transform: none;
-    }
-    .slide-inner {
-      height: 100%;
-      display: grid;
-      grid-template-columns: 0.76fr 1.24fr;
-      gap: 44px;
-      align-items: center;
-      padding-top: 88px;
-      padding-bottom: 96px;
-    }
-    .slide-copy { max-width: 560px; }
-    .slide-kicker {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      color: var(--blue);
-      font-size: 11px;
-      font-weight: 750;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-    }
-    .slide-kicker::before {
-      content: "";
-      width: 18px;
-      height: 1px;
-      background: currentColor;
-    }
-    .slide-copy h1 {
-      margin-top: 18px;
-      font-size: clamp(38px, 4.3vw, 60px);
-      line-height: 1.05;
-      letter-spacing: -0.04em;
-      font-weight: 700;
-      color: var(--ink);
-    }
-    .slide-copy h1 em { font-style: normal; color: var(--blue); }
-    .slide-copy p {
-      max-width: 500px;
-      margin-top: 20px;
-      color: var(--muted);
-      font-size: 17px;
-      line-height: 1.7;
-      text-wrap: pretty;
-    }
-    .slide-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
-
-    .slide-text {
-      max-width: 480px;
-      margin: 22px 0 0;
-      color: var(--muted);
-      font-size: 15px;
-      line-height: 1.75;
-      text-wrap: pretty;
-    }
-
-    .slide-visual {
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .app-frame {
-      position: relative;
-      width: 100%;
-      padding: 10px;
-      border-radius: 16px;
-      background: rgba(255, 255, 255, 0.68);
-      border: 1px solid var(--border);
-      box-shadow: 0 30px 70px -30px rgba(15, 23, 42, 0.24);
-      backdrop-filter: blur(16px) saturate(140%);
-      -webkit-backdrop-filter: blur(16px) saturate(140%);
-    }
-    .app-window {
-      overflow: hidden;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #fff;
-    }
-    .app-window img { width: 100%; }
-    .float-chip {
-      position: absolute;
-      left: 26px;
-      bottom: -14px;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 7px 11px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.92);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      font-size: 11px;
-      box-shadow: 0 12px 28px -14px rgba(15, 23, 42, 0.24);
-    }
-    .float-chip::before {
-      content: "";
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--blue);
-    }
-
-    /* scripted product demo */
-    .demo { position: relative; overflow: hidden; background: #fff; }
-    .demo > img { width: 100%; height: auto; }
-    .demo-layer { position: absolute; inset: 0; pointer-events: none; }
-    .demo-cursor {
-      position: absolute;
-      z-index: 7;
-      width: 18px;
-      height: 24px;
-      opacity: 0;
-      filter: drop-shadow(0 2px 3px rgba(15, 23, 42, 0.26));
-    }
-    .demo-ripple {
-      position: absolute;
-      z-index: 6;
-      width: 34px;
-      height: 34px;
-      margin: -17px 0 0 -17px;
-      border-radius: 50%;
-      border: 1.5px solid var(--blue);
-      background: rgba(9, 88, 217, 0.12);
-      opacity: 0;
-      transform: scale(0.2);
-    }
-    .demo-ring {
-      position: absolute;
-      z-index: 4;
-      border: 2px solid var(--blue);
-      border-radius: 9px;
-      box-shadow: 0 0 0 5px rgba(9, 88, 217, 0.11);
-      opacity: 0;
-    }
-    .demo-veil {
-      position: absolute;
-      inset: 12px;
-      z-index: 3;
-      display: grid;
-      place-content: center;
-      gap: 5px;
-      border: 1px dashed rgba(9, 88, 217, 0.45);
-      border-radius: 9px;
-      background: rgba(244, 249, 255, 0.6);
-      text-align: center;
-      opacity: 0;
-      backdrop-filter: blur(0.5px);
-    }
-    .demo-veil b { color: var(--blue); font-size: 13px; font-weight: 650; }
-    .demo-veil small { color: var(--muted); font-size: 10px; letter-spacing: 0.02em; }
-    .demo-file {
-      position: absolute;
-      z-index: 4;
-      left: 7%;
-      bottom: 9%;
-      width: 52px;
-      height: 64px;
-      display: grid;
-      align-content: center;
-      justify-items: center;
-      gap: 2px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #fff;
-      box-shadow: 0 12px 26px -14px rgba(15, 23, 42, 0.3);
-      color: var(--blue);
-      font-size: 9px;
-      font-weight: 750;
-      letter-spacing: 0.04em;
-      opacity: 0;
-    }
-    .demo-file span { color: var(--faint); font-size: 8px; font-weight: 500; letter-spacing: 0; }
-    .demo-file::after {
-      content: "";
-      position: absolute;
-      top: 0;
-      right: 0;
-      border: 7px solid #eef2f7;
-      border-left-color: transparent;
-      border-bottom-color: transparent;
-    }
-    .demo-toast {
-      position: absolute;
-      z-index: 6;
-      right: 16px;
-      top: 62px;
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      padding: 8px 11px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #fff;
-      box-shadow: 0 14px 30px -16px rgba(15, 23, 42, 0.32);
-      color: var(--ink);
-      font-size: 11px;
-      font-weight: 600;
-      opacity: 0;
-    }
-    .demo-toast::before {
-      content: "✓";
-      display: grid;
-      place-items: center;
-      width: 15px;
-      height: 15px;
-      border-radius: 50%;
-      background: var(--blue);
-      color: #fff;
-      font-size: 9px;
-    }
-    .demo-scan { position: absolute; z-index: 3; overflow: hidden; opacity: 0; }
-    .demo-scan::before {
-      content: "";
-      position: absolute;
-      inset: 0 auto 0 0;
-      width: 38%;
-      background: linear-gradient(90deg, transparent, rgba(9, 88, 217, 0.16), transparent);
-      transform: translateX(-110%);
-    }
-    .demo-formula {
-      position: absolute;
-      z-index: 6;
-      left: 50%;
-      top: 17.5%;
-      transform: translateX(-50%);
-      padding: 7px 10px;
-      border-radius: 7px;
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.97);
-      box-shadow: 0 12px 26px -14px rgba(15, 23, 42, 0.28);
-      color: var(--muted);
-      font-size: 10px;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-      opacity: 0;
-    }
-    .demo-formula b { color: var(--ink); font-weight: 650; }
-    .demo-row {
-      position: absolute;
-      z-index: 3;
-      border-radius: 5px;
-      border: 0;
-      border-left: 3px solid rgba(9, 88, 217, 0.55);
-      border-radius: 0 4px 4px 0;
-      background: rgba(9, 88, 217, 0.1);
-      opacity: 0;
-    }
-
-    /* print scene: A4 backdrop + crop dialog */
-    .print-scene {
-      position: relative;
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .paper-frame.print-backdrop {
-      transform: rotate(-2deg) scale(0.96);
-      opacity: 0.55;
-    }
-    .crop-dialog {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      z-index: 6;
-      width: min(100%, 660px);
-      transform: translate(-50%, -50%);
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      box-shadow: 0 34px 80px -32px rgba(15, 23, 42, 0.42);
-      overflow: hidden;
-    }
-    .crop-head {
-      height: 46px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 0 16px;
-      border-bottom: 1px solid var(--border);
-    }
-    .crop-head strong { color: var(--ink); font-size: 15px; font-weight: 650; }
-    .crop-head span { color: var(--faint); font-size: 10px; }
-    .crop-head .crop-close { margin-left: auto; font-size: 16px; line-height: 1; }
-    .crop-tools {
-      height: 38px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 0 16px;
-    }
-    .crop-detect {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      height: 24px;
-      padding: 0 8px;
-      border: 1px solid var(--border);
-      border-radius: 5px;
-      color: var(--blue);
-      font-size: 10px;
-      font-weight: 650;
-    }
-    .crop-tools small { color: var(--faint); font-size: 10px; }
-    .crop-stage {
-      position: relative;
-      margin: 0 16px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      background: #fff;
-      line-height: 0;
-      cursor: crosshair;
-    }
-    .crop-stage img { width: 100%; height: auto; display: block; }
-    .crop-box {
-      position: absolute;
-      left: 3.2%;
-      top: 43.5%;
-      width: 93.6%;
-      height: 45%;
-      z-index: 2;
-      border: 2px solid var(--blue);
-      box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.38);
-      opacity: 0;
-    }
-    .crop-box i {
-      position: absolute;
-      width: 8px;
-      height: 8px;
-      border: 1.5px solid var(--blue);
-      border-radius: 2px;
-      background: #fff;
-    }
-    .crop-box .hnw { left: -5px; top: -5px; }
-    .crop-box .hn { left: calc(50% - 4px); top: -5px; }
-    .crop-box .hne { right: -5px; top: -5px; }
-    .crop-box .hw { left: -5px; top: calc(50% - 4px); }
-    .crop-box .he { right: -5px; top: calc(50% - 4px); }
-    .crop-box .hsw { left: -5px; bottom: -5px; }
-    .crop-box .hs { left: calc(50% - 4px); bottom: -5px; }
-    .crop-box .hse { right: -5px; bottom: -5px; }
-    .crop-toast {
-      position: absolute;
-      right: 8px;
-      top: 8px;
-      z-index: 3;
-      padding: 4px 8px;
-      border-radius: 999px;
-      background: rgba(9, 88, 217, 0.94);
-      color: #fff;
-      font-size: 10px;
-      font-weight: 650;
-      line-height: 1.4;
-      opacity: 0;
-    }
-    .crop-foot {
-      height: 48px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 0 16px;
-      border-top: 1px solid var(--border);
-      color: var(--faint);
-      font-size: 10px;
-    }
-    .crop-actions { display: flex; gap: 8px; }
-    .crop-btn {
-      display: inline-flex;
-      align-items: center;
-      height: 28px;
-      padding: 0 11px;
-      border: 1px solid var(--border);
-      border-radius: 5px;
-      background: #fff;
-      color: var(--muted);
-      font-size: 11px;
-      font-weight: 650;
-    }
-    .crop-btn.primary { border-color: var(--blue); background: var(--blue); color: #fff; }
-
-    .print-chip {
-      position: absolute;
-      left: 50%;
-      bottom: -38px;
-      z-index: 6;
-      transform: translateX(-50%);
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 7px 11px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.94);
-      box-shadow: 0 12px 28px -14px rgba(15, 23, 42, 0.24);
-      color: var(--muted);
-      font-size: 11px;
-      white-space: nowrap;
-    }
-    .print-chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--blue); }
-
-    /* demo keyframes — only the active slide runs */
-    .slide.is-active .s1-veil { animation: s1Veil 6s ease-in-out infinite; }
-    .slide.is-active .s1-cursor { animation: s1Cursor 6s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
-    .slide.is-active .s1-ripple { animation: s1Ripple 6s ease-out infinite; }
-    .slide.is-active .s1-file { animation: s1File 6s cubic-bezier(0.2, 0.7, 0.3, 1) infinite; }
-    .slide.is-active .s1-file:nth-of-type(2) { animation-delay: 0.12s; }
-    .slide.is-active .s1-file:nth-of-type(3) { animation-delay: 0.24s; }
-    .slide.is-active .s1-toast { animation: s1Toast 6s ease-in-out infinite; }
-
-    @keyframes s1Veil {
-      0%, 3% { opacity: 0; }
-      9%, 28% { opacity: 1; }
-      36%, 100% { opacity: 0; }
-    }
-    @keyframes s1Cursor {
-      0%, 7% { left: 84%; top: 86%; opacity: 0; }
-      13% { opacity: 1; }
-      36%, 47% { left: 19.2%; top: 9.2%; opacity: 1; }
-      54%, 100% { left: 19.2%; top: 9.2%; opacity: 0; }
-    }
-    @keyframes s1Ripple {
-      0%, 36% { opacity: 0; transform: scale(0.2); }
-      39% { opacity: 0.9; transform: scale(0.35); }
-      47% { opacity: 0; transform: scale(1); }
-      100% { opacity: 0; transform: scale(1); }
-    }
-    @keyframes s1File {
-      0%, 6% { opacity: 0; transform: translate(-14px, 34px) rotate(-7deg); }
-      13% { opacity: 1; }
-      27% { opacity: 1; transform: translate(0, 0) rotate(0deg); }
-      34%, 100% { opacity: 0; transform: translate(18px, -34px) rotate(4deg); }
-    }
-    @keyframes s1Toast {
-      0%, 64% { opacity: 0; transform: translateY(6px); }
-      70%, 90% { opacity: 1; transform: none; }
-      96%, 100% { opacity: 0; transform: translateY(-4px); }
-    }
-
-    .slide.is-active .s2-ring { animation: s2Ring 6s ease-in-out infinite; }
-    .slide.is-active .s2-cursor { animation: s2Cursor 6s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
-    .slide.is-active .s2-scan { animation: s2Scan 6s ease-in-out infinite; }
-    .slide.is-active .s2-scan::before { animation: s2Sweep 2.6s ease-in-out infinite; }
-
-    @keyframes s2Cursor {
-      0%, 6% { left: 84%; top: 84%; opacity: 0; }
-      12% { opacity: 1; }
-      32%, 66% { left: 58.4%; top: 23.4%; opacity: 1; }
-      74%, 100% { left: 58.4%; top: 23.4%; opacity: 0; }
-    }
-    @keyframes s2Ring {
-      0%, 26% { opacity: 0; transform: scale(0.98); }
-      33%, 86% { opacity: 1; transform: none; }
-      94%, 100% { opacity: 0; }
-    }
-    @keyframes s2Scan {
-      0%, 24% { opacity: 0; }
-      30%, 72% { opacity: 1; }
-      80%, 100% { opacity: 0; }
-    }
-    @keyframes s2Sweep {
-      0% { transform: translateX(-110%); }
-      100% { transform: translateX(290%); }
-    }
-
-    .slide.is-active .s3-rows { animation: s3Rows 6s ease-in-out infinite; }
-    .slide.is-active .s3-formula { animation: s3Formula 6s ease-in-out infinite; }
-    .slide.is-active .s3-cursor { animation: s3Cursor 6s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
-    .slide.is-active .s3-ripple { animation: s3Ripple 6s ease-out infinite; }
-
-    @keyframes s3Rows {
-      0%, 12% { opacity: 0; }
-      20%, 70% { opacity: 1; }
-      78%, 100% { opacity: 0; }
-    }
-    @keyframes s3Formula {
-      0%, 42% { opacity: 0; transform: translate(-50%, 5px); }
-      49%, 76% { opacity: 1; transform: translate(-50%, 0); }
-      84%, 100% { opacity: 0; transform: translate(-50%, -4px); }
-    }
-    @keyframes s3Cursor {
-      0%, 6% { left: 60%; top: 44%; opacity: 0; }
-      12% { opacity: 1; }
-      52%, 62% { left: 75%; top: 29.6%; opacity: 1; }
-      70%, 100% { left: 75%; top: 29.6%; opacity: 0; }
-    }
-    @keyframes s3Ripple {
-      0%, 62% { opacity: 0; transform: scale(0.2); }
-      65% { opacity: 0.9; transform: scale(0.35); }
-      73% { opacity: 0; transform: scale(1); }
-      100% { opacity: 0; transform: scale(1); }
-    }
-
-    .slide.is-active .crop-dialog { animation: cropDialog 6s ease-in-out infinite; }
-    .slide.is-active .crop-box { animation: cropSelect 6s ease-in-out infinite; }
-    .slide.is-active .crop-toast { animation: cropToast 6s ease-in-out infinite; }
-    .slide.is-active .crop-btn.primary { animation: cropSave 6s ease-in-out infinite; }
-    .slide.is-active .s4-tag { animation: s4Tag 6s ease-in-out infinite; }
-
-    @keyframes cropDialog {
-      0%, 5% { opacity: 0; transform: translate(-46%, -50%) scale(0.985); }
-      13%, 92% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-      100% { opacity: 0; transform: translate(-50%, -50%) scale(1); }
-    }
-    @keyframes cropSelect {
-      0%, 20% { opacity: 0; top: 8%; height: 84%; }
-      28% { opacity: 1; top: 8%; height: 84%; }
-      42%, 90% { opacity: 1; top: 43.5%; height: 45%; }
-      96%, 100% { opacity: 0; top: 43.5%; height: 45%; }
-    }
-    @keyframes cropToast {
-      0%, 30% { opacity: 0; transform: translateY(4px); }
-      38%, 68% { opacity: 1; transform: none; }
-      76%, 100% { opacity: 0; transform: translateY(-3px); }
-    }
-    @keyframes cropSave {
-      0%, 54% { box-shadow: none; }
-      62%, 72% { box-shadow: 0 0 0 4px rgba(9, 88, 217, 0.16); }
-      80%, 100% { box-shadow: none; }
-    }
-    @keyframes s4Tag {
-      0%, 10% { opacity: 0; transform: translate(-50%, 5px); }
-      18%, 70% { opacity: 1; transform: translate(-50%, 0); }
-      78%, 100% { opacity: 0; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      .demo-cursor, .demo-ripple, .demo-veil, .demo-file, .demo-toast,
-      .demo-scan, .demo-formula, .demo-row, .demo-ring,
-      .crop-toast { display: none; }
-      .demo-scan::before { animation: none; }
-      .crop-dialog { animation: none !important; opacity: 1 !important; transform: translate(-50%, -50%) !important; }
-      .crop-box { animation: none !important; opacity: 1 !important; transform: none !important; }
-      .crop-btn.primary { animation: none !important; }
-    }
-
-    .zoom-frame {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 10;
-      overflow: hidden;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #fff;
-    }
-    .zoom-frame img {
-      width: 100%;
-      height: auto;
-      transform-origin: top left;
-      transform: scale(1.5) translate(-8%, -12%);
-    }
-    .preview-card {
-      position: absolute;
-      right: -18px;
-      top: 54px;
-      width: 210px;
-      padding: 8px;
-      border-radius: 8px;
-      background: #fff;
-      border: 1px solid var(--border);
-      box-shadow: 0 16px 36px -18px rgba(15, 23, 42, 0.3);
-      z-index: 3;
-    }
-    .preview-card img {
-      width: 100%;
-      border: 1px solid #eef2f7;
-    }
-    .preview-card span {
-      display: block;
-      margin-top: 6px;
-      color: var(--muted);
-      font-size: 10px;
-    }
-
-    .paper-frame {
-      position: relative;
-      width: min(100%, 440px);
-      max-height: 66vh;
-      display: grid;
-      place-items: center;
-      padding: 0;
-      background: #fff;
-      border: 1px solid var(--border);
-      box-shadow: 0 36px 80px -30px rgba(15, 23, 42, 0.3);
-      transform: rotate(-1.2deg);
-    }
-    .paper-frame img {
-      max-height: 66vh;
-      width: auto;
-      max-width: 100%;
-    }
-
-    .carousel-arrow {
-      position: absolute;
-      top: 50%;
-      z-index: 5;
-      width: 42px;
-      height: 42px;
-      margin-top: -21px;
-      display: grid;
-      place-items: center;
-      border-radius: 50%;
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.86);
-      color: var(--muted);
-      box-shadow: 0 10px 24px -12px rgba(15, 23, 42, 0.22);
-      cursor: pointer;
-      transition: background 0.18s ease, color 0.18s ease;
-    }
-    .carousel-arrow:hover { background: #fff; color: var(--ink); }
-    .carousel-arrow.prev { left: 22px; }
-    .carousel-arrow.next { right: 22px; }
-    .carousel-arrow svg { width: 18px; height: 18px; }
-
-    .carousel-dots {
-      position: absolute;
-      left: 50%;
-      bottom: 21px;
-      z-index: 6;
-      display: flex;
-      gap: 0;
-      transform: translateX(-50%);
-    }
-    .dot {
-      position: relative;
-      width: 24px;
-      height: 24px;
-      padding: 0;
-      border: 0;
-      background: transparent;
-      cursor: pointer;
-    }
-    .dot::after {
-      content: "";
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 6px;
-      height: 6px;
-      border-radius: 999px;
-      background: #c3cedd;
-      transform: translate(-50%, -50%);
-      transition: width 0.2s ease, background 0.2s ease;
-    }
-    .dot.is-active::after { width: 20px; background: var(--blue); }
-    .carousel-toggle {
-      position: absolute;
-      left: 50%;
-      bottom: 18px;
-      z-index: 6;
-      width: 30px;
-      height: 30px;
-      margin-left: 62px;
-      display: grid;
-      place-items: center;
-      padding: 0;
-      border-radius: 50%;
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.86);
-      color: var(--faint);
-      cursor: pointer;
-      transition: background 0.18s ease, color 0.18s ease;
-    }
-    .carousel-toggle:hover { background: #fff; color: var(--ink); }
-    .carousel-toggle[hidden] { display: none; }
-    .carousel-toggle svg { width: 12px; height: 12px; }
-
-    .scroll-hint {
-      position: absolute;
-      left: 50%;
-      bottom: 66px;
-      z-index: 6;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      color: var(--faint);
-      font-size: 11px;
-      transform: translateX(-50%);
-    }
-    .scroll-hint span {
-      display: inline-block;
-      animation: nudge 1.8s ease-in-out infinite;
-    }
-    @keyframes nudge {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(4px); }
-    }
-
-    /* data */
-    .data {
-      padding: 100px 0;
-      background: var(--dark);
-      color: #e2e8f0;
-    }
-    .data-grid {
-      display: grid;
-      grid-template-columns: 0.95fr 1.05fr;
-      gap: 56px;
-      align-items: center;
-    }
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      color: var(--blue);
-      font-size: 11px;
-      font-weight: 750;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-    }
-    .eyebrow::before {
-      content: "";
-      width: 18px;
-      height: 1px;
-      background: currentColor;
-    }
-    .data .eyebrow { color: #69b1ff; }
-    h2 {
-      font-size: clamp(30px, 3.8vw, 44px);
-      line-height: 1.14;
-      letter-spacing: -0.028em;
-      font-weight: 700;
-      text-wrap: balance;
-    }
-    .data h2 { color: #fff; }
-    .data-copy > p {
-      max-width: 560px;
-      margin-top: 16px;
-      color: var(--dark-muted);
-      font-size: 15px;
-      line-height: 1.75;
-    }
-    .facts {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 18px;
-      margin-top: 28px;
-    }
-    .fact {
-      padding-top: 16px;
-      border-top: 1px solid var(--dark-border);
-    }
-    .fact strong { display: block; color: #fff; font-size: 13px; }
-    .fact span { display: block; margin-top: 6px; color: var(--dark-muted); font-size: 12px; line-height: 1.65; }
-
-    .data-card {
-      padding: 28px;
-      border-radius: 16px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--dark-border);
-    }
-    .flow {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      gap: 16px;
-      align-items: center;
-    }
-    .flow-node {
-      display: block;
-      padding: 14px 16px;
-      border-radius: 8px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--dark-border);
-    }
-    .flow-node strong { display: block; color: #fff; font-size: 13px; }
-    .flow-node span { display: block; margin-top: 3px; color: var(--dark-muted); font-size: 11px; }
-    .flow-mid {
-      display: grid;
-      place-items: center;
-      gap: 8px;
-      color: var(--dark-muted);
-      font-size: 10px;
-      text-align: center;
-      white-space: nowrap;
-    }
-    .flow-mid::before {
-      content: "";
-      width: 70px;
-      height: 1px;
-      background: repeating-linear-gradient(90deg, rgba(148, 163, 184, 0.55) 0 6px, transparent 6px 12px);
-    }
-    .flow-services { display: grid; gap: 8px; }
-    .flow-services .flow-node { padding: 10px 12px; }
-
-    /* download */
-    .download { padding: 100px 0; background: var(--bg); }
-    .download-card {
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 40px;
-      padding: 40px;
-      border-radius: 16px;
-      background: #fff;
-      border: 1px solid var(--border);
-      box-shadow: 0 24px 60px -36px rgba(15, 23, 42, 0.18);
-    }
-    .download h2 { color: var(--ink); }
-    .download-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
-    .download-alt { margin-top: 14px; color: var(--faint); font-size: 13px; }
-    .download-alt a { color: var(--primary); border-bottom: 1px solid currentColor; }
-    .download-side {
-      padding-left: 32px;
-      border-left: 1px solid var(--border);
-      display: grid;
-      align-content: start;
-      gap: 12px;
-    }
-    .download-side h3 {
-      color: var(--faint);
-      font-size: 11px;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-    }
-    .checksum {
-      padding: 12px 14px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: var(--bg-soft);
-      color: var(--muted);
-      font-family: var(--mono);
-      font-size: 11px;
-      line-height: 1.6;
-      word-break: break-all;
-    }
-    .copy-btn {
-      justify-self: start;
-      height: 32px;
-      padding: 0 12px;
-      border-radius: 4px;
-      border: 1px solid var(--border-strong);
-      background: transparent;
-      color: var(--muted);
-      font-size: 11px;
-      cursor: pointer;
-    }
-    .copy-btn:hover { background: var(--bg-soft); }
-    .download-side p {
-      color: var(--faint);
-      font-size: 11px;
-      line-height: 1.65;
-      margin: 0;
-    }
-    .download-side code {
-      font-family: var(--mono);
-      word-break: break-all;
-    }
-
-    /* footer */
-    .footer {
-      padding: 48px 0 28px;
-      background: var(--bg-soft);
-      border-top: 1px solid var(--border);
-      color: var(--muted);
-    }
-    .footer-grid {
-      display: grid;
-      grid-template-columns: 2fr 1fr 1fr 1fr;
-      gap: 32px;
-    }
-    .footer-brand p { max-width: 320px; margin-top: 12px; font-size: 12px; line-height: 1.7; }
-    .footer-col h4 {
-      color: var(--faint);
-      font-size: 10px;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-    }
-    .footer-col a, .footer-col span {
-      display: block;
-      margin-top: 9px;
-      color: var(--muted);
-      font-size: 12px;
-    }
-    .footer-col a:hover { color: var(--blue); }
-    .footer-bottom {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 12px;
-      margin-top: 36px;
-      padding-top: 20px;
-      border-top: 1px solid var(--border);
-      color: var(--faint);
-      font-size: 11px;
-    }
-
-    .proto-badge {
-      position: fixed;
-      right: 16px;
-      bottom: 16px;
-      z-index: 80;
-      padding: 6px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.9);
-      color: var(--faint);
-      font-size: 10px;
-      backdrop-filter: blur(10px);
-    }
-
-    @media (max-width: 1024px) {
-      .slide-inner { grid-template-columns: 1fr; gap: 24px; padding-top: 92px; padding-bottom: 92px; }
-      .slide-copy { max-width: 680px; }
-      .slide-copy h1 { font-size: clamp(34px, 6vw, 48px); }
-      .slide-visual { max-height: 40vh; }
-      .app-frame { max-height: 40vh; }
-      .app-window { max-height: 38vh; }
-      .app-window img { height: 100%; object-fit: cover; object-position: top; }
-      .demo-layer { display: none; }
-      .carousel-arrow { display: none; }
-      .paper-frame { max-height: 36vh; width: auto; }
-      .paper-frame img { max-height: 36vh; }
-      .paper-frame.print-backdrop { display: none; }
-      .crop-dialog {
-        position: relative;
-        left: auto;
-        top: auto;
-        width: 100%;
-        max-width: 640px;
-        transform: none;
-        border-radius: 8px;
-        animation: none !important;
-        opacity: 1 !important;
-      }
-      .crop-head, .crop-tools, .crop-foot { display: none; }
-      .crop-stage { margin: 0; border: 0; }
-      .crop-box { animation: none !important; opacity: 1 !important; transform: none !important; }
-      .crop-toast { display: none; }
-      .preview-card { display: none; }
-      .data-grid, .download-card { grid-template-columns: 1fr; }
-      .download-side { padding-left: 0; border-left: 0; padding-top: 24px; border-top: 1px solid var(--border); }
-      .footer-grid { grid-template-columns: 1.5fr 1fr 1fr; }
-    }
-
-    @media (max-width: 860px) {
-      .nav { display: none; }
-      .header-cta { display: none; }
-    }
-
-    @media (max-width: 680px) {
-      .container { width: calc(100% - 32px); }
-      .hero-carousel { min-height: 680px; }
-      .slide { transition: none; }
-      .slide-inner { gap: 16px; padding-top: 80px; padding-bottom: 80px; }
-      .slide-copy h1 { font-size: clamp(30px, 8.6vw, 38px); }
-      .slide-points { margin-top: 16px; gap: 6px; }
-      .slide-points li { font-size: 13px; line-height: 1.45; }
-      .slide-actions { margin-top: 18px; }
-      .slide-actions .btn { flex: 1 1 100%; height: 44px; }
-      .slide-visual { max-height: 30vh; }
-      .app-frame { max-height: 30vh; padding: 7px; }
-      .app-window { max-height: 28vh; }
-      .app-window img { height: 100%; object-fit: cover; object-position: top; }
-      .float-chip { display: none; }
-      .print-chip { display: none; }
-      .paper-frame { max-height: 30vh; }
-      .paper-frame img { max-height: 30vh; }
-      .carousel-arrow { display: none; }
-      .scroll-hint { bottom: 52px; }
-      .data, .download { padding: 72px 0; }
-      .facts { grid-template-columns: 1fr; }
-      .flow { grid-template-columns: 1fr; }
-      .flow-mid::before {
-        width: 1px;
-        height: 28px;
-        background: repeating-linear-gradient(180deg, rgba(148, 163, 184, 0.55) 0 6px, transparent 6px 12px);
-      }
-      .download-card { padding: 24px; }
-      .footer-grid { grid-template-columns: 1fr 1fr; }
-      .footer-brand { grid-column: 1 / -1; }
-      .proto-badge { display: none; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-      }
-    }
+  .home {
+    --paper: #f5f7fb;
+    --paper-soft: #eaf0f8;
+    --surface: #ffffff;
+    --ink: #0f172a;
+    --ink-2: #475569;
+    --muted: #64748b;
+    --hair: #e2e8f0;
+    --hair-strong: #cbd5e1;
+    --accent: #0958d9;
+    --accent-hover: #0747b8;
+    --accent-soft: #e8f1fd;
+    --danger-bg: #fdecea;
+    --danger-ink: #8a2a22;
+    color-scheme: light;
+  }
+  .feature-list {
+    display: grid;
+    border-top: 1px solid var(--hair);
+  }
+  .feature-item {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    column-gap: 12px;
+    padding: 10px 0;
+    border-top: 1px solid var(--hair);
+    font-size: 14px;
+    line-height: 1.65;
+  }
+  .feature-item:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+  .feature-item:last-child {
+    padding-bottom: 0;
+  }
+  @media (min-width: 640px) {
+    .feature-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 40px;
+    }
+    .feature-item:nth-child(-n + 2) {
+      border-top: 0;
+      padding-top: 0;
+    }
+  }
+  .hero-panel {
+    opacity: 0;
+    transition: opacity 500ms cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+  .hero-panel[data-active='true'] {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-panel {
+      transition: none;
+    }
+  }
 </style>
 
+<script>
+  (() => {
+    const root = document.querySelector('[data-hero-gallery]')
+    if (!root) return
+    const panels = [...root.querySelectorAll('[data-hero-panel]')]
+    const caption = root.querySelector('[data-hero-caption]')
+    if (!panels.length) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let index = 0
+    let timer
+    const show = (next) => {
+      index = (next + panels.length) % panels.length
+      panels.forEach((panel, i) => {
+        const on = i === index
+        panel.dataset.active = on ? 'true' : 'false'
+        panel.setAttribute('aria-hidden', on ? 'false' : 'true')
+      })
+      if (caption) caption.textContent = panels[index].getAttribute('data-caption') || ''
+    }
+    const stop = () => clearInterval(timer)
+    const start = () => {
+      stop()
+      timer = setInterval(() => show(index + 1), 4800)
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stop()
+      else start()
+    })
+    start()
+  })()
+</script>
+
+<style is:global>
+  body:has(.home) > header {
+    background-color: rgba(245, 247, 251, 0.9);
+    border-color: #e2e8f0;
+  }
+  body:has(.home) > footer {
+    background-color: #edf2f9;
+    border-color: #e2e8f0;
+  }
+  body:has(.home) > footer a {
+    color: #475569;
+  }
+  body:has(.home) > footer a:hover {
+    color: #0958d9;
+  }
+  body:has(.home) > footer summary {
+    color: #0f172a;
+    font-weight: 600;
+  }
+  body:has(.home) > footer .border-border {
+    border-color: #e2e8f0;
+  }
+</style>
+</SiteShell>

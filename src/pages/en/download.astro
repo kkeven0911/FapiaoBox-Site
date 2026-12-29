@@ -1,5 +1,5 @@
 ---
-import Base from '../../layouts/Base.astro'
+import SiteShell from '../../layouts/SiteShell.astro'
 import Icon from '../../components/Icon.astro'
 import release from '../../data/release.json'
 
@@ -10,155 +10,165 @@ const releasedAt = new Date(release.releasedAt).toLocaleDateString('en-US', {
   month: 'long',
   day: 'numeric',
 })
+const panel = 'rounded-[10px] border border-border bg-surface p-[30px]'
+const h2 = 'text-[22px] font-semibold text-ink'
+const note = 'mt-4 text-xs leading-[1.65] text-faint'
+const code = 'rounded-[3px] border border-border bg-surface-hover px-1.5 py-0.5 font-mono text-xs'
+const grid = 'grid grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] gap-6 max-[860px]:grid-cols-1'
+const row = 'flex justify-between gap-5 border-b border-border py-2.5 text-sm text-muted last:border-b-0'
 ---
 
-<Base
+<SiteShell
   locale="en"
   title="Download FapiaoBox"
   description={`Download FapiaoBox v${release.version}: a Windows 10/11 x64 installer, about ${downloadMB} MB, with its runtime included. Direct download from the official site, plus GitCode / GitHub mirrors and SHA-256 checksums.`}
   zhPath="/download/"
 >
-  <section class="download-page">
-    <div class="container">
-      <div class="section-head">
-        <span class="eyebrow">Download</span>
-        <h1 style="font-size:clamp(34px,5vw,56px);line-height:1.08;letter-spacing:-.03em;font-weight:700">
-          Download FapiaoBox
-        </h1>
-        <p class="section-lead">
-          Windows 10/11 x64. The installer includes its runtime; you do not need Python or Node.
-        </p>
-        <p class="doc-header-meta">
-          v{release.version} · released {releasedAt} · about {downloadMB} MB download · about {installedMB} MB installed
+  <section class="py-14 pb-24">
+    <div class="mx-auto w-[min(var(--container),calc(100%_-_48px))] max-[640px]:w-[calc(100%_-_32px)]">
+      <div class="mb-12 max-w-[760px]">
+        <span class="mb-3.5 inline-flex items-center gap-2 text-xs font-bold tracking-[0.12em] text-primary uppercase"><span class="h-px w-[18px] bg-primary"></span>Download</span>
+        <h1 class="text-[clamp(34px,5vw,56px)] leading-[1.08] font-bold tracking-[-0.03em]">Download FapiaoBox</h1>
+        <p class="mt-4 max-w-[680px] text-[17px] text-muted">Windows 10/11 x64. The installer includes its runtime; you do not need Python or Node.</p>
+        <p class="mt-3.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-faint tabular-nums">
+          <span>v{release.version}</span>
+          <span>Released {releasedAt}</span>
+          <span>About {downloadMB} MB download</span>
+          <span>About {installedMB} MB installed</span>
         </p>
       </div>
 
-      <div class="download-page-grid">
-        <div class="download-panel">
-          <h2>Direct download (recommended)</h2>
-          <div class="version-line">
+      <div class={grid}>
+        <div class={panel}>
+          <h2 class={h2}>Direct download (recommended)</h2>
+          <div class="mt-2.5 flex flex-wrap items-center gap-x-3.5 gap-y-2 text-[13px] text-faint tabular-nums">
             <span>v{release.version}</span>
             <span>Cloudflare R2</span>
             <span>No redirect</span>
           </div>
-          <a class="button button-primary" href={release.siteDownloadUrl}>
+          <a class="mt-[22px] inline-flex h-[46px] w-full items-center justify-center gap-2 rounded-md bg-primary px-5 text-[15px] font-semibold text-white transition hover:bg-primary-hover" href={release.siteDownloadUrl}>
             <Icon name="download" size={18} />
             Download installer
           </a>
-          <p class="panel-note">
-            The file is served from <span class="inline-code">dl.fapiaobox.download</span> and the download
+          <p class={note}>
+            The file is served from <span class={code}>dl.fapiaobox.download</span> and the download
             starts immediately. Check the SHA-256 below after it finishes.
           </p>
         </div>
 
-        <div class="download-panel">
-          <h2>Other download sources</h2>
-          <div class="mirror-list">
-            <div class="mirror">
+        <div class={panel}>
+          <h2 class={h2}>Other download sources</h2>
+          <div class="mt-[22px] grid gap-3">
+            <div class="flex items-center justify-between gap-4 rounded-md border border-border bg-bg px-4 py-3.5">
               <div>
-                <strong>GitHub</strong>
-                <span>Direct download</span>
+                <strong class="block text-sm text-ink">GitHub</strong>
+                <span class="mt-0.5 block text-xs text-faint">Direct download</span>
               </div>
-              <a href={release.githubDownloadUrl} target="_blank" rel="noopener noreferrer">Download</a>
+              <a class="flex-none text-[13px] font-semibold text-primary hover:text-primary-hover" href={release.githubDownloadUrl} target="_blank" rel="noopener noreferrer">Download</a>
             </div>
-            <div class="mirror">
+            <div class="flex items-center justify-between gap-4 rounded-md border border-border bg-bg px-4 py-3.5">
               <div>
-                <strong>GitCode</strong>
-                <span>Release page</span>
+                <strong class="block text-sm text-ink">GitCode</strong>
+                <span class="mt-0.5 block text-xs text-faint">Release page</span>
               </div>
-              <a href={release.gitcodeReleaseUrl} target="_blank" rel="noopener noreferrer">Open</a>
+              <a class="flex-none text-[13px] font-semibold text-primary hover:text-primary-hover" href={release.gitcodeReleaseUrl} target="_blank" rel="noopener noreferrer">Open</a>
             </div>
           </div>
-          <p class="panel-note">
+          <p class={note}>
             Mirrors may redirect to the platform; the official direct link does not. GitCode and GitHub
             carry the same installer.
           </p>
         </div>
       </div>
 
-      <div class="download-page-grid" style="margin-top:24px">
-        <div class="download-panel">
-          <h2>Install</h2>
-          <ol class="steps-list">
-            <li>
-              <strong>Download the installer.</strong> The filename is
-              <span class="inline-code">FapiaoBox-Setup-{release.version}.exe</span>, about {downloadMB} MB.
+      <div class={`${grid} mt-6`}>
+        <div class={panel}>
+          <h2 class={h2}>Install</h2>
+          <ol class="mt-6 grid list-none gap-0 p-0">
+            <li class="flex gap-4 pb-5 text-sm leading-[1.7] text-muted">
+              <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-soft text-xs font-bold text-primary">1</span>
+              <span><strong class="text-ink">Download the installer.</strong> The filename is
+              <span class={code}>FapiaoBox-Setup-{release.version}.exe</span>, about {downloadMB} MB.</span>
             </li>
-            <li>
-              <strong>Run it.</strong>
+            <li class="flex gap-4 pb-5 text-sm leading-[1.7] text-muted">
+              <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-soft text-xs font-bold text-primary">2</span>
+              <span><strong class="text-ink">Run it.</strong></span>
             </li>
-            <li>
-              <strong>Follow the setup wizard.</strong> It installs for the current user by default and
-              does not need administrator rights. Upgrades keep invoices, backups and settings.
+            <li class="flex gap-4 pb-5 text-sm leading-[1.7] text-muted">
+              <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-soft text-xs font-bold text-primary">3</span>
+              <span><strong class="text-ink">Follow the setup wizard.</strong> It installs for the current user by default and
+              does not need administrator rights. Upgrades keep invoices, backups and settings.</span>
             </li>
-            <li>
-              <strong>Open the app.</strong> There is no login page; the invoice library opens directly.
-              Add a receiving mailbox in Settings when you need one.
+            <li class="flex gap-4 text-sm leading-[1.7] text-muted">
+              <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-soft text-xs font-bold text-primary">4</span>
+              <span><strong class="text-ink">Open the app.</strong> There is no login page; the invoice library opens directly.
+              Add a receiving mailbox in Settings when you need one, or enable a startup password in Settings → Security.</span>
             </li>
           </ol>
         </div>
 
-        <div class="download-panel">
-          <h2>Verify</h2>
-          <p class="panel-note" style="margin-top:10px">After downloading, run this in Command Prompt:</p>
-          <div class="checksum" style="margin-top:10px">
+        <div class={panel}>
+          <h2 class={h2}>Verify</h2>
+          <p class="mt-2.5 text-xs leading-[1.65] text-faint">After downloading, run this in Command Prompt:</p>
+          <div class="mt-2.5 rounded-sm border border-border bg-surface px-3.5 py-3 font-mono text-[11px] leading-[1.55] break-all text-muted">
             certutil -hashfile FapiaoBox-Setup-{release.version}.exe SHA256
           </div>
-          <p class="panel-note">SHA-256:</p>
-          <div class="checksum">{release.sha256}</div>
-          <details style="margin-top:14px">
-            <summary style="cursor:pointer;color:var(--faint);font-size:12px">SHA-512 (used by electron-updater)</summary>
-            <div class="checksum" style="margin-top:8px">{release.sha512}</div>
+          <p class={note}>SHA-256:</p>
+          <div class="rounded-sm border border-border bg-surface px-3.5 py-3 font-mono text-[11px] leading-[1.55] break-all text-muted">{release.sha256}</div>
+          <details class="mt-3.5">
+            <summary class="cursor-pointer text-xs text-faint">SHA-512 (used by electron-updater)</summary>
+            <div class="mt-2 rounded-sm border border-border bg-surface px-3.5 py-3 font-mono text-[11px] leading-[1.55] break-all text-muted">{release.sha512}</div>
           </details>
-          <p class="panel-note">
+          <p class={note}>
             The value should match the official direct link and the GitHub release asset digest. If it
             does not, do not install the file.
           </p>
         </div>
       </div>
 
-      <div class="warning" style="background:var(--danger-soft);border-color:#fecaca;border-left-color:var(--danger);color:#7f1d1d">
-        <strong>Uninstalling deletes your data.</strong> By default, data, backups and settings live in
-        <span class="inline-code">data/</span>, <span class="inline-code">bak/</span> and
-        <span class="inline-code">config/</span> inside the install folder. The uninstaller removes them.
-        Back up first, or move the data directory outside the install folder in Settings → Data directory.
+      <div class="my-5.5 rounded-sm border border-[#fecaca] border-l-[3px] border-l-danger bg-danger-soft px-4.5 py-4 text-[13px] leading-[1.7] text-[#7f1d1d]">
+        <strong class="text-[#7f1d1d]">Uninstalling deletes your data.</strong> By default, data, backups and settings live in
+        <span class={code}>data/</span>, <span class={code}>bak/</span> and
+        <span class={code}>config/</span> inside the install folder. Uninstalling may remove them; in-app updates keep
+        them. Back up first, or move the data directory outside the install folder in Settings → Data directory
+        (this moves invoice data only; settings and backups stay behind and need their own backup).
       </div>
 
-      <div class="download-page-grid" style="margin-top:24px">
-        <div class="download-panel">
-          <h2>System requirements</h2>
-          <ul class="about-list" style="margin-top:14px">
-            <li><span>System</span><strong>Windows 10 / 11 x64</strong></li>
-            <li><span>Download size</span><strong>About {downloadMB} MB</strong></li>
-            <li><span>Installed size</span><strong>About {installedMB} MB</strong></li>
-            <li><span>Runtime</span><strong>Included; no Python or Node needed</strong></li>
-            <li><span>Administrator rights</span><strong>Not required; installs for the current user</strong></li>
-            <li><span>Interface</span><strong>Chinese</strong></li>
+      <div class={`${grid} mt-6`}>
+        <div class={panel}>
+          <h2 class={h2}>System requirements</h2>
+          <ul class="mt-3.5 grid list-none gap-0 p-0">
+            <li class={row}><span class="text-faint">System</span><strong class="text-right font-semibold text-ink">Windows 10 / 11 x64</strong></li>
+            <li class={row}><span class="text-faint">Download size</span><strong class="text-right font-semibold text-ink">About {downloadMB} MB</strong></li>
+            <li class={row}><span class="text-faint">Installed size</span><strong class="text-right font-semibold text-ink">About {installedMB} MB</strong></li>
+            <li class={row}><span class="text-faint">Runtime</span><strong class="text-right font-semibold text-ink">Included; no Python or Node needed</strong></li>
+            <li class={row}><span class="text-faint">Administrator rights</span><strong class="text-right font-semibold text-ink">Not required; installs for the current user</strong></li>
+            <li class={row}><span class="text-faint">Interface</span><strong class="text-right font-semibold text-ink">Chinese</strong></li>
           </ul>
         </div>
 
-        <div class="download-panel">
-          <h2>Updates</h2>
-          <p class="panel-note" style="margin-top:10px">
+        <div class={panel}>
+          <h2 class={h2}>Updates</h2>
+          <p class={note}>
             The app checks for updates after launch, and you can also check manually in Settings.
             Downloading, verifying and installing happen inside the app. Updates install silently; the
             first installation still uses the setup wizard.
           </p>
-          <p class="panel-note">
+          <p class={note}>
             To stop automatic checks, turn them off in Settings → General. With checks off, the app does
             not contact GitCode or GitHub on its own.
           </p>
-          <p class="panel-note">
+          <p class={note}>
             This is a Windows desktop app. If you opened this page on a phone, send the link to your PC
             before downloading.
           </p>
         </div>
       </div>
 
-      <p style="margin-top:32px;color:var(--faint);font-size:12px">
-        By installing, you accept the <a href="/en/terms/" style="color:var(--primary)">Terms of Service</a>{' '}
-        and <a href="/en/privacy/" style="color:var(--primary)">Privacy Notice</a>.
+      <p class="mt-8 text-xs text-faint">
+        By installing, you accept the <a class="text-primary hover:text-primary-hover" href="/en/terms/">Terms of Service</a>{' '}
+        and <a class="text-primary hover:text-primary-hover" href="/en/privacy/">Privacy Notice</a>.
       </p>
     </div>
   </section>
-</Base>
+</SiteShell>

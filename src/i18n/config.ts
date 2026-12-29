@@ -52,7 +52,7 @@ export function toggleLocalePath(pathname: string, locale: Locale) {
 }
 
 export function guideSlug(id: string) {
-  return id.replace(/^(zh-cn|en)\//, '')
+  return id.replace(/^(?:en\/)?guides\//, '')
 }
 
 export function guideLocale(id: string): Locale {

@@ -1,12 +1,12 @@
 ---
-import Base from '../../layouts/Base.astro'
+import SiteShell from '../../layouts/SiteShell.astro'
 import GuideIndexBody from '../../components/GuideIndexBody.astro'
 import { getCollection } from 'astro:content'
 import { guideSlug } from '../../i18n/config'
 import { topics } from '../../data/topics'
 
-const guides = (await getCollection('guides'))
-  .filter((guide) => guide.id.startsWith('zh-cn/'))
+const guides = (await getCollection('docs'))
+  .filter((guide) => guide.id.startsWith('guides/'))
   .sort(
     (a, b) => a.data.order - b.data.order || a.data.title.localeCompare(b.data.title, 'zh-CN'),
   )
@@ -34,7 +34,7 @@ const jsonLd = {
 }
 ---
 
-<Base
+<SiteShell
   title="发票与报销指南 — 发票匣子"
   description="电子发票、查重、行程单裁剪、A4 合并打印、邮箱收票和数据备份的实用说明。"
   jsonLd={jsonLd}
@@ -51,4 +51,4 @@ const jsonLd = {
     ctaLabel="下载 Windows 版"
     ctaHref="/download/"
   />
-</Base>
+</SiteShell>

@@ -1,5 +1,5 @@
 ---
-import Base from '../layouts/Base.astro'
+import SiteShell from '../layouts/SiteShell.astro'
 import Icon from '../components/Icon.astro'
 import release from '../data/release.json'
 
@@ -10,142 +10,143 @@ const releasedAt = new Date(release.releasedAt).toLocaleDateString('zh-CN', {
   month: 'long',
   day: 'numeric',
 })
+const panel = 'rounded-[10px] border border-border bg-surface p-[30px]'
+const h2 = 'text-[22px] font-semibold text-ink'
+const note = 'mt-4 text-xs leading-[1.65] text-faint'
+const code = 'rounded-[3px] border border-border bg-surface-hover px-1.5 py-0.5 font-mono text-xs'
+const grid = 'grid grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] gap-6 max-[860px]:grid-cols-1'
+const row = 'flex justify-between gap-5 border-b border-border py-2.5 text-sm text-muted last:border-b-0'
 ---
 
-<Base
+<SiteShell
   title="下载发票匣子"
   description={`下载发票匣子 v${release.version}：Windows 10/11 x64 安装包，约 ${downloadMB} MB，自带运行环境。官网直链点击即下载，另提供 GitCode / GitHub 备用源和 SHA-256 校验值。`}
   enPath="/en/download/"
 >
-  <section class="download-page">
-    <div class="container">
-      <div class="section-head">
-        <span class="eyebrow">下载</span>
-        <h1 style="font-size:clamp(34px,5vw,56px);line-height:1.08;letter-spacing:-.03em;font-weight:700">
-          下载发票匣子
-        </h1>
-        <p class="section-lead">
-          Windows 10/11 x64。安装包自带运行环境，不需要另装 Python 或 Node。
-        </p>
-        <p class="doc-header-meta">
-          v{release.version} · {releasedAt} 发布 · 下载约 {downloadMB} MB · 安装后约 {installedMB} MB
+  <section class="py-14 pb-24">
+    <div class="mx-auto w-[min(var(--container),calc(100%_-_48px))] max-[640px]:w-[calc(100%_-_32px)]">
+      <div class="mb-12 max-w-[760px]">
+        <span class="mb-3.5 inline-flex items-center gap-2 text-xs font-bold tracking-[0.12em] text-primary uppercase"><span class="h-px w-[18px] bg-primary"></span>下载</span>
+        <h1 class="text-[clamp(34px,5vw,56px)] leading-[1.08] font-bold tracking-[-0.03em]">下载发票匣子</h1>
+        <p class="mt-4 max-w-[680px] text-[17px] text-muted">Windows 10/11 x64。安装包自带运行环境，不需要另装 Python 或 Node。</p>
+        <p class="mt-3.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-faint tabular-nums">
+          <span>v{release.version}</span>
+          <span>{releasedAt} 发布</span>
+          <span>下载约 {downloadMB} MB</span>
+          <span>安装后约 {installedMB} MB</span>
         </p>
       </div>
 
-      <div class="download-page-grid">
-        <div class="download-panel">
-          <h2>官网直链下载（推荐）</h2>
-          <div class="version-line">
+      <div class={grid}>
+        <div class={panel}>
+          <h2 class={h2}>官网直链下载（推荐）</h2>
+          <div class="mt-2.5 flex flex-wrap items-center gap-x-3.5 gap-y-2 text-[13px] text-faint tabular-nums">
             <span>v{release.version}</span>
             <span>Cloudflare R2</span>
             <span>不跳转</span>
           </div>
-          <a class="button button-primary" href={release.siteDownloadUrl}>
+          <a class="mt-[22px] inline-flex h-[46px] w-full items-center justify-center gap-2 rounded-md bg-primary px-5 text-[15px] font-semibold text-white transition hover:bg-primary-hover" href={release.siteDownloadUrl}>
             <Icon name="download" size={18} />
             下载安装包
           </a>
-          <p class="panel-note">
-            文件由 <span class="inline-code">dl.fapiaobox.download</span> 提供，点击即开始下载；下载完成后可核对下方的 SHA-256。
+          <p class={note}>
+            文件由 <span class={code}>dl.fapiaobox.download</span> 提供，点击即开始下载；下载完成后可核对下方的 SHA-256。
           </p>
         </div>
 
-        <div class="download-panel">
-          <h2>其他下载源</h2>
-          <div class="mirror-list">
-            <div class="mirror">
+        <div class={panel}>
+          <h2 class={h2}>其他下载源</h2>
+          <div class="mt-[22px] grid gap-3">
+            <div class="flex items-center justify-between gap-4 rounded-md border border-border bg-bg px-4 py-3.5">
               <div>
-                <strong>GitHub</strong>
-                <span>直链下载</span>
+                <strong class="block text-sm text-ink">GitHub</strong>
+                <span class="mt-0.5 block text-xs text-faint">直链下载</span>
               </div>
-              <a href={release.githubDownloadUrl} target="_blank" rel="noopener noreferrer">下载</a>
+              <a class="flex-none text-[13px] font-semibold text-primary hover:text-primary-hover" href={release.githubDownloadUrl} target="_blank" rel="noopener noreferrer">下载</a>
             </div>
-            <div class="mirror">
+            <div class="flex items-center justify-between gap-4 rounded-md border border-border bg-bg px-4 py-3.5">
               <div>
-                <strong>GitCode</strong>
-                <span>发行版页面</span>
+                <strong class="block text-sm text-ink">GitCode</strong>
+                <span class="mt-0.5 block text-xs text-faint">发行版页面</span>
               </div>
-              <a href={release.gitcodeReleaseUrl} target="_blank" rel="noopener noreferrer">打开</a>
+              <a class="flex-none text-[13px] font-semibold text-primary hover:text-primary-hover" href={release.gitcodeReleaseUrl} target="_blank" rel="noopener noreferrer">打开</a>
             </div>
           </div>
-          <p class="panel-note">
+          <p class={note}>
             备用源可能跳转到对应平台；官网直链不跳转。GitCode 与 GitHub 上传的是同一份安装包。
           </p>
         </div>
       </div>
 
-      <div class="download-page-grid" style="margin-top:24px">
-        <div class="download-panel">
-          <h2>安装</h2>
-          <ol class="steps-list">
-            <li>
-              <strong>下载安装包。</strong>文件名是 <span class="inline-code">FapiaoBox-Setup-{release.version}.exe</span>，约 {downloadMB} MB。
+      <div class={`${grid} mt-6`}>
+        <div class={panel}>
+          <h2 class={h2}>安装</h2>
+          <ol class="mt-6 grid list-none gap-0 p-0">
+            <li class="flex gap-4 pb-5 text-sm leading-[1.7] text-muted">
+              <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-soft text-xs font-bold text-primary">1</span>
+              <span><strong class="text-ink">下载安装包。</strong>文件名是 <span class={code}>FapiaoBox-Setup-{release.version}.exe</span>，约 {downloadMB} MB。</span>
             </li>
-            <li>
-              <strong>双击运行。</strong>
+            <li class="flex gap-4 pb-5 text-sm leading-[1.7] text-muted">
+              <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-soft text-xs font-bold text-primary">2</span>
+              <span><strong class="text-ink">双击运行。</strong></span>
             </li>
-            <li>
-              <strong>按向导安装。</strong>默认装到当前用户目录，不需要管理员权限；升级会保留发票、备份和设置。
+            <li class="flex gap-4 pb-5 text-sm leading-[1.7] text-muted">
+              <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-soft text-xs font-bold text-primary">3</span>
+              <span><strong class="text-ink">按向导安装。</strong>默认装到当前用户目录，不需要管理员权限；升级会保留发票、备份和设置。</span>
             </li>
-            <li>
-              <strong>打开即用。</strong>没有登录页，打开就是发票库；收票邮箱在「配置」里添加。
+            <li class="flex gap-4 text-sm leading-[1.7] text-muted">
+              <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-soft text-xs font-bold text-primary">4</span>
+              <span><strong class="text-ink">打开即用。</strong>没有登录页，打开就是发票库；收票邮箱在「配置」里添加，也可在「配置 → 安全」开启启动密码保护。</span>
             </li>
           </ol>
         </div>
 
-        <div class="download-panel">
-          <h2>校验</h2>
-          <p class="panel-note" style="margin-top:10px">
-            下载完成后，在命令行运行：
-          </p>
-          <div class="checksum" style="margin-top:10px">
+        <div class={panel}>
+          <h2 class={h2}>校验</h2>
+          <p class="mt-2.5 text-xs leading-[1.65] text-faint">下载完成后，在命令行运行：</p>
+          <div class="mt-2.5 rounded-sm border border-border bg-surface px-3.5 py-3 font-mono text-[11px] leading-[1.55] break-all text-muted">
             certutil -hashfile FapiaoBox-Setup-{release.version}.exe SHA256
           </div>
-          <p class="panel-note">SHA-256：</p>
-          <div class="checksum">{release.sha256}</div>
-          <details style="margin-top:14px">
-            <summary style="cursor:pointer;color:var(--faint);font-size:12px">SHA-512（electron-updater 使用）</summary>
-            <div class="checksum" style="margin-top:8px">{release.sha512}</div>
+          <p class={note}>SHA-256：</p>
+          <div class="rounded-sm border border-border bg-surface px-3.5 py-3 font-mono text-[11px] leading-[1.55] break-all text-muted">{release.sha256}</div>
+          <details class="mt-3.5">
+            <summary class="cursor-pointer text-xs text-faint">SHA-512（electron-updater 使用）</summary>
+            <div class="mt-2 rounded-sm border border-border bg-surface px-3.5 py-3 font-mono text-[11px] leading-[1.55] break-all text-muted">{release.sha512}</div>
           </details>
-          <p class="panel-note">
-            校验值应与官网直链、GitHub Release 的资产摘要一致；不一致就不要安装。
-          </p>
+          <p class={note}>校验值应与官网直链、GitHub Release 的资产摘要一致；不一致就不要安装。</p>
         </div>
       </div>
 
-      <div class="warning" style="background:var(--danger-soft);border-color:#fecaca;border-left-color:var(--danger);color:#7f1d1d">
-        <strong>卸载会删除数据。</strong>默认数据、备份和配置都在安装目录的 <span class="inline-code">data/</span>、<span class="inline-code">bak/</span>、<span class="inline-code">config/</span>。卸载会一并删除；请先备份，或在「配置 → 数据目录」把数据目录改到安装包外。
+      <div class="my-5.5 rounded-sm border border-[#fecaca] border-l-[3px] border-l-danger bg-danger-soft px-4.5 py-4 text-[13px] leading-[1.7] text-[#7f1d1d]">
+        <strong class="text-[#7f1d1d]">卸载会删除数据。</strong>默认数据、备份和配置都在安装目录的 <span class={code}>data/</span>、<span class={code}>bak/</span>、<span class={code}>config/</span>。卸载可能一并删除；在线更新会保留。请先备份，或在「配置 → 数据目录」把数据目录移到安装包外（只迁移发票数据，设置与备份仍在原位置，需另行备份）。
       </div>
 
-      <div class="download-page-grid" style="margin-top:24px">
-        <div class="download-panel">
-          <h2>系统要求</h2>
-          <ul class="about-list" style="margin-top:14px">
-            <li><span>系统</span><strong>Windows 10 / 11 x64</strong></li>
-            <li><span>下载大小</span><strong>约 {downloadMB} MB</strong></li>
-            <li><span>安装后占用</span><strong>约 {installedMB} MB</strong></li>
-            <li><span>运行环境</span><strong>安装包自带，不需要 Python / Node</strong></li>
-            <li><span>管理员权限</span><strong>不需要，默认当前用户安装</strong></li>
+      <div class={`${grid} mt-6`}>
+        <div class={panel}>
+          <h2 class={h2}>系统要求</h2>
+          <ul class="mt-3.5 grid list-none gap-0 p-0">
+            <li class={row}><span class="text-faint">系统</span><strong class="text-right font-semibold text-ink">Windows 10 / 11 x64</strong></li>
+            <li class={row}><span class="text-faint">下载大小</span><strong class="text-right font-semibold text-ink">约 {downloadMB} MB</strong></li>
+            <li class={row}><span class="text-faint">安装后占用</span><strong class="text-right font-semibold text-ink">约 {installedMB} MB</strong></li>
+            <li class={row}><span class="text-faint">运行环境</span><strong class="text-right font-semibold text-ink">安装包自带，不需要 Python / Node</strong></li>
+            <li class={row}><span class="text-faint">管理员权限</span><strong class="text-right font-semibold text-ink">不需要，默认当前用户安装</strong></li>
           </ul>
         </div>
 
-        <div class="download-panel">
-          <h2>更新</h2>
-          <p class="panel-note" style="margin-top:10px">
+        <div class={panel}>
+          <h2 class={h2}>更新</h2>
+          <p class={note}>
             应用启动后会检查更新，也可以在「配置」里手动检查。下载、校验和安装都在应用内完成；更新安装静默执行，首次安装仍走安装向导。
           </p>
-          <p class="panel-note">
-            不想自动检查，可在「配置 → 通用」关闭；关闭后不会主动访问 GitCode / GitHub。
-          </p>
-          <p class="panel-note">
-            这是 Windows 桌面应用。如果你在手机上打开本页，请把链接发到电脑再下载。
-          </p>
+          <p class={note}>不想自动检查，可在「配置 → 通用」关闭；关闭后不会主动访问 GitCode / GitHub。</p>
+          <p class={note}>这是 Windows 桌面应用。如果你在手机上打开本页，请把链接发到电脑再下载。</p>
         </div>
       </div>
 
-      <p style="margin-top:32px;color:var(--faint);font-size:12px">
-        安装即表示接受 <a href="/terms/" style="color:var(--primary)">《用户协议》</a> 与
-        <a href="/privacy/" style="color:var(--primary)">《隐私说明》</a>。
+      <p class="mt-8 text-xs text-faint">
+        安装即表示接受 <a class="text-primary hover:text-primary-hover" href="/terms/">《用户协议》</a> 与
+        <a class="text-primary hover:text-primary-hover" href="/privacy/">《隐私说明》</a>。
       </p>
     </div>
   </section>
-</Base>
+</SiteShell>

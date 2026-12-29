@@ -11,36 +11,36 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const siteRoot = path.resolve(__dirname, '..')
 const repoRoot = path.resolve(siteRoot, '..')
 const docsRoot = path.join(repoRoot, 'app', 'docs')
-const outRoot = path.join(siteRoot, 'src', 'content', 'docs', 'zh-cn')
+const contentRoot = path.join(siteRoot, 'src', 'content')
 
 const files = [
   {
     from: '操作手册.md',
-    to: 'guide.md',
+    to: 'docs/guide.md',
     title: '使用指南',
     description: '从收票、核对、归集到合并打印的完整操作说明。',
   },
   {
     from: '更新日志.md',
-    to: 'changelog.md',
+    to: 'pages/zh-cn/changelog.md',
     title: '更新日志',
     description: '发票匣子 1.0.0 以来各版本的主要变化。',
   },
   {
     from: '隐私说明.md',
-    to: 'privacy.md',
+    to: 'docs/privacy.md',
     title: '隐私说明',
     description: '发票匣子如何处理发票、邮箱与本地数据。',
   },
   {
     from: '用户协议.md',
-    to: 'terms.md',
+    to: 'docs/terms.md',
     title: '用户协议',
     description: '发票匣子的许可、使用限制与责任说明。',
   },
   {
     from: '开源许可.md',
-    to: 'licenses.md',
+    to: 'docs/licenses.md',
     title: '第三方开源许可',
     description: '随发票匣子分发的第三方组件与标准许可证文本。',
   },
@@ -136,8 +136,6 @@ if (!fs.existsSync(docsRoot)) {
   process.exit(1)
 }
 
-fs.mkdirSync(outRoot, { recursive: true })
-
 for (const file of files) {
   const source = path.join(docsRoot, file.from)
   if (!fs.existsSync(source)) {
@@ -147,8 +145,9 @@ for (const file of files) {
 
   const raw = fs.readFileSync(source, 'utf8')
   const body = stripFirstH1(raw)
-  let cleaned = file.to === 'guide.md' ? stripManualToc(body) : body
-  if (file.to === 'changelog.md') cleaned = groupChangelog(cleaned)
+  const baseName = path.basename(file.to)
+  let cleaned = baseName === 'guide.md' ? stripManualToc(body) : body
+  if (baseName === 'changelog.md') cleaned = groupChangelog(cleaned)
   const updatedAt = (() => {
     const d = fs.statSync(source).mtime
     const pad = (n) => String(n).padStart(2, '0')
@@ -164,8 +163,10 @@ for (const file of files) {
     '',
   ].join('\n')
 
-  fs.writeFileSync(path.join(outRoot, file.to), frontmatter + cleaned + '\n', 'utf8')
-  console.log(`[sync-content] ${file.from} -> src/content/docs/zh-cn/${file.to}`)
+  const dest = path.join(contentRoot, file.to)
+  fs.mkdirSync(path.dirname(dest), { recursive: true })
+  fs.writeFileSync(dest, frontmatter + cleaned + '\n', 'utf8')
+  console.log(`[sync-content] ${file.from} -> src/content/${file.to}`)
 }
 
 console.log('[sync-content] 完成')

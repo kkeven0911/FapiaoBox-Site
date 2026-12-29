@@ -1,0 +1,117 @@
+---
+import '../styles/site.css'
+import SiteHeader from '../components/site/SiteHeader.astro'
+import SiteFooter from '../components/site/SiteFooter.astro'
+import ads from '../data/ads.json'
+import { t } from '../i18n/ui'
+import type { Locale } from '../i18n/config'
+
+const {
+  title,
+  description,
+  jsonLd,
+  noindex = false,
+  overlayHeader = false,
+  bare = false,
+  locale = 'zh-CN',
+  enPath,
+  zhPath,
+} = Astro.props as {
+  title: string
+  description: string
+  jsonLd?: Record<string, unknown>
+  noindex?: boolean
+  overlayHeader?: boolean
+  bare?: boolean
+  locale?: Locale
+  enPath?: string
+  zhPath?: string
+}
+
+const strings = t(locale)
+const site = Astro.site ?? new URL('https://fapiaoxiazi.com')
+const pathname = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`
+const canonical = new URL(pathname, site)
+const brand = locale === 'en' ? 'FapiaoBox' : '发票匣子'
+const fullTitle = title.includes(brand) ? title : `${title} — ${brand}`
+const ogImage = new URL('/og.png', site)
+
+const zhHref = locale === 'zh-CN' ? canonical.href : zhPath ? new URL(zhPath, site).href : null
+const enHref = locale === 'en' ? canonical.href : enPath ? new URL(enPath, site).href : null
+const xDefault = zhHref ?? enHref
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical.href} />
+    {zhHref && <link rel="alternate" hreflang="zh-CN" href={zhHref} />}
+    {enHref && <link rel="alternate" hreflang="en" href={enHref} />}
+    {xDefault && <link rel="alternate" hreflang="x-default" href={xDefault} />}
+    <meta name="theme-color" content="#fafbfc" />
+    <meta name="baidu-site-verification" content="codeva-Gt9qYkxIYm" />
+    <meta name="baidu-site-verification" content="codeva-mkBYGRngJD" />
+    <meta name="google-site-verification" content="8r2K7RWTf_Sx_INVPBZsLtm_SMCBPd1J145m7xq8PYE" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icon-180.png" />
+
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={brand} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical.href} />
+    <meta property="og:image" content={ogImage.href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content={locale === 'en' ? 'en_US' : 'zh_CN'} />
+    {locale !== 'en' && enHref && <meta property="og:locale:alternate" content="en_US" />}
+    {locale === 'en' && zhHref && <meta property="og:locale:alternate" content="zh_CN" />}
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage.href} />
+
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    {!bare && ads.enabled && ads.publisherId && (
+      <script
+        is:inline
+        async
+        src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ads.publisherId}`}
+        crossorigin="anonymous"
+      ></script>
+    )}
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{strings.skip}</a>
+    {!bare && <SiteHeader locale={locale} overlay={overlayHeader} />}
+    <main id="main">
+      <slot />
+    </main>
+    {!bare && <SiteFooter locale={locale} />}
+  </body>
+</html>
+
+<style>
+  .skip-link {
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    z-index: 200;
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    background: var(--ink);
+    color: #fff;
+    transform: translateY(-160%);
+    transition: transform var(--duration) var(--ease);
+  }
+  .skip-link:focus {
+    transform: translateY(0);
+  }
+</style>

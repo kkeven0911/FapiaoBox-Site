@@ -7,6 +7,7 @@ import {
   sanitizeInstallId,
   recordPing,
   recordDownload,
+  requestDetails,
 } from '../_lib/stats-core.js'
 
 const UPDATE_SOURCES = new Set(['gitcode', 'github'])
@@ -27,15 +28,23 @@ export async function onRequestPost({ request, env }) {
 
   try {
     if (kind === 'check') {
-      await recordPing(env, { installId, version })
+      const base = requestDetails(request)
+      await recordPing(env, {
+        installId,
+        version,
+        details: { ...base, os: 'Windows', device: 'desktop', browser: 'FapiaoBox', referer: '' },
+      })
       return json({ ok: true })
     }
     if (kind === 'update_download') {
       const source = UPDATE_SOURCES.has(body.s) ? body.s : 'gitcode'
+      const base = requestDetails(request)
       await recordDownload(env, {
         channel: `update-${source}`,
         version,
         dedupSource: installId,
+        // 应用内更新只发生在 Windows 桌面端；来源页不适用
+        details: { ...base, os: 'Windows', device: 'desktop', browser: 'FapiaoBox', referer: '' },
       })
       return json({ ok: true })
     }

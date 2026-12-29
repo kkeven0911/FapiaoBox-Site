@@ -73,12 +73,16 @@ async function pollGitcode(env, now) {
   return written
 }
 
-/** 每日明细保留 1 年，超期清理（隐私说明 4.2 同步写了这条） */
+/** 每日明细保留 1 年，超期清理（隐私说明 4.2 同步写了这条）；完整 IP 只保留 30 天 */
 async function pruneOld(env, now) {
   const cutoff = new Date(now + 8 * 60 * 60 * 1000 - 365 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
+  const ipCutoff = now - 30 * 24 * 60 * 60 * 1000
   await env.DB.batch([
     env.DB.prepare('DELETE FROM update_pings WHERE day < ?').bind(cutoff),
     env.DB.prepare('DELETE FROM download_events WHERE day < ?').bind(cutoff),
+    env.DB.prepare("UPDATE download_events SET ip = '' WHERE created_at < ? AND ip != ''").bind(ipCutoff),
+    // 设备心跳的完整 IP 同样只保留 30 天（last_seen_at 为毫秒时间戳）
+    env.DB.prepare("UPDATE update_pings SET ip = '' WHERE last_seen_at < ? AND ip != ''").bind(ipCutoff),
   ])
 }
 

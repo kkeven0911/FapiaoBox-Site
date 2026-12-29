@@ -26,39 +26,40 @@ const {
 
 const categories = [...new Set(guides.map((guide) => guide.data.category))]
 const basePath = locale === 'en' ? '/en/guides' : '/guides'
+const card = 'flex min-w-0 flex-col rounded-[10px] border border-border bg-surface p-6 shadow-[var(--shadow-sm)] transition duration-150 hover:-translate-y-0.5 hover:border-border-strong hover:shadow-[var(--shadow-lg)] [&_h2]:mt-2.5 [&_h2]:text-xl [&_h2]:leading-[1.4] [&_h2]:font-semibold [&_h2]:tracking-[-0.015em] [&_h2]:text-ink [&_h3]:mt-2.5 [&_h3]:text-xl [&_h3]:leading-[1.4] [&_h3]:font-semibold [&_h3]:tracking-[-0.015em] [&_h3]:text-ink max-[760px]:[&_h2]:text-lg max-[760px]:[&_h3]:text-lg'
 ---
 
-<header class="guides-header">
-  <div class="container">
-    <span class="eyebrow">{eyebrow}</span>
-    <h1>{heading}</h1>
-    <p>{lead}</p>
-    <div class="guide-cats" aria-label={locale === 'en' ? 'Article categories' : '文章分类'}>
+<header class="border-b border-border py-[72px] pb-12 max-[760px]:pt-12 max-[760px]:pb-9" style="background: radial-gradient(620px 320px at 88% 8%, rgba(9, 88, 217, 0.07), transparent 70%), var(--bg)">
+  <div class="mx-auto w-[min(var(--container),calc(100%_-_48px))] max-[640px]:w-[calc(100%_-_32px)]">
+    <span class="mb-3.5 inline-flex items-center gap-2 text-xs font-bold tracking-[0.12em] text-primary uppercase"><span class="h-px w-[18px] bg-primary"></span>{eyebrow}</span>
+    <h1 class="mt-4 max-w-[760px] text-[clamp(36px,5vw,56px)] leading-[1.08] font-bold tracking-[-0.035em] text-balance">{heading}</h1>
+    <p class="mt-4.5 max-w-[680px] text-base leading-[1.75] text-muted">{lead}</p>
+    <div class="mt-5.5 flex flex-wrap gap-2" aria-label={locale === 'en' ? 'Article categories' : '文章分类'}>
       {groups
-        ? groups.map((group) => <a href={group.href}>{group.title}</a>)
-        : categories.map((category) => <span>{category}</span>)}
+        ? groups.map((group) => <a class="rounded-full border border-border bg-surface px-2.5 py-1 text-xs text-primary hover:border-border-strong" href={group.href}>{group.title}</a>)
+        : categories.map((category) => <span class="rounded-full border border-border bg-surface px-2.5 py-1 text-xs text-faint">{category}</span>)}
     </div>
   </div>
 </header>
 
-<section class="guides-body">
-  <div class="container">
+<section class="bg-bg py-12 pb-24 max-[760px]:py-8 max-[760px]:pb-[72px]">
+  <div class="mx-auto w-[min(var(--container),calc(100%_-_48px))] max-[640px]:w-[calc(100%_-_32px)]">
     {groups ? (
       groups.map((group) => (
-        <section class="guide-topic">
-          <div class="guide-topic-head">
-            <h2><a href={group.href}>{group.title}</a></h2>
-            <a class="guide-topic-more" href={group.href}>主题页</a>
+        <section class="mb-12">
+          <div class="mb-4 flex items-baseline justify-between gap-3">
+            <h2 class="text-xl font-semibold tracking-[-0.01em]"><a class="text-ink hover:text-primary" href={group.href}>{group.title}</a></h2>
+            <a class="text-[13px] text-primary hover:text-primary-hover" href={group.href}>主题页</a>
           </div>
-          <div class="guide-grid">
+          <div class="grid grid-cols-2 gap-4 max-[760px]:grid-cols-1">
             {group.guides.map((guide) => (
-              <a class="guide-card" href={`${basePath}/${guideSlug(guide.id)}/`}>
-                <span class="guide-cat">{guide.data.category}</span>
+              <a class={card} href={`${basePath}/${guideSlug(guide.id)}/`}>
+                <span class="text-[11px] font-bold tracking-[0.08em] text-primary">{guide.data.category}</span>
                 <h3>{guide.data.title}</h3>
-                <p>{guide.data.description}</p>
-                <span class="guide-meta">
+                <p class="mt-2.5 text-sm leading-[1.7] text-muted text-pretty">{guide.data.description}</p>
+                <span class="mt-auto flex items-center justify-between pt-[18px] text-xs text-faint tabular-nums">
                   {guide.data.updatedAt}
-                  <span aria-hidden="true">→</span>
+                  <span class="text-base text-primary" aria-hidden="true">→</span>
                 </span>
               </a>
             ))}
@@ -66,174 +67,24 @@ const basePath = locale === 'en' ? '/en/guides' : '/guides'
         </section>
       ))
     ) : (
-      <div class="guide-grid">
+      <div class="grid grid-cols-2 gap-4 max-[760px]:grid-cols-1">
         {guides.map((guide) => (
-          <a class="guide-card" href={`${basePath}/${guideSlug(guide.id)}/`}>
-            <span class="guide-cat">{guide.data.category}</span>
+          <a class={card} href={`${basePath}/${guideSlug(guide.id)}/`}>
+            <span class="text-[11px] font-bold tracking-[0.08em] text-primary">{guide.data.category}</span>
             <h2>{guide.data.title}</h2>
-            <p>{guide.data.description}</p>
-            <span class="guide-meta">
+            <p class="mt-2.5 text-sm leading-[1.7] text-muted text-pretty">{guide.data.description}</p>
+            <span class="mt-auto flex items-center justify-between pt-[18px] text-xs text-faint tabular-nums">
               {guide.data.updatedAt}
-              <span aria-hidden="true">→</span>
+              <span class="text-base text-primary" aria-hidden="true">→</span>
             </span>
           </a>
         ))}
       </div>
     )}
 
-    <div class="guides-note">
+    <div class="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-6 text-[13px] text-faint">
       <p>{note}</p>
-      <a class="button button-primary button-sm" href={ctaHref}>{ctaLabel}</a>
+      <a class="inline-flex h-[38px] items-center justify-center rounded-md bg-primary px-3.5 text-[13px] font-semibold text-white transition hover:bg-primary-hover" href={ctaHref}>{ctaLabel}</a>
     </div>
   </div>
 </section>
-
-<style>
-  .guides-header {
-    padding: 72px 0 48px;
-    background:
-      radial-gradient(620px 320px at 88% 8%, rgba(9, 88, 217, 0.07), transparent 70%),
-      var(--bg);
-    border-bottom: 1px solid var(--border);
-  }
-  .guides-header h1 {
-    max-width: 760px;
-    margin-top: 16px;
-    font-size: clamp(36px, 5vw, 56px);
-    font-weight: 700;
-    line-height: 1.08;
-    letter-spacing: -0.035em;
-    text-wrap: balance;
-  }
-  .guides-header p {
-    max-width: 680px;
-    margin-top: 18px;
-    color: var(--muted);
-    font-size: 16px;
-    line-height: 1.75;
-  }
-  .guide-cats {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 22px;
-  }
-  .guide-cats span,
-  .guide-cats a {
-    padding: 4px 10px;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    background: var(--surface);
-    color: var(--faint);
-    font-size: 12px;
-  }
-  .guide-cats a {
-    color: var(--primary);
-  }
-  .guides-body {
-    padding: 48px 0 96px;
-    background: var(--bg);
-  }
-  .guide-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
-  }
-  .guide-topic {
-    margin-bottom: 48px;
-  }
-  .guide-topic-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 16px;
-  }
-  .guide-topic-head h2 {
-    font-size: 20px;
-    font-weight: 650;
-    letter-spacing: -0.01em;
-  }
-  .guide-topic-head h2 a {
-    color: var(--ink);
-  }
-  .guide-topic-more {
-    color: var(--primary);
-    font-size: 13px;
-  }
-  .guide-card {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    padding: 24px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    background: var(--surface);
-    box-shadow: var(--shadow-sm);
-    transition:
-      border-color var(--duration) var(--ease),
-      transform var(--duration) var(--ease),
-      box-shadow var(--duration) var(--ease);
-  }
-  .guide-card:hover {
-    border-color: var(--border-strong);
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-lg);
-  }
-  .guide-cat {
-    color: var(--primary);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-  }
-  .guide-card h2,
-  .guide-card h3 {
-    margin-top: 10px;
-    color: var(--ink);
-    font-size: 20px;
-    font-weight: 650;
-    line-height: 1.4;
-    letter-spacing: -0.015em;
-    text-wrap: pretty;
-  }
-  .guide-card p {
-    margin-top: 10px;
-    color: var(--muted);
-    font-size: 14px;
-    line-height: 1.7;
-    text-wrap: pretty;
-  }
-  .guide-meta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-top: auto;
-    padding-top: 18px;
-    color: var(--faint);
-    font-size: 12px;
-    font-variant-numeric: tabular-nums;
-  }
-  .guide-meta span {
-    color: var(--primary);
-    font-size: 16px;
-  }
-  .guides-note {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    margin-top: 28px;
-    padding-top: 24px;
-    border-top: 1px solid var(--border);
-    color: var(--faint);
-    font-size: 13px;
-  }
-  @media (max-width: 760px) {
-    .guides-header { padding: 48px 0 36px; }
-    .guides-body { padding: 32px 0 72px; }
-    .guide-grid { grid-template-columns: 1fr; }
-    .guide-card h2,
-  .guide-card h3 { font-size: 18px; }
-  }
-</style>

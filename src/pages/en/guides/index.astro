@@ -1,11 +1,11 @@
 ---
-import Base from '../../../layouts/Base.astro'
+import SiteShell from '../../../layouts/SiteShell.astro'
 import GuideIndexBody from '../../../components/GuideIndexBody.astro'
 import { getCollection } from 'astro:content'
 import { guideSlug } from '../../../i18n/config'
 
-const guides = (await getCollection('guides'))
-  .filter((guide) => guide.id.startsWith('en/'))
+const guides = (await getCollection('docs'))
+  .filter((guide) => guide.id.startsWith('en/guides/'))
   .sort(
     (a, b) => a.data.order - b.data.order || a.data.title.localeCompare(b.data.title, 'en'),
   )
@@ -28,7 +28,7 @@ const jsonLd = {
 }
 ---
 
-<Base
+<SiteShell
   locale="en"
   title="Guides to Chinese invoices and reimbursement — FapiaoBox"
   description="Practical notes on Chinese e-invoice formats, duplicate checks, invoice titles, red-letter invoices, A4 printing and itinerary cropping."
@@ -45,4 +45,4 @@ const jsonLd = {
     ctaLabel="Download for Windows"
     ctaHref="/en/download/"
   />
-</Base>
+</SiteShell>

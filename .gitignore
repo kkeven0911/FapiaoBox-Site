@@ -15,3 +15,6 @@ r2-credentials.json
 baidu.env.cmd
 public/pdfjs/
 .wrangler/
+.cloudflare/
+.dev.vars
+.dev.vars.*
