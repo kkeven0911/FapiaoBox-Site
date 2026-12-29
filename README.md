@@ -14,6 +14,7 @@
 - 全站内容已按 v2.24.5 产品文档重构：FAQ 中英改为 5 组 34 条卡片式；关于页、主题页、联系、下载说明与首页细节索引校正事实；8 篇中文指南（含英文数据备份指南）补齐邮箱待确认队列、报销单双状态、可选 WebDAV 云同步、出差计划重新同步、导出原件与合并打印口径；`操作手册.md` 补「云同步（可选）」一节并同步到 `/guide/`；`release.json` 已同步到 v2.24.5；全站移除 `·` 圆点分隔
 - `/admin` 已重构为 React 岛（`src/components/admin/AdminApp.tsx` + `AdminSections.tsx` + `Charts.tsx` + `ui.tsx`），Tailwind 重写登录与统计面板，接口不变；截图与登录流程已验收
 - 在线工具 `/merge/`、`/xml/` 仍用旧 `Base` + `global.css`，保持原样
+- **隐蔽管理入口**：页脚版权文字 3 秒内连点 5 次，或在任意页面（输入框/搜索框外）连续键入 `admin`，跳转 `/admin/`；无可见链接，实际安全仍由后台登录鉴权、限流与 `noindex` 负责（`src/components/HiddenAdminEntry.astro` + `public/site-entry.js`，Starlight 文档页经 `astro.config.mjs` 的 head 注入）
 - 旧 `functions/` 先保留，作为回滚与对照；切换验收后再删
 
 ## 本地开发

@@ -64,6 +64,7 @@ export default defineConfig({
         },
       ],
       customCss: ['./src/styles/starlight.css'],
+      head: [{ tag: 'script', attrs: { src: '/site-entry.js', defer: true } }],
     }),
     react(),
     sitemap({
