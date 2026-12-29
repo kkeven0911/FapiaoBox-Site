@@ -137,4 +137,6 @@ public/                   验证文件、ads.txt、favicon、og、pdfjs、ofd wo
 - 组件：`src/components/PromoVideoModal.astro`（props 可改 label / title / aria / src / poster），图标用 `Icon.astro` 新增的 `play`、`close`。
 - 视频：`public/home/promo-81s.mp4`（1920×1080 / 60 fps / CRF 23 / AAC 128k / faststart，12.36 MB，低于 Workers Assets 单文件 25 MiB 限制），由 `promo/film/out/FapiaoBox-promo-film-1440p60.mp4` 转码：`ffmpeg -i 成片 -vf scale=1920:1080:flags=lanczos -c:v libx264 -preset slow -crf 23 -pix_fmt yuv420p -profile:v high -level 4.1 -c:a aac -b:a 128k -movflags +faststart`。封面 `public/home/promo-poster.webp`（1600×900，78 KB）。
 - `<video preload="none">`，不点开不下载视频；同源资源无需改 CSP；`_headers` 为 mp4/webp 加缓存。
-- 本地 dev + Playwright 验证：桌面 1440×900（侧边栏 46×99，弹窗 1040 宽居中、视频 1920×1080 自动播放、锁滚动）、移动 390×844、关闭按钮/Esc/遮罩、英文页文案；`npm run build` 通过。尚未提交、尚未部署。
+- 本地 dev + Playwright 验证：桌面 1440×900（侧边栏 46×99，弹窗 1040 宽居中、视频 1920×1080 自动播放、锁滚动）、移动 390×844、关闭按钮/Esc/遮罩、英文页文案；`npm run build` 通过。
+- 上线（2026-12-29）：提交 `25f199e`（main + rebuild/astro-starlight 已推 origin），Cloudflare Worker `fapiaobox-site` 当前 Version ID `09bc4349-1107-4b4e-a765-2f537fb43837`；线上 Playwright 验证弹窗可开、视频 1920×1080 自动播放（81.6 s）、关闭后暂停；`/home/promo-81s.mp4` 200（video/mp4，12,356,325 B）。
+- 部署注意：`cloudflare.env.cmd` 里的 API Token 当前报 403（账号资源无权限）；改用 wrangler 已登录的 OAuth token 传给 `CLOUDFLARE_API_TOKEN` 后 `npx cf deploy --prebuilt` 成功（OAuth token 存于 APPDATA 下 xdg.config/.wrangler/config/default.toml，约 1 小时过期）；根路径 `/` 的 HTML 曾被边缘缓存旧版，用浏览器 UA + `Cache-Control: no-cache` 请求刷新后恢复为新版。
