@@ -4,12 +4,11 @@
 
 ## 当前状态
 
-- 重建在分支 `rebuild/astro-starlight`，**尚未切生产**；线上仍是 Cloudflare Pages 旧部署
-- 本地已通过：`npm run build`、URL 集合与线上 sitemap 64/64 一致（`npm run verify:urls`）、API 端点全量冒烟、新页面 Playwright 截图检查
-- `npx cf deploy --prebuilt --dry-run` 通过（Worker 绑定 DB + ASSETS，455 个资源文件，上传约 2 MB）
+- **2026-12-29 已切生产**：Cloudflare Worker `fapiaobox-site` 通过 Worker Route `fapiaoxiazi.com/*` 接管主域；旧 Pages 项目 `fapiaobox` 与旧 `functions/` 暂留作回滚
+- 生产验收：64 个 URL 与 workers.dev 新 Worker 内容一致（`verify:urls` 64/64），32 项生产冒烟通过（页面、资源、`/merge/`、`/xml/`、后台登录与统计、旧域/`www` 301），缓存已逐页刷新
+- Worker 绑定生产 D1 `fapiaobox-stats`（migrations 0003/0004 已执行）；`ADMIN_USER` / `ADMIN_PASSWORD_HASH` / `ADMIN_SESSION_SECRET` 已写入 Worker；R2 `FapiaoBox-Setup-2.24.5.exe` 已补齐，官网下载跳转链路已验证
 - Starlight 接管 `/guide/`、`/guides/`、`/privacy/`、`/terms/`、`/licenses/`、`/en/privacy/`、`/en/terms/`、`/en/guides/`
-- 首页（中英）与共享 Header/Footer 按 Astrowind 区块化风格重做：居中大 Hero + 渐变标题、应用窗口截图、统计带、流程长区块、分工对比、数据去向图、功能清单、指南卡片、渐变 CTA；全站主题色切到 Astrowind 蓝紫渐变（`src/styles/site.css`）
-- 首页产品介绍内容已按 v2.24.5 产品文档重新架构（中英同步）：为什么做它（三痛点）→ 从一张票到一张报销单（四步长区块，收票/核对/归集/交单）→ 出差计划与适用边界 → 与 Excel/网盘/在线工具的分工 → 数据去向图与四项安全事实 → 四组功能清单 → 指南 → 下载 CTA
+- 首页产品介绍内容已按 v2.24.5 产品文档重新架构（中英同步）：为什么做它（三痛点）→ 从一张票到一张报销单（四步长区块，收票/核对/归集/交单）→ 出差计划与适用边界 → 与 Excel/网盘/在线工具的分工 → 数据去向图与四项安全事实 → 5 组流程功能清单 → 指南 → 下载 CTA
 - 首页经 unslop 审查优化：方向为「Logo 蓝 `#0958d9` + 冷蓝灰中性表面 + 墨色文字 + 裁切虚线签记」；首屏为左文右轮播分栏（外容器 max 1360、`lg:grid-cols-[430px_1fr] gap-12 items-center`，轮播 1440 宽下约 830px；1024 以下纵向堆叠），首屏完整可见（1440×900 图注底 707 / 1920×1080 707 / 1280×720 628 / 390×844 676）；轮播含 8 张 2513×1565 高清完整窗口界面（发票库卡片 / 表格 / 待复核 / 报销单列表 / 报销单详情 / 出差计划 / 发票抬头 / 通用配置，`public/home/ui-*.webp`，4.8s 淡入淡出，无缩略图与浮层标签）；「为什么做它」为左右不对称标题 + 01–03 细线列表；功能清单为 5 条流程通道（收票 / 核对 / 成单 / 交付 / 数据与工具，左编号+分组名+一行摘要、右双列「功能名+短说明」美化列表，640px 以下单列，整块约 855px 高）；流程步骤 02/03 改为待复核字段与报销单规则图示，步骤 04 用 2382×3368 完整 A4 样张，整页无重复界面图；出差区纯文字要点 + 适用边界；已去除渐变、渐变字、彩色光斑/阴影、大写小标签、卡片描边堆叠与上浮动效；页头/页脚 Logo 与全站 primary 均对齐 Logo 原色 #0958d9（中英同步）
 - 营销页与主题页已迁到新的 `SiteShell` + Tailwind：中文首页、英文首页、下载、关于、联系、FAQ、指南索引、主题页、更新日志、404（中英）
 - 全站内容已按 v2.24.5 产品文档重构：FAQ 中英改为 5 组 34 条卡片式；关于页、主题页、联系、下载说明与首页细节索引校正事实；8 篇中文指南（含英文数据备份指南）补齐邮箱待确认队列、报销单双状态、可选 WebDAV 云同步、出差计划重新同步、导出原件与合并打印口径；`操作手册.md` 补「云同步（可选）」一节并同步到 `/guide/`；`release.json` 已同步到 v2.24.5；全站移除 `·` 圆点分隔
@@ -28,7 +27,7 @@ npm run verify:urls  # 对比线上 sitemap 与本地产物，检查页面文件
 npm run sync         # 同步 app/docs 文档 + desk/release 生成 release.json
 npm run check        # 校验版本、SHA-256、下载 URL
 npm run test:xml     # XML 解析单测
-npm run deploy:cf    # build + npx cf deploy --prebuilt（切生产前不要直接跑，见「部署」）
+npm run deploy:cf    # build + npx cf deploy --prebuilt（线上 Worker 部署）
 ```
 
 Node 22+（Astro 7 要求）。`astro preview` 启动的常驻进程用 `npx astro preview stop` 停止。
@@ -101,12 +100,15 @@ public/                   验证文件、ads.txt、favicon、og、pdfjs、ofd wo
 - `ofd.wasm`（29 MB）和回退字体 `NotoSansSC-Regular.ttf`（10 MB）放 R2：`ofd/0.2.7/`，CORS 允许读取
 - 更新：解压 `ofd-wasm-web.zip` 到 `.tmp-ofd-wasm/web/web/`，再 `npm run upload:ofd`，同时改 `src/pages/merge.astro` 的 `OFD_VERSION` 与 `scripts/upload-ofd-engine.mjs` 版本号
 
-## 部署与切换（待执行）
+## 部署与运行状态（已上线 2026-12-29）
 
-1. 给 `cloudflare.config.ts` 加自定义域/路由（`fapiaoxiazi.com`、`www`），确认旧域 301 仍由 Redirect Rules 处理
-2. 用 `npx cf deploy --prebuilt` 先部署预览 Worker，按 `npm run verify:urls`、接口冒烟、`/merge/` `/xml/` 冒烟验收
-3. 设置 Worker 密钥（`ADMIN_USER` / `ADMIN_PASSWORD_HASH` / `ADMIN_SESSION_SECRET`），确认 D1 绑定到生产库
-4. 切换自定义域到 Worker；观察 7 天；停用 Pages 项目；删除 `functions/`
+- 生产 Worker：`fapiaobox-site`（`cloudflare.config.ts`），路由 `fapiaoxiazi.com/*` 通过 `worker.triggers` 声明；`www.fapiaoxiazi.com` 与旧域 `fapiaobox.download` 的 301 仍由原 Redirect Rules 处理
+- D1 绑定 `fapiaobox-stats`；生产库已执行 `migrations/0001` 至 `0004`
+- Worker 密钥：`ADMIN_USER`、`ADMIN_PASSWORD_HASH`、`ADMIN_SESSION_SECRET` 已写入；首次创建 Worker 用 `npx cf deploy --prebuilt --secrets-file <JSON文件>`（用 JSON，不要用 dotenv，`$` 会被展开导致密码哈希损坏）；本地 `.dev.vars` 只放开发测试值，不上传生产
+- 发布：`npm run deploy:cf`（构建后 `npx cf deploy --prebuilt`）；`npx cf deploy --prebuilt --dry-run` 可先检查
+- 旧 Cloudflare Pages 项目 `fapiaobox` 暂留作回滚；`functions/` 目录也先保留，观察 7 天后再停用 Pages、删除 `functions/`
+- 回滚：删除 `fapiaoxiazi.com/*` 的 Worker Route（Cloudflare Dashboard 或 API），流量会回到旧 Pages；如旧 Pages 自定义域已先移除，再挂回 `fapiaoxiazi.com`
+- 线上验证：`npm run verify:urls`（64/64）、逐页比对生产与 `workers.dev`、`/merge/`、`/xml/`、`/admin/` 登录冒烟；如切流前 Cloudflare 边缘缓存了旧 HTML，对受影响页面用 `Cache-Control: no-cache` 请求触发回源刷新（OAuth 无整站 purge 权限时可用此法）
 
 **注意**：不要把安装包放进站点静态资源。约 202 MB，超过单文件限制，继续放 R2 `fapiaobox-downloads`（`dl.fapiaobox.download`）。
 
