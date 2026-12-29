@@ -139,4 +139,16 @@ const { name, size = 20, stroke = 1.8 } = Astro.props
       <path d="M20 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h4"></path>
     </>
   )}
+  {name === 'play' && (
+    <>
+      <circle cx="12" cy="12" r="9"></circle>
+      <path d="M10 8.4v7.2l5.6-3.6z" fill="currentColor" stroke="none"></path>
+    </>
+  )}
+  {name === 'close' && (
+    <>
+      <path d="m6 6 12 12"></path>
+      <path d="M18 6 6 18"></path>
+    </>
+  )}
 </svg>

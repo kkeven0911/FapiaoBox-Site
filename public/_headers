@@ -9,3 +9,9 @@
 
 /*.png
   Cache-Control: public, max-age=604800
+
+/home/promo-81s.mp4
+  Cache-Control: public, max-age=2592000
+
+/home/promo-poster.webp
+  Cache-Control: public, max-age=604800

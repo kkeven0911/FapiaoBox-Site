@@ -1,0 +1,231 @@
+---
+import Icon from './Icon.astro'
+
+const {
+  label = '宣传片',
+  title = '发票匣子 81 秒宣传片',
+  ariaLabel = '播放发票匣子 81 秒宣传片',
+  closeLabel = '关闭宣传片',
+  src = '/home/promo-81s.mp4',
+  poster = '/home/promo-poster.webp',
+} = Astro.props as {
+  label?: string
+  title?: string
+  ariaLabel?: string
+  closeLabel?: string
+  src?: string
+  poster?: string
+}
+---
+
+<div class="promo-dock" data-promo>
+  <button class="promo-tab" type="button" data-promo-open aria-haspopup="dialog" aria-label={ariaLabel}>
+    <Icon name="play" size={20} stroke={1.7} />
+    <span class="promo-tab-label">{label}</span>
+  </button>
+  <dialog class="promo-dialog" aria-labelledby="promo-film-title" data-promo-dialog>
+    <div class="promo-shell">
+      <div class="promo-head">
+        <span class="promo-title" id="promo-film-title">{title}</span>
+        <button class="promo-close" type="button" data-promo-close aria-label={closeLabel}>
+          <Icon name="close" size={18} stroke={1.7} />
+        </button>
+      </div>
+      <video class="promo-video" controls playsinline preload="none" poster={poster} data-promo-video>
+        <source src={src} type="video/mp4" />
+      </video>
+    </div>
+  </dialog>
+</div>
+
+<style>
+  .promo-dock {
+    position: fixed;
+    top: 50%;
+    right: 0;
+    z-index: 45;
+    transform: translateY(-50%);
+  }
+  .promo-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: 46px;
+    padding: 14px 0 13px;
+    border: 1px solid var(--hair-strong);
+    border-right: 0;
+    border-radius: 14px 0 0 14px;
+    background: var(--surface);
+    color: var(--accent);
+    box-shadow: -12px 0 26px -20px rgba(15, 23, 42, 0.45);
+    cursor: pointer;
+    transition:
+      transform var(--duration) var(--ease),
+      background-color var(--duration) var(--ease),
+      box-shadow var(--duration) var(--ease);
+  }
+  .promo-tab:hover {
+    transform: translateX(-4px);
+    background: var(--accent-soft);
+    box-shadow: -14px 0 28px -18px rgba(15, 23, 42, 0.4);
+  }
+  .promo-tab:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .promo-tab-label {
+    writing-mode: vertical-rl;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    color: var(--ink-2);
+  }
+  .promo-dialog {
+    margin: auto;
+    width: min(1040px, calc(100vw - 32px));
+    max-width: none;
+    max-height: calc(100dvh - 24px);
+    padding: 0;
+    border: 0;
+    border-radius: 16px;
+    background: #0b1120;
+    color: #f5f7fb;
+    box-shadow: 0 28px 90px -24px rgba(2, 6, 23, 0.72);
+    overflow: hidden;
+  }
+  .promo-dialog::backdrop {
+    background: rgba(8, 13, 26, 0.74);
+    backdrop-filter: blur(3px);
+  }
+  .promo-dialog[open] {
+    animation: promo-in 180ms cubic-bezier(0.25, 0.1, 0.25, 1);
+  }
+  @keyframes promo-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.985);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  .promo-shell {
+    display: flex;
+    flex-direction: column;
+  }
+  .promo-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 10px 8px 20px;
+  }
+  .promo-title {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: rgba(245, 247, 251, 0.88);
+  }
+  .promo-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: rgba(245, 247, 251, 0.7);
+    cursor: pointer;
+    transition:
+      background-color var(--duration) var(--ease),
+      color var(--duration) var(--ease);
+  }
+  .promo-close:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+  }
+  .promo-close:focus-visible {
+    outline: 2px solid #7fb3ff;
+    outline-offset: 2px;
+  }
+  .promo-video {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    max-height: calc(100dvh - 150px);
+    background: #000;
+    object-fit: contain;
+  }
+  @media (max-width: 640px) {
+    .promo-dock {
+      top: auto;
+      right: 16px;
+      bottom: 20px;
+      transform: none;
+    }
+    .promo-tab {
+      width: 48px;
+      height: 48px;
+      padding: 0;
+      justify-content: center;
+      border: 1px solid var(--hair-strong);
+      border-radius: 999px;
+      box-shadow: 0 10px 28px -14px rgba(15, 23, 42, 0.5);
+    }
+    .promo-tab:hover {
+      transform: translateY(-2px);
+    }
+    .promo-tab-label {
+      display: none;
+    }
+    .promo-dialog {
+      width: calc(100vw - 24px);
+      border-radius: 14px;
+    }
+    .promo-head {
+      padding: 8px 8px 6px 16px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .promo-dialog[open] {
+      animation: none;
+    }
+    .promo-tab {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  (() => {
+    document.querySelectorAll('[data-promo]').forEach((root) => {
+      const openBtn = root.querySelector('[data-promo-open]')
+      const dialog = root.querySelector('[data-promo-dialog]')
+      const video = root.querySelector('[data-promo-video]')
+      const closeBtn = root.querySelector('[data-promo-close]')
+      if (!openBtn || !dialog || !video) return
+      let previousOverflow = ''
+      openBtn.addEventListener('click', () => {
+        previousOverflow = document.documentElement.style.overflow
+        document.documentElement.style.overflow = 'hidden'
+        dialog.showModal()
+        try {
+          video.currentTime = 0
+        } catch {}
+        const playing = video.play()
+        if (playing && typeof playing.catch === 'function') playing.catch(() => {})
+      })
+      if (closeBtn) closeBtn.addEventListener('click', () => dialog.close())
+      dialog.addEventListener('click', (event) => {
+        if (event.target === dialog) dialog.close()
+      })
+      dialog.addEventListener('close', () => {
+        video.pause()
+        document.documentElement.style.overflow = previousOverflow
+      })
+    })
+  })()
+</script>

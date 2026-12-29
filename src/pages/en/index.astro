@@ -1,6 +1,7 @@
 ---
 import SiteShell from '../../layouts/SiteShell.astro'
 import Icon from '../../components/Icon.astro'
+import PromoVideoModal from '../../components/PromoVideoModal.astro'
 import { getCollection } from 'astro:content'
 import { guideSlug } from '../../i18n/config'
 import release from '../../data/release.json'
@@ -691,6 +692,13 @@ const check = 'mt-1 h-4 w-4 flex-none text-[var(--muted)]'
         </div>
       </div>
     </section>
+
+    <PromoVideoModal
+      label="Film"
+      title="FapiaoBox in 81 seconds"
+      ariaLabel="Play the FapiaoBox 81-second product film"
+      closeLabel="Close video"
+    />
   </div>
 
 <style>

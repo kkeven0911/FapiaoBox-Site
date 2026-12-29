@@ -130,3 +130,11 @@ public/                   验证文件、ads.txt、favicon、og、pdfjs、ofd wo
 
 - IndexNow 提交：`npm run submit:indexnow`；百度/Google 验证 meta 在 `Base.astro`
 - AdSense：`src/data/ads.json`、`public/ads.txt`、`public/_headers` 的 CSP、`Base.astro` 脚本分支；CSP 仍需包含 `dl.fapiaobox.download` 等源
+
+## 首页宣传片弹窗（2026-12-29）
+
+- 首页（中文 `/`、英文 `/en/`）右侧边缘中点有「宣传片」侧边栏图标（`≤640px` 变为右下角 48px 圆形按钮），点击打开 `<dialog>` 弹窗播放 81.6 秒宣传片；Esc、点遮罩、右上角关闭按钮均可关闭并暂停、恢复页面滚动、焦点回到按钮。
+- 组件：`src/components/PromoVideoModal.astro`（props 可改 label / title / aria / src / poster），图标用 `Icon.astro` 新增的 `play`、`close`。
+- 视频：`public/home/promo-81s.mp4`（1920×1080 / 60 fps / CRF 23 / AAC 128k / faststart，12.36 MB，低于 Workers Assets 单文件 25 MiB 限制），由 `promo/film/out/FapiaoBox-promo-film-1440p60.mp4` 转码：`ffmpeg -i 成片 -vf scale=1920:1080:flags=lanczos -c:v libx264 -preset slow -crf 23 -pix_fmt yuv420p -profile:v high -level 4.1 -c:a aac -b:a 128k -movflags +faststart`。封面 `public/home/promo-poster.webp`（1600×900，78 KB）。
+- `<video preload="none">`，不点开不下载视频；同源资源无需改 CSP；`_headers` 为 mp4/webp 加缓存。
+- 本地 dev + Playwright 验证：桌面 1440×900（侧边栏 46×99，弹窗 1040 宽居中、视频 1920×1080 自动播放、锁滚动）、移动 390×844、关闭按钮/Esc/遮罩、英文页文案；`npm run build` 通过。尚未提交、尚未部署。
