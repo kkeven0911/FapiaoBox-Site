@@ -29,7 +29,7 @@ const jsonLd = {
   inLanguage: 'en',
   description:
     'Windows desktop app for Chinese e-invoices: collect from email, QR codes, links, files and ZIPs, check duplicates, build reimbursement claims and print invoices on A4. Data stays on your PC.',
-  downloadUrl: release.directDownloadUrl,
+  downloadUrl: release.siteDownloadUrl,
   fileSize: String(release.sizeBytes),
   datePublished: release.releasedAt,
 }
@@ -229,7 +229,7 @@ const jsonLd = {
               Windows 10/11 x64 · about {downloadMB} MB · released {releasedAt}.
             </p>
             <div class="en-actions">
-              <a class="button button-primary" href={release.directDownloadUrl}>
+              <a class="button button-primary" href={release.siteDownloadUrl}>
                 <Icon name="download" size={18} /> Download the installer
               </a>
               <a class="button button-secondary" href="/en/download/">Checksum and install steps</a>

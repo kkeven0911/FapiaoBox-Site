@@ -228,3 +228,44 @@ public/             favicon、OG、robots、_headers
 - AdSense 脚本分支已在 `Base.astro` 预留；拿到发布商 ID 后填 `ads.json`，再改 `public/_headers` 的 CSP、`public/ads.txt` 和隐私说明。
 - 状态：23 篇文章已上线；AdSense 网站已验证并提交审核；`ads.txt`、CSP、隐私「广告与 Cookie」已更新；CMP 等审核通过后配置。
 - 详细步骤：`../app/docs/AdSense-接入准备-2026-12-08.md`。
+
+
+## 统计后台（/admin）
+
+桌面端匿名心跳与下载计数落在 Pages 的 D1 数据库 `fapiaobox-stats`，官网 `/admin/` 用账号密码登录查看汇总。
+
+### 首次配置
+
+1. 建表（已有库执行一次即可）：
+
+   ```bash
+   npx wrangler d1 execute fapiaobox-stats --remote --file=migrations/0001-stats.sql
+   npx wrangler d1 execute fapiaobox-stats --remote --file=migrations/0002-site-tools.sql
+   ```
+
+2. 生成管理员密码哈希与会话密钥，并按输出设置三个 Pages 环境变量（Production）：
+
+   ```bash
+   node scripts/admin-password.mjs
+   npx wrangler pages secret put ADMIN_USER --project-name fapiaobox
+   npx wrangler pages secret put ADMIN_PASSWORD_HASH --project-name fapiaobox
+   npx wrangler pages secret put ADMIN_SESSION_SECRET --project-name fapiaobox
+   ```
+
+3. 部署 GitHub 下载快照定时任务（每小时抓快照，并清理 1 年前的明细）：
+
+   ```bash
+   cd stats-cron
+   npx wrangler deploy
+   ```
+
+4. 重新部署站点后访问 https://fapiaoxiazi.com/admin/ 。
+
+### 数据口径
+
+- 活跃设备：桌面端每 6 小时向 `/api/ping` 上报一次（随机安装标识 + 版本号），按天按设备去重；设置里「匿名使用统计」可关闭。
+- 官网直链：首页 / 下载页主按钮走 `/api/download?v=<version>`，按天 + IP/UA 哈希去重后 302 到 R2。
+- 应用内更新：桌面端下载更新前上报 `update_download`，按天 + 设备 + 渠道去重，用来把自动更新从 GitHub/GitCode 总下载里区分开。
+- GitHub Releases：`stats-cron` 每小时抓 `download_count` 存快照，面板展示累计值与统计上线后的增量。
+- 网站工具：在线合并（`/api/use` → `merges`）与 XML 阅读器（`/api/xml-use` → `xml_uses`）按成功事件计数，同一浏览器会话只记一次，同一 IP/UA 哈希每小时最多 6 次；面板展示累计、今日、近 30 天与 30 天趋势。
+- 隐私说明见 `src/content/docs/zh-cn/privacy.md` 2.9（源文件 `../app/docs/隐私说明.md`）。

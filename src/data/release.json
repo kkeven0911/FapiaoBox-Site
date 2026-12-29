@@ -1,12 +1,13 @@
 {
-  "version": "2.24.2",
-  "releasedAt": "2026-12-23",
-  "sizeBytes": 212476998,
+  "version": "2.24.4",
+  "releasedAt": "2026-12-27",
+  "sizeBytes": 212473905,
   "installedSizeBytes": 689963008,
-  "sha256": "6fb0ee208497c885a1fe2006dc456eea50c484bd3055cf6e1cd1b7c9f7597c9c",
-  "sha512": "n59EkudFxKRSb9sIXlAqjsuJUpb6nOvnmDoBiASP8B6vPQvGvqjkfKOs11GZqCKWdAGFKkcI4rmVxA3htDMCMQ==",
-  "directDownloadUrl": "https://dl.fapiaobox.download/FapiaoBox-Setup-2.24.2.exe",
-  "githubDownloadUrl": "https://github.com/kkeven0911/Fapiaobox/releases/download/v2.24.2/FapiaoBox-Setup-2.24.2.exe",
-  "githubReleaseUrl": "https://github.com/kkeven0911/Fapiaobox/releases/v2.24.2",
-  "gitcodeReleaseUrl": "https://gitcode.com/ssssss33/FapiaoBox/releases/v2.24.2"
+  "sha256": "85a679d871cceca0331b11bea54e872fad5e68b7f02072f2f32fe83ded23fe02",
+  "sha512": "q+eEPm0s85NhAdolhIO4Z/G+sZ5K06c8/UxEcx/pv+3f67cEKUqsh0eiI4pct/0MxMqsGgHKhL9WNaOYGk6KoA==",
+  "siteDownloadUrl": "/api/download?v=2.24.4",
+  "directDownloadUrl": "https://dl.fapiaobox.download/FapiaoBox-Setup-2.24.4.exe",
+  "githubDownloadUrl": "https://github.com/kkeven0911/Fapiaobox/releases/download/v2.24.4/FapiaoBox-Setup-2.24.4.exe",
+  "githubReleaseUrl": "https://github.com/kkeven0911/Fapiaobox/releases/v2.24.4",
+  "gitcodeReleaseUrl": "https://gitcode.com/ssssss33/FapiaoBox/releases/v2.24.4"
 }

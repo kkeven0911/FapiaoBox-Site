@@ -7,6 +7,7 @@ import { renderFace } from './face.js'
 import { renderRaw } from './raw.js'
 import { downloadBlob, todayStamp } from './download.js'
 import { state, nextId, validEntries, selectedEntry } from './state.js'
+import { pingXmlUse } from './use-count.js'
 
 const ZOOMS = [0.75, 1, 1.25, 1.5, 2]
 
@@ -396,6 +397,7 @@ if (!fileList) {
     const rejected = []
     const duplicates = []
     let added = 0
+    let parsedOk = false
     let firstNewId = null
 
     for (const file of files) {
@@ -467,7 +469,10 @@ if (!fileList) {
       state.entries.push(entry)
       firstNewId ||= entry.id
       added += 1
+      parsedOk = true
     }
+
+    if (parsedOk) pingXmlUse()
 
     if (!state.selectedId && firstNewId) {
       state.selectedId = firstNewId

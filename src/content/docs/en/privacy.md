@@ -1,10 +1,10 @@
 ---
 title: "Privacy Notice"
 description: "How FapiaoBox handles invoices, mailboxes and local data on this website and in the Windows app."
-updatedAt: "2026-12-16"
+updatedAt: "2026-12-29"
 ---
-**Version:** 1.2 (English reference translation)  
-**Effective date:** 16 December 2026  
+**Version:** 1.3 (English reference translation)  
+**Effective date:** 29 December 2026  
 **Applies to:** the FapiaoBox website and the FapiaoBox Windows desktop app  
 **Operator:** FapiaoBox@Dengmeng  
 **Privacy contact:** dorothywild368@gmail.com
@@ -13,9 +13,9 @@ updatedAt: "2026-12-16"
 
 ## Summary
 
-FapiaoBox is a local-first invoice tool. Invoice files, parsed fields, reimbursement claims, mailbox settings, logs and backups are kept on your own computer by default. The developer does not collect, receive or sell them, and the app does not include advertising, analytics or cloud OCR.
+FapiaoBox is a local-first invoice tool. Invoice files, parsed fields, reimbursement claims, mailbox settings, logs and backups are kept on your own computer by default. The developer does not collect, receive or sell your invoices or business data, and the app does not include advertising, third-party analytics SDKs or cloud OCR.
 
-The app connects to the internet only when you use a feature that needs it, and those connections go directly from your computer to the service concerned, without a developer relay:
+The app connects to the internet only when you use a feature that needs it, and the following connections go directly from your computer to the service concerned, without a developer relay:
 
 1. **Mailbox collection** — connects to the mailbox server you configure and retrieves invoice attachments.
 2. **QR code or link pickup** — visits the invoice delivery platform behind a QR code or link and downloads the original file.
@@ -24,18 +24,20 @@ The app connects to the internet only when you use a feature that needs it, and 
 5. **Trip weather (optional)** — sends the selected city's coordinates to 7timer.info; no invoice, project or account data is sent.
 6. **Cloud sync (optional)** — writes encrypted invoices, claims, trips, invoice titles and original files to a third-party storage service you choose; the developer is not involved in the transfer and cannot decrypt it.
 
+**Anonymous usage statistics** are enabled by default and can be turned off. They send only the current version and a random installation identifier to the developer's statistics endpoint; see “Anonymous usage statistics” below.
+
 The startup password or gesture protects access to the app, not the invoice files on disk. Data security ultimately depends on your Windows account permissions and disk encryption.
 
 ## This website
 
-The website is a product introduction and download page. It has no account system and does not collect invoices.
+The website is a product introduction and download page. It has no public user account system and does not collect invoices. A private operator dashboard (`/admin`) requires an administrator username and password and shows only aggregate device and download statistics.
 
 - **Online invoice merge** runs in the browser. Files are not uploaded to this site or a third party; closing the page releases them from memory, and the merged result exists only on your computer.
 - The merge page records an anonymous count of successful merges for the counter shown on the page. It does not record files, invoice content or accounts. IP and browser identifiers participate only as a daily hash for hourly anti-abuse checks; the raw address is not retained.
-- **XML invoice reader** parses and exports in the browser. The XML is not uploaded; layout, PDF and spreadsheet generation happen locally.
+- **XML invoice reader** parses and exports in the browser. The XML is not uploaded; layout, PDF and spreadsheet generation happen locally. It records an anonymous count of successful parses in the same way (no files, invoice content or accounts).
 - **Google AdSense** may set advertising cookies; see “Ads and cookies” below.
 - The hosting provider may log IP address, User-Agent and request time for security and abuse prevention, subject to its own retention policy.
-- **Downloads** are served by a third-party download service. GitCode and GitHub are mirrors; visiting them is subject to their privacy policies.
+- **Downloads.** The main download button on this site passes through `fapiaoxiazi.com/api/download`, which records an anonymous daily download count using a hashed IP and User-Agent for deduplication (no raw address is stored) and then redirects to the installer on dl.fapiaobox.download. GitCode and GitHub are mirrors; visiting them is subject to their privacy policies.
 - **Language preference.** If you switch language, the site stores a language-preference cookie so the choice is remembered. The cookie is functional and is not used for tracking.
 - **Contact:** [dorothywild368@gmail.com](mailto:dorothywild368@gmail.com).
 
@@ -63,9 +65,18 @@ Synced business data and original files are encrypted before upload, so the stor
 
 Disconnecting sync stops the connection and clears the local sync state. It does not delete invoices, claims, trips or original files on this computer, and it does not delete existing remote data. Delete the remote directory in your storage service if you want to remove the cloud copy. The storage provider can see the account, request times, file counts and encrypted sizes, but not the plaintext invoice or business data.
 
+### Anonymous usage statistics
+
+To estimate how many devices use the app and which versions are in use, the app reports anonymous statistics by default:
+
+- **Data:** a random installation identifier (a UUID generated at first launch and stored in the local config folder; it is not a hardware or device identifier, and a reinstall or config reset creates a new one), the current version number, report time, and update-download events (version and source: GitCode or GitHub).
+- **Where and when:** `https://fapiaoxiazi.com/api/ping` at app start and every 6 hours while the app is running.
+- **Not included:** invoices, claims, mailbox details, accounts, file names or any local file content. The endpoint does not store raw IP addresses; it stores daily device-and-version rows only.
+- **Opt out:** Settings → General → Anonymous usage statistics. Turning it off stops all reports and does not affect update checks or downloads.
+
 ### What the app does not do
 
-The current version does not require an account, does not upload invoices to a developer server, does not use cloud OCR or cloud parsing, and does not include advertising, analytics, crash-reporting or social-sharing SDKs. Optional cloud sync sends only encrypted data to storage you choose. It does not collect contacts, messages, precise location, clipboard content or biometric data.
+The current version does not require an account, does not upload invoices to a developer server, does not use cloud OCR or cloud parsing, and does not include advertising, third-party analytics SDKs, crash-reporting or social-sharing SDKs. Optional cloud sync sends only encrypted data to storage you choose. Anonymous usage statistics are limited to the data described above. It does not collect contacts, messages, precise location, clipboard content or biometric data.
 
 ### Retention
 
@@ -74,6 +85,7 @@ The current version does not require an account, does not upload invoices to a d
 - Upload staging files are cleaned up after 24 hours.
 - Backups keep the most recent N copies (7 by default) and include the invoice files, data files and mailbox encryption key.
 - Logs remain until you clean the log directory; the backend log rotates at 5 MB.
+- Anonymous usage statistics keep daily device-and-version rows for 1 year; older rows are deleted by a scheduled task. Website download counts keep daily deduplicated rows for 1 year as well.
 
 ### Uninstall and deletion
 
@@ -93,6 +105,8 @@ When you use mailbox collection, QR or link pickup, external links or printing, 
 
 Update checks read public release metadata from GitCode and GitHub. The request includes the platform's normal connection data (IP address and User-Agent) but no invoice or account data. Automatic checks can be disabled in Settings → General.
 
+Anonymous usage statistics send the random installation identifier, current version, report time and update-download events to `fapiaoxiazi.com`; no invoice, mailbox or account data is included. They are enabled by default and can be disabled in Settings → General.
+
 ## Your controls
 
 You can, on your own machine and without contacting the developer:
@@ -102,7 +116,7 @@ You can, on your own machine and without contacting the developer:
 - Delete a claim; the invoices remain in the library.
 - Disable or delete a mailbox account; collected invoices remain until you delete them.
 - Delete crop templates and their sample images.
-- Turn off notifications, startup launch and update checks.
+- Turn off notifications, startup launch, update checks and anonymous usage statistics.
 - Copy the whole data directory for portability, or use the backup and export functions.
 - Delete all data by removing `data/`, `bak/` and `config/` from the install folder after exiting the app.
 

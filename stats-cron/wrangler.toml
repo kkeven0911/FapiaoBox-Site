@@ -1,0 +1,12 @@
+name = "fapiaobox-stats-cron"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# 与官网 Pages 共用一个 D1，只负责定时把 GitHub Release 附件的 download_count 记成快照
+[[d1_databases]]
+binding = "DB"
+database_name = "fapiaobox-stats"
+database_id = "a1228f02-ee6f-4d32-b951-e97b590d5cb8"
+
+[triggers]
+crons = ["17 * * * *"]
