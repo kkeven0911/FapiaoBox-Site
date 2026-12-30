@@ -360,33 +360,33 @@ const check = 'mt-1 h-4 w-4 flex-none text-[var(--muted)]'
   enPath="/en/"
 >
   <div class="home overflow-x-clip bg-[var(--paper)] text-[var(--ink)]">
-    <section class="relative">
-      <div class="hero-wrap mx-auto w-[min(1360px,calc(100%-48px))] py-10 max-[1024px]:py-8 max-[640px]:w-[calc(100%-32px)] max-[640px]:py-6">
-        <div class="grid items-center gap-10 lg:grid-cols-[minmax(0,430px)_minmax(0,1fr)] lg:gap-12 max-[1024px]:grid-cols-1 max-[1024px]:gap-8">
-          <div>
-            <p class="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs text-[var(--muted)] tabular-nums">
+    <section class="hero-screen relative">
+      <div class="hero-wrap mx-auto w-[min(1440px,calc(100%-96px))] py-10 max-[1024px]:w-[calc(100%-48px)] max-[1024px]:py-8 max-[640px]:w-[calc(100%-32px)] max-[640px]:py-6">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <p class="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs text-white/80 tabular-nums">
               <span>v{release.version}</span>
               <span>Windows 10/11 x64</span>
               <span>约 {downloadMB} MB</span>
             </p>
-            <h1 class="mt-5 text-[clamp(36px,3.4vw,48px)] leading-[1.1] font-bold tracking-[-0.015em] text-[var(--ink)]">
+            <h1 class="hero-title mt-5 text-white">
               把散在各处的发票，<br />收进一个匣子
             </h1>
-            <p class="mt-5 text-[15px] leading-[1.75] text-[var(--ink-2)]">
+            <p class="mt-5 max-w-[36rem] text-[15px] leading-[1.75] text-white/90">
               Windows 本地发票管理工具。邮箱、文件、二维码、链接都能收；异常字段先复核，按出差圈票成单，最后打印 A4 或把原件打包给财务。
             </p>
             <div class="mt-6 flex flex-wrap items-center gap-3">
-              <a class={primaryBtn} href={release.siteDownloadUrl}>
+              <a class="inline-flex h-11 items-center justify-center gap-2 rounded-[10px] bg-white px-5 text-sm font-medium text-[#0747b8] shadow-[0_12px_28px_-14px_rgba(2,10,40,0.55)] transition-colors duration-200 hover:bg-[#eef5ff]" href={release.siteDownloadUrl}>
                 <Icon name="download" size={16} />
                 下载 Windows 版
               </a>
-              <a class={secondaryBtn} href="#workflow">看完整流程</a>
+              <a class="inline-flex h-11 items-center justify-center rounded-[10px] border border-white/45 bg-white/5 px-5 text-sm font-medium text-white transition-colors duration-200 hover:border-white/70 hover:bg-white/15" href="#workflow">看完整流程</a>
             </div>
           </div>
 
-          <div class="min-w-0" data-hero-gallery>
-            <div class="rounded-[20px] bg-[var(--paper-soft)] p-3 max-[640px]:p-2">
-              <div class="relative aspect-[2513/1565] w-full overflow-hidden rounded-[14px] bg-white shadow-[0_16px_40px_-26px_rgba(15,23,42,0.3)]" aria-label="产品界面轮播">
+          <div class="hero-media min-w-0" data-hero-gallery>
+            <div class="hero-stage rounded-[24px] bg-white/10 p-2.5 ring-1 ring-white/25 shadow-[0_30px_70px_-32px_rgba(2,10,40,0.75)] backdrop-blur-md max-[640px]:p-2">
+              <div class="relative aspect-[2513/1565] w-full cursor-pointer overflow-hidden rounded-[14px] bg-white shadow-[0_18px_44px_-24px_rgba(2,10,40,0.5)]" data-hero-stage role="button" tabindex="0" aria-label="产品界面轮播，点击切换到下一张">
                 {heroSlides.map((slide, index) => (
                   <div
                     class="hero-panel absolute inset-0"
@@ -407,7 +407,7 @@ const check = 'mt-1 h-4 w-4 flex-none text-[var(--muted)]'
                 ))}
               </div>
             </div>
-            <p class="mt-3 min-h-[1.5rem] text-xs text-[var(--muted)] tabular-nums" data-hero-caption>{heroSlides[0].caption}</p>
+            <p class="mt-3 min-h-[1.5rem] text-xs text-white/90 tabular-nums" data-hero-caption>{heroSlides[0].caption}</p>
           </div>
         </div>
       </div>
@@ -714,20 +714,20 @@ const check = 'mt-1 h-4 w-4 flex-none text-[var(--muted)]'
       </div>
     </section>
 
-    <section class="py-20 max-[640px]:py-14" id="download">
+    <section class="bg-[var(--accent)] py-20 text-white max-[640px]:py-14" id="download">
       <div class={container}>
-        <div class="rounded-[16px] bg-[#0f172a] px-10 py-12 text-center text-[#f5f7fb] max-[640px]:px-6 max-[640px]:py-10">
-          <div class="mx-auto mb-8 w-24 border-t border-dashed border-white/25"></div>
-          <h2 class="text-[clamp(26px,3vw,34px)] leading-[1.2] font-semibold tracking-[-0.01em]">下载发票匣子 v{release.version}</h2>
-          <p class="mx-auto mt-4 max-w-[36rem] text-sm leading-[1.7] text-white/70">Windows 10/11 x64，安装包约 {downloadMB} MB，{releasedAt} 发布，自带运行环境。官网直链点击即下载，也提供 GitHub / GitCode 备用源与 SHA-256 校验值。</p>
+        <div class="mx-auto max-w-[760px] text-center">
+          <div class="mx-auto mb-8 w-24 border-t border-dashed border-white/35"></div>
+          <h2 class="text-[clamp(28px,3.2vw,40px)] leading-[1.2] font-semibold tracking-[-0.01em]">下载发票匣子 v{release.version}</h2>
+          <p class="mx-auto mt-4 max-w-[36rem] text-sm leading-[1.7] text-white/90">Windows 10/11 x64，安装包约 {downloadMB} MB，{releasedAt} 发布，自带运行环境。官网直链点击即下载，也提供 GitHub / GitCode 备用源与 SHA-256 校验值。</p>
           <div class="mt-8 flex flex-wrap justify-center gap-3">
-            <a class="inline-flex h-11 items-center justify-center gap-2 rounded-[10px] bg-[#f5f7fb] px-5 text-sm font-medium text-[#0f172a] transition-colors duration-200 hover:bg-white" href={release.siteDownloadUrl}>
+            <a class="inline-flex h-11 items-center justify-center gap-2 rounded-[10px] bg-white px-5 text-sm font-medium text-[#0958d9] transition-colors duration-200 hover:bg-[#f0f6ff]" href={release.siteDownloadUrl}>
               <Icon name="download" size={16} stroke={1.6} />
               下载安装包
             </a>
-            <a class="inline-flex h-11 items-center justify-center rounded-[10px] border border-white/20 px-5 text-sm font-medium text-white transition-colors duration-200 hover:bg-white/10" href="/download/">校验值与安装步骤</a>
+            <a class="inline-flex h-11 items-center justify-center rounded-[10px] border border-white/40 px-5 text-sm font-medium text-white transition-colors duration-200 hover:bg-white/15" href="/download/">校验值与安装步骤</a>
           </div>
-          <p class="mx-auto mt-6 max-w-[36rem] text-xs leading-[1.65] text-white/55">卸载前请备份；数据位置、迁移与云同步边界见上方说明。</p>
+          <p class="mx-auto mt-6 max-w-[36rem] text-xs leading-[1.65] text-white/85">卸载前请备份；数据位置、迁移与云同步边界见上方说明。</p>
         </div>
       </div>
     </section>
@@ -782,6 +782,105 @@ const check = 'mt-1 h-4 w-4 flex-none text-[var(--muted)]'
       padding-top: 0;
     }
   }
+  .hero-screen {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: calc(100vh - 73px);
+    min-height: calc(100svh - 73px);
+    overflow: hidden;
+    background: linear-gradient(112deg, #052668 0%, #06358a 34%, #0747b8 48%, #0c62eb 48.08%, #0958d9 78%, #1a6df4 100%);
+  }
+  .hero-screen::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(
+      560px circle at var(--spot-x, 72%) var(--spot-y, 38%),
+      rgba(255, 255, 255, 0.16),
+      transparent 64%
+    );
+  }
+  .hero-wrap {
+    position: relative;
+    z-index: 1;
+  }
+  .hero-grid {
+    display: grid;
+    align-items: center;
+    gap: 2.5rem;
+  }
+  .hero-copy {
+    animation: hero-copy-in 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .hero-media {
+    perspective: 1200px;
+    animation: hero-media-in 760ms 80ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .hero-title {
+    font-size: clamp(40px, 3.6vw, 54px);
+    line-height: 1.08;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
+  .hero-stage {
+    position: relative;
+    transform-style: preserve-3d;
+    transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+  .hero-stage::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(
+      380px circle at var(--spot-x, 72%) var(--spot-y, 38%),
+      rgba(255, 255, 255, 0.2),
+      transparent 65%
+    );
+  }
+  .hero-stage:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 4px;
+  }
+  @keyframes hero-copy-in {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes hero-media-in {
+    from {
+      opacity: 0;
+      transform: translateY(18px) scale(0.985);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @media (min-width: 1024px) {
+    .hero-grid {
+      grid-template-columns: minmax(0, clamp(430px, 34vw, 520px)) minmax(0, 1fr);
+      column-gap: 3rem;
+    }
+  }
+  @media (max-width: 1023px) {
+    .hero-screen {
+      background: linear-gradient(155deg, #052668 0%, #06358a 36%, #0747b8 58%, #0958d9 100%);
+    }
+    .hero-grid {
+      gap: 2rem;
+    }
+  }
   .hero-panel {
     opacity: 0;
     transition: opacity 500ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -791,6 +890,14 @@ const check = 'mt-1 h-4 w-4 flex-none text-[var(--muted)]'
     opacity: 1;
   }
   @media (prefers-reduced-motion: reduce) {
+    .hero-copy,
+    .hero-media {
+      animation: none;
+    }
+    .hero-stage {
+      transition: none;
+      transform: none;
+    }
     .hero-panel {
       transition: none;
     }
@@ -804,7 +911,8 @@ const check = 'mt-1 h-4 w-4 flex-none text-[var(--muted)]'
     const panels = [...root.querySelectorAll('[data-hero-panel]')]
     const caption = root.querySelector('[data-hero-caption]')
     if (!panels.length) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
     let index = 0
     let timer
     const show = (next) => {
@@ -821,11 +929,66 @@ const check = 'mt-1 h-4 w-4 flex-none text-[var(--muted)]'
       stop()
       timer = setInterval(() => show(index + 1), 4800)
     }
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) stop()
-      else start()
-    })
-    start()
+    const advance = () => {
+      show(index + 1)
+      if (!reduceMotion.matches && !document.hidden) start()
+    }
+
+    const stage = root.querySelector('[data-hero-stage]')
+    if (stage) {
+      stage.addEventListener('click', advance)
+      stage.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault()
+          advance()
+        }
+      })
+    }
+
+    if (!reduceMotion.matches) {
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) stop()
+        else start()
+      })
+      start()
+    }
+
+    const hero = root.closest('.hero-screen')
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)')
+    if (hero && finePointer.matches && !reduceMotion.matches) {
+      let frame = 0
+      let tiltX = 0
+      let tiltY = 0
+      let spotX = 72
+      let spotY = 38
+      const apply = () => {
+        frame = 0
+        hero.style.setProperty('--tilt-x', `${tiltX.toFixed(2)}deg`)
+        hero.style.setProperty('--tilt-y', `${tiltY.toFixed(2)}deg`)
+        hero.style.setProperty('--spot-x', `${spotX.toFixed(1)}%`)
+        hero.style.setProperty('--spot-y', `${spotY.toFixed(1)}%`)
+      }
+      const queue = () => {
+        if (!frame) frame = window.requestAnimationFrame(apply)
+      }
+      hero.addEventListener('pointermove', (event) => {
+        const rect = hero.getBoundingClientRect()
+        const px = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width))
+        const py = Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height))
+        tiltX = (0.5 - py) * 4.2
+        tiltY = (px - 0.5) * 5.2
+        spotX = px * 100
+        spotY = py * 100
+        queue()
+      })
+      hero.addEventListener('pointerleave', () => {
+        tiltX = 0
+        tiltY = 0
+        spotX = 72
+        spotY = 38
+        queue()
+      })
+    }
   })()
 </script>
 
