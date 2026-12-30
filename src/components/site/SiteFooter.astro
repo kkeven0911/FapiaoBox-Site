@@ -94,7 +94,7 @@ const groups = isEn
     ]
 ---
 
-<footer class="border-t border-border bg-bg-soft pt-12 pb-8 text-[13px] text-muted">
+<footer class="border-t border-border bg-bg-soft pt-12 pb-9 text-[13px] text-muted">
   <div class="mx-auto grid w-[min(var(--container),calc(100%-48px))] grid-cols-[1.3fr_repeat(5,minmax(0,1fr))] gap-x-6 gap-y-8 max-[1000px]:grid-cols-3 max-[1000px]:[&>div:first-child]:col-span-3 max-[640px]:flex max-[640px]:w-[calc(100%-32px)] max-[640px]:flex-col max-[640px]:gap-0">
     <div class="max-[1000px]:col-span-3 max-[640px]:order-first max-[640px]:pb-5">
       <a class="flex items-center gap-2 text-base font-extrabold tracking-[-0.02em] text-ink" href={homeHref} aria-label={strings.homeAria}>
@@ -106,7 +106,7 @@ const groups = isEn
 
     <div class="contents max-[640px]:block">
       {groups.map((group) => (
-        <details class="footer-group border-b border-border max-[640px]:border-border" open>
+        <details class="footer-group max-[640px]:border-b max-[640px]:border-border" open>
           <summary class="mb-2.5 block list-none text-xs font-bold text-ink [&::-webkit-details-marker]:hidden max-[640px]:flex max-[640px]:cursor-pointer max-[640px]:items-center max-[640px]:justify-between max-[640px]:py-4">{group.title}</summary>
           <div class="flex flex-col items-start max-[640px]:pb-3.5">
             {group.links.map((link) => (
@@ -123,7 +123,7 @@ const groups = isEn
     </div>
   </div>
 
-  <div class="mx-auto mt-9 grid w-[min(var(--container),calc(100%-48px))] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-8 gap-y-4 border-t border-border pt-6 text-xs text-faint max-[860px]:grid-cols-1 max-[640px]:w-[calc(100%-32px)]">
+  <div class="mx-auto mt-10 flex w-[min(var(--container),calc(100%-48px))] flex-wrap items-center justify-between gap-x-8 gap-y-5 border-t border-border pt-6 text-xs text-faint max-[860px]:items-start max-[640px]:w-[calc(100%-32px)]">
     <div class="flex flex-wrap items-center gap-x-4 gap-y-3">
       <img class="block h-[32px] w-auto shrink-0" src="/home/xiazi-tech-logo.svg" width="109" height="32" alt={isEn ? 'XiaZi.Tech' : '匣子科技'} loading="lazy" />
       <span data-admin-entry>{strings.footer.copyright}</span>
@@ -137,7 +137,7 @@ const groups = isEn
           <span class="block text-xs font-semibold text-ink">{isEn ? 'WeChat' : '微信公众号'}</span>
           <span class="mt-1 block text-[11px] leading-[1.4] text-muted">{isEn ? 'Xiazi Tech' : '匣子科技'}</span>
         </div>
-        <div class="rounded-[10px] bg-white p-1.5 ring-1 ring-border">
+        <div class="rounded-[12px] bg-white p-1.5 ring-1 ring-border">
           <img class="block h-[88px] w-[88px]" src="/home/xiazi-wechat-qr.jpg" width="88" height="88" alt={isEn ? 'XiaZi.Tech WeChat official account QR code' : '匣子科技微信公众号二维码'} loading="lazy" />
         </div>
       </div>
