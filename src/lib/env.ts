@@ -6,6 +6,7 @@ import { env as cfEnv } from 'cloudflare:workers'
 
 export interface SiteEnv {
   DB: D1Database
+  PROMO?: R2Bucket
   ADMIN_USER?: string
   ADMIN_PASSWORD_HASH?: string
   ADMIN_SESSION_SECRET?: string

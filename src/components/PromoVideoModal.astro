@@ -6,7 +6,7 @@ const {
   title = '发票匣子 81 秒宣传片',
   ariaLabel = '播放发票匣子 81 秒宣传片',
   closeLabel = '关闭宣传片',
-  src = '/home/promo-81s.mp4',
+  src = '/api/promo-video',
   poster = '/home/promo-poster.webp',
 } = Astro.props as {
   label?: string
@@ -31,7 +31,7 @@ const {
           <Icon name="close" size={18} stroke={1.7} />
         </button>
       </div>
-      <video class="promo-video" controls playsinline preload="none" poster={poster} data-promo-video>
+      <video class="promo-video" controls controlslist="nodownload noplaybackrate" disablepictureinpicture disableremoteplayback playsinline preload="none" poster={poster} draggable="false" data-promo-video>
         <source src={src} type="video/mp4" />
       </video>
     </div>
@@ -158,6 +158,9 @@ const {
     max-height: calc(100dvh - 150px);
     background: #000;
     object-fit: contain;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
   }
   @media (max-width: 640px) {
     .promo-dock {
@@ -207,6 +210,12 @@ const {
       const video = root.querySelector('[data-promo-video]')
       const closeBtn = root.querySelector('[data-promo-close]')
       if (!openBtn || !dialog || !video) return
+      video.setAttribute('controlsList', 'nodownload noplaybackrate')
+      video.disablePictureInPicture = true
+      video.disableRemotePlayback = true
+      ;['contextmenu', 'dragstart'].forEach((type) => {
+        dialog.addEventListener(type, (event) => event.preventDefault())
+      })
       let previousOverflow = ''
       openBtn.addEventListener('click', () => {
         previousOverflow = document.documentElement.style.overflow

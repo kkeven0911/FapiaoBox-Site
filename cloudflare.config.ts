@@ -9,6 +9,7 @@ export default defineConfig({
     triggers: [triggers.fetch({ pattern: 'fapiaoxiazi.com/*', zone: 'fapiaoxiazi.com' })],
     env: {
       DB: bindings.d1({ name: 'fapiaobox-stats', id: 'a1228f02-ee6f-4d32-b951-e97b590d5cb8' }),
+      PROMO: bindings.r2({ name: 'fapiaobox-media' }),
       ADMIN_USER: bindings.secret(),
       ADMIN_PASSWORD_HASH: bindings.secret(),
       ADMIN_SESSION_SECRET: bindings.secret(),

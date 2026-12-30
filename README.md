@@ -131,12 +131,12 @@ public/                   验证文件、ads.txt、favicon、og、pdfjs、ofd wo
 - IndexNow 提交：`npm run submit:indexnow`；百度/Google 验证 meta 在 `Base.astro`
 - AdSense：`src/data/ads.json`、`public/ads.txt`、`public/_headers` 的 CSP、`Base.astro` 脚本分支；CSP 仍需包含 `dl.fapiaobox.download` 等源
 
-## 首页宣传片弹窗（2026-12-29）
+## 首页宣传片弹窗（2026-12-29，2026-12-30 改为仅在线观看）
 
 - 首页（中文 `/`、英文 `/en/`）右侧边缘中点有「宣传片」侧边栏图标（`≤640px` 变为右下角 48px 圆形按钮），点击打开 `<dialog>` 弹窗播放 81.6 秒宣传片；Esc、点遮罩、右上角关闭按钮均可关闭并暂停、恢复页面滚动、焦点回到按钮。
 - 组件：`src/components/PromoVideoModal.astro`（props 可改 label / title / aria / src / poster），图标用 `Icon.astro` 新增的 `play`、`close`。
-- 视频：`public/home/promo-81s.mp4`（1920×1080 / 60 fps / CRF 23 / AAC 128k / faststart，12.36 MB，低于 Workers Assets 单文件 25 MiB 限制），由 `promo/film/out/FapiaoBox-promo-film-1440p60.mp4` 转码：`ffmpeg -i 成片 -vf scale=1920:1080:flags=lanczos -c:v libx264 -preset slow -crf 23 -pix_fmt yuv420p -profile:v high -level 4.1 -c:a aac -b:a 128k -movflags +faststart`。封面 `public/home/promo-poster.webp`（1600×900，78 KB）。
-- `<video preload="none">`，不点开不下载视频；同源资源无需改 CSP；`_headers` 为 mp4/webp 加缓存。
-- 本地 dev + Playwright 验证：桌面 1440×900（侧边栏 46×99，弹窗 1040 宽居中、视频 1920×1080 自动播放、锁滚动）、移动 390×844、关闭按钮/Esc/遮罩、英文页文案；`npm run build` 通过。
-- 上线（2026-12-29）：提交 `25f199e`（main + rebuild/astro-starlight 已推 origin），Cloudflare Worker `fapiaobox-site` 当前 Version ID `09bc4349-1107-4b4e-a765-2f537fb43837`；线上 Playwright 验证弹窗可开、视频 1920×1080 自动播放（81.6 s）、关闭后暂停；`/home/promo-81s.mp4` 200（video/mp4，12,356,325 B）。
-- 部署注意：`cloudflare.env.cmd` 里的 API Token 当前报 403（账号资源无权限）；改用 wrangler 已登录的 OAuth token 传给 `CLOUDFLARE_API_TOKEN` 后 `npx cf deploy --prebuilt` 成功（OAuth token 存于 APPDATA 下 xdg.config/.wrangler/config/default.toml，约 1 小时过期）；根路径 `/` 的 HTML 曾被边缘缓存旧版，用浏览器 UA + `Cache-Control: no-cache` 请求刷新后恢复为新版。
+- **仅在线观看（禁止下载）**：`public/home/promo-81s.mp4` 已删除，视频移到私有 R2 桶 `fapiaobox-media` 的 `promo/promo-81s.mp4`（12,356,325 B；原 1080p60 MP4 由 `promo/film/out/FapiaoBox-promo-film-1440p60.mp4` 转码）；Worker 通过 `cloudflare.config.ts` 的 `PROMO: bindings.r2({ name: 'fapiaobox-media' })` 读取，`/api/promo-video` 校验 Referer 与 `Sec-Fetch-Site` 同源、支持 Range 206/HEAD、`Cache-Control: private, no-store`，不再有公开静态直链。播放器加 `controlslist="nodownload noplaybackrate"`、`disablepictureinpicture`、`disableremoteplayback`，弹窗阻断 `contextmenu` / `dragstart` 与长按菜单。**限制**：网页只能封住下载入口、右键/直链，无法阻止录屏或开发者工具抓取。
+- 封面 `public/home/promo-poster.webp`（1600×900，78 KB）；视频仅弹窗打开时 `preload="none"` 按需加载。
+- 本地预览：`astro preview` 的 R2 绑定是本地模拟，需先 `npx wrangler r2 object put fapiaobox-media/promo/promo-81s.mp4 --local --persist-to .cloudflare/state --file <1080p MP4>`；生产环境自动读取远端私有桶。
+- 验收（2026-12-30 本地）：无参考头 `/api/promo-video` → 404，同源 Range → 206 `bytes 0-99/12356325`，同源完整请求 → 200；`/home/promo-81s.mp4` → 404；Playwright 打开弹窗后自动播放（duration 81.6、videoWidth 1920）、`controlsList=nodownload noplaybackrate`、PiP/Remote 关闭、contextmenu 被阻止。
+- 部署：Worker 更新需带 `--secrets-file .tmp/prod-secrets.json`（不要用 dotenv，`$` 会破坏密码哈希）；OAuth token 约 1 小时过期，可先 `npx wrangler whoami` 刷新；静态页被边缘缓存时用 `Cache-Control: no-cache` 逐页刷新。
