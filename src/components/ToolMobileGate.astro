@@ -1,0 +1,124 @@
+---
+import Logo from './Logo.astro'
+
+const { toolName } = Astro.props as { toolName: string }
+---
+
+<section class="tool-mobile-gate" aria-labelledby="toolMobileGateTitle">
+  <div class="tool-mobile-gate-card">
+    <span class="tool-mobile-gate-logo" style="color: var(--primary)"><Logo size={64} /></span>
+    <h1 id="toolMobileGateTitle">请在电脑上打开</h1>
+    <p>{toolName}按桌面屏幕设计，手机上无法正常使用。把本页链接发到电脑，或下载 Windows 版。</p>
+    <div class="tool-mobile-gate-actions">
+      <button type="button" id="toolMobileCopy">复制页面链接</button>
+      <a class="tool-mobile-gate-download" href="/download/">下载 Windows 版</a>
+    </div>
+    <a class="tool-mobile-gate-home" href="/">返回发票匣子首页</a>
+  </div>
+</section>
+
+<script is:inline>
+  (() => {
+    const button = document.getElementById('toolMobileCopy')
+    if (!button) return
+    button.addEventListener('click', async () => {
+      let ok = false
+      try {
+        await navigator.clipboard.writeText(location.href)
+        ok = true
+      } catch {
+        const input = document.createElement('textarea')
+        input.value = location.href
+        input.style.position = 'fixed'
+        input.style.opacity = '0'
+        document.body.append(input)
+        input.select()
+        try {
+          ok = document.execCommand('copy')
+        } catch {
+          ok = false
+        }
+        input.remove()
+      }
+      button.textContent = ok ? '已复制' : '复制失败'
+      setTimeout(() => {
+        button.textContent = '复制页面链接'
+      }, 1600)
+    })
+  })()
+</script>
+
+<style is:global>
+  .tool-mobile-gate {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: var(--bg);
+  }
+  .tool-mobile-gate-card {
+    width: min(420px, 100%);
+    text-align: center;
+  }
+  .tool-mobile-gate-logo {
+    display: inline-flex;
+  }
+  .tool-mobile-gate h1 {
+    margin-top: 18px;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .tool-mobile-gate p {
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.75;
+    text-wrap: pretty;
+  }
+  .tool-mobile-gate-actions {
+    display: grid;
+    gap: 10px;
+    margin-top: 24px;
+  }
+  .tool-mobile-gate-actions button,
+  .tool-mobile-gate-download {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .tool-mobile-gate-actions button {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+  .tool-mobile-gate-home {
+    display: inline-block;
+    margin-top: 20px;
+    color: var(--faint);
+    font-size: 12px;
+  }
+  @media (max-width: 900px) {
+    .tool-mobile-gate {
+      display: flex;
+    }
+    .tool-mobile-gate ~ .app {
+      display: none !important;
+    }
+    body:has(.tool-mobile-gate) {
+      overflow: hidden;
+    }
+  }
+</style>

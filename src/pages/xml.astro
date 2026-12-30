@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro'
+import ToolMobileGate from '../components/ToolMobileGate.astro'
 import Footer from '../components/Footer.astro'
 import Logo from '../components/Logo.astro'
 import Icon from '../components/Icon.astro'
@@ -66,6 +67,8 @@ const jsonLd = {
   description="上传数电票 XML，直接查看结构化票面和明细字段，导出 A4 PDF 与 Excel 表格。全部在浏览器本地解析，文件不上传服务器。"
   jsonLd={jsonLd}
 >
+  <ToolMobileGate toolName="XML 发票阅读器" />
+
   <div class="app">
     <header class="appbar">
       <a class="app-brand" href="/" aria-label="返回发票匣子首页">

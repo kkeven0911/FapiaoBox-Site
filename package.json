@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "prebuild": "node scripts/check-release.mjs && node scripts/copy-pdfjs-assets.mjs",
+    "prebuild": "node scripts/check-release.mjs && node scripts/copy-pdfjs-assets.mjs && node scripts/check-pdfjs-config.mjs",
     "build": "astro build",
     "postbuild": "node scripts/prune-fallback.mjs",
     "preview": "astro preview",

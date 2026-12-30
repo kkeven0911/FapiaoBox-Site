@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro'
+import ToolMobileGate from '../components/ToolMobileGate.astro'
 import Logo from '../components/Logo.astro'
 import Icon from '../components/Icon.astro'
 import Footer from '../components/Footer.astro'
@@ -12,6 +13,8 @@ import '../features/tour/tour.css'
   title="在线合并发票 — 发票匣子"
   description="上传发票 PDF、OFD 或图片，每页排 1–4 张，带裁切线，生成可打印的 A4 PDF。合并全部在浏览器里完成，文件不上传服务器。"
 >
+  <ToolMobileGate toolName="在线合并发票" />
+
   <div class="app">
     <header class="appbar">
       <a class="app-brand" href="/" aria-label="返回发票匣子首页">
