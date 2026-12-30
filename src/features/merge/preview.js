@@ -103,8 +103,16 @@ export async function renderCard(entry, token) {
       if (token !== stackEpoch) return
       entry.card.append(canvas)
       entry.card.classList.add('is-ready')
-    } catch {
+    } catch (error) {
       entry.rendered = false
+      console.error('[merge] preview render failed', entry.index, error)
+      if (token === stackEpoch && !entry.card.querySelector('.preview-error')) {
+        entry.card.classList.add('is-error')
+        const fallback = document.createElement('div')
+        fallback.className = 'preview-error'
+        fallback.textContent = '预览失败，可下载 PDF 查看'
+        entry.card.append(fallback)
+      }
     }
   }
 export async function buildStack() {
@@ -208,8 +216,8 @@ export async function renderSinglePage(number = currentPage) {
   }
 export function buildPreview() {
     if (!previewDoc) return
-    if (previewMode === 'page') renderSinglePage(currentPage)
-    else buildStack()
+    if (previewMode === 'page') return renderSinglePage(currentPage)
+    return buildStack()
   }
 export function schedule() {
     clearTimeout(timer)

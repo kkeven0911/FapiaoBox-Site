@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * 把 pdf.js 的 CMap 和标准字体复制到 public/pdfjs，供在线合并预览渲染中文 PDF。
- * 这些文件体积约 1.9 MB，只在 /merge/ 用到，不参与首屏加载；目录已 gitignore，构建前自动生成。
+ * 这些文件体积约 3.3 MB，只在 /merge/ 用到，不参与首屏加载；目录已 gitignore，构建前自动生成。
  */
 import fs from 'node:fs'
 import path from 'node:path'

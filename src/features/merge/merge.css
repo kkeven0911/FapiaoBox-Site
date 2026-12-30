@@ -739,7 +739,7 @@
     background: #fff;
     box-shadow: 0 8px 26px rgba(16, 24, 40, 0.14);
   }
-  .stage-body :global(.preview-page:not(.is-ready)) {
+  .stage-body .preview-page:not(.is-ready):not(.is-error) {
     background: linear-gradient(100deg, #f7f9fc 30%, #edf1f7 50%, #f7f9fc 70%);
     background-size: 200% 100%;
     animation: page-loading 1.3s linear infinite;
@@ -753,6 +753,20 @@
     to {
       background-position: -200% 0;
     }
+  }
+  .stage-body .preview-page.is-error {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: #fff;
+    color: var(--faint);
+    font-size: 12px;
+    text-align: center;
+  }
+  .stage-body .preview-error {
+    max-width: 240px;
+    line-height: 1.7;
   }
 
   .file-type {

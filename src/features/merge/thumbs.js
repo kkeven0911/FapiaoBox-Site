@@ -59,8 +59,8 @@ export async function pumpThumbnails() {
           loading.destroy()
         }
         paintThumb(item.id)
-      } catch {
-        /* 缩略图失败就保留占位，不影响合并 */
+      } catch (error) {
+        console.error('[merge] thumbnail render failed', item.file?.name, error)
       }
       thumbActive -= 1
       pumpThumbnails()
