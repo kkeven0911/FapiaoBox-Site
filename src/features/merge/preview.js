@@ -246,6 +246,7 @@ export async function build() {
         cMapUrl: '/pdfjs/cmaps/',
         cMapPacked: true,
         standardFontDataUrl: '/pdfjs/standard_fonts/',
+        wasmUrl: '/pdfjs/wasm/',
       })
       previewDoc = await previewLoading.promise
       if (token !== generation) return

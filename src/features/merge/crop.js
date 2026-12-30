@@ -220,6 +220,7 @@ export function defaultCropFrac() {
         cMapUrl: '/pdfjs/cmaps/',
         cMapPacked: true,
         standardFontDataUrl: '/pdfjs/standard_fonts/',
+        wasmUrl: '/pdfjs/wasm/',
       }).promise
     }
     const page = await cropDoc.getPage(index + 1)

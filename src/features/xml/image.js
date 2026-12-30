@@ -20,6 +20,7 @@ export async function createInvoiceImage(invoices, options = {}) {
     cMapUrl: '/pdfjs/cmaps/',
     cMapPacked: true,
     standardFontDataUrl: '/pdfjs/standard_fonts/',
+    wasmUrl: '/pdfjs/wasm/',
   })
   const doc = await task.promise
   const scale = options.scale || 2

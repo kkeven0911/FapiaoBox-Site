@@ -45,6 +45,7 @@ export async function pumpThumbnails() {
             cMapUrl: '/pdfjs/cmaps/',
             cMapPacked: true,
             standardFontDataUrl: '/pdfjs/standard_fonts/',
+            wasmUrl: '/pdfjs/wasm/',
           })
           const doc = await loading.promise
           const page = await doc.getPage(1)

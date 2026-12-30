@@ -15,7 +15,7 @@ if (!fs.existsSync(src)) {
   process.exit(0)
 }
 
-for (const dir of ['cmaps', 'standard_fonts']) {
+for (const dir of ['cmaps', 'standard_fonts', 'wasm']) {
   const from = path.join(src, dir)
   const to = path.join(out, dir)
   if (!fs.existsSync(from)) continue
