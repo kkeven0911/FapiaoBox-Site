@@ -1,7 +1,7 @@
 ---
 title: "Privacy Notice"
 description: "How FapiaoBox handles invoices, mailboxes and local data on this website and in the Windows app."
-updatedAt: "2026-12-29"
+updatedAt: "2026-12-30"
 ---
 **Version:** 1.3 (English reference translation)  
 **Effective date:** 29 December 2026  
@@ -24,7 +24,7 @@ The app connects to the internet only when you use a feature that needs it, and 
 5. **Trip weather (optional)** — sends the selected city's coordinates to 7timer.info; no invoice, project or account data is sent.
 6. **Cloud sync (optional)** — writes encrypted invoices, claims, trips, invoice titles and original files to a third-party storage service you choose; the developer is not involved in the transfer and cannot decrypt it.
 
-**Anonymous usage statistics** are enabled by default and can be turned off. They send only the current version and a random installation identifier to the developer's statistics endpoint; see “Anonymous usage statistics” below.
+**Anonymous usage statistics** are enabled by default; continuing to use the app means you consent to them. They send only the current version and a random installation identifier to the developer's statistics endpoint; see “Anonymous usage statistics” below.
 
 The startup password or gesture protects access to the app, not the invoice files on disk. Data security ultimately depends on your Windows account permissions and disk encryption.
 
@@ -72,7 +72,7 @@ To estimate how many devices use the app and which versions are in use, the app 
 - **Data:** a random installation identifier (a UUID generated at first launch and stored in the local config folder; it is not a hardware or device identifier, and a reinstall or config reset creates a new one), the current version number, report time, and update-download events (version and source: GitCode or GitHub). The request also carries the connecting IP address, country/region and an OS label, stored as the device's latest report details.
 - **Where and when:** `https://fapiaoxiazi.com/api/ping` at app start and every 6 hours while the app is running.
 - **Not included:** invoices, claims, mailbox details, accounts, file names or any local file content. Daily device-and-version rows and coarse report details are kept for 1 year; the full IP address is visible only to the signed-in operator in the private statistics dashboard and is automatically cleared 30 days after the report.
-- **Opt out:** Settings → General → Anonymous usage statistics. Turning it off stops all reports and does not affect update checks or downloads.
+- **Consent:** enabled by default, with no in-app switch. Continuing to use the app means you consent to the statistics described here; if you do not agree, stop using the app and uninstall it.
 
 ### What the app does not do
 
@@ -105,7 +105,7 @@ When you use mailbox collection, QR or link pickup, external links or printing, 
 
 Update checks read public release metadata from GitCode and GitHub. The request includes the platform's normal connection data (IP address and User-Agent) but no invoice or account data. Automatic checks can be disabled in Settings → General.
 
-Anonymous usage statistics send the random installation identifier, current version, report time and update-download events to `fapiaoxiazi.com`; no invoice, mailbox or account data is included. They are enabled by default and can be disabled in Settings → General.
+Anonymous usage statistics send the random installation identifier, current version, report time and update-download events to `fapiaoxiazi.com`; no invoice, mailbox or account data is included. They are enabled by default; see “Anonymous usage statistics” above.
 
 ## Your controls
 
@@ -116,7 +116,7 @@ You can, on your own machine and without contacting the developer:
 - Delete a claim; the invoices remain in the library.
 - Disable or delete a mailbox account; collected invoices remain until you delete them.
 - Delete crop templates and their sample images.
-- Turn off notifications, startup launch, update checks and anonymous usage statistics.
+- Turn off notifications, startup launch and update checks.
 - Copy the whole data directory for portability, or use the backup and export functions.
 - Delete all data by removing `data/`, `bak/` and `config/` from the install folder after exiting the app.
 

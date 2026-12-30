@@ -2,7 +2,7 @@
 title: "Printing Chinese invoices on A4: 1, 2 or 3 per page"
 description: "How many invoices fit on one A4 sheet, how to keep the QR code and totals legible, and how cut marks work."
 category: "Printing & delivery"
-updatedAt: "2026-12-11"
+updatedAt: "2026-12-30"
 order: 4
 sidebar:
   order: 4
@@ -45,7 +45,7 @@ When cutting:
 
 ## Should empty space carry a watermark?
 
-If the merged sheet has empty slots, a light watermark such as “for reimbursement backing sheet” can explain what the paper is. It is not part of the invoice. Whether to use one depends on your finance team's habits; it is not required.
+Merged sheets leave empty slots blank; the app does not print watermarks. A light note such as “for reimbursement backing sheet” can still help explain the paper — add it by hand or with a stamp if your finance team wants one. It is not part of the invoice and is not required.
 
 ## Common questions
 
