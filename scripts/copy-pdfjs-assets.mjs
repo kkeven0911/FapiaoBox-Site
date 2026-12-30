@@ -30,3 +30,10 @@ for (const dir of ['cmaps', 'standard_fonts', 'wasm']) {
   }
   console.log(`[pdfjs] ${dir}: ${copied} 个文件已更新`)
 }
+
+for (const file of ['openjpeg.wasm', 'jbig2.wasm']) {
+  if (!fs.existsSync(path.join(out, 'wasm', file))) {
+    console.error(`[pdfjs] 缺少 wasm/${file}；图片型 PDF 预览会失败`)
+    process.exit(1)
+  }
+}
