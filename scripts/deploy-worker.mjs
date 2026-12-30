@@ -66,5 +66,11 @@ const args = [wrangler, 'deploy', '--config', configPath]
 if (process.argv.includes('--dry-run')) args.push('--dry-run')
 
 console.log(`[deploy-worker] wrangler ${args.slice(2).join(' ')}`)
-const result = spawnSync(process.execPath, args, { stdio: 'inherit', cwd: root })
+// fallback 的目标是使用已登录的 wrangler OAuth；deploy-cloudflare.cmd 先 source 了
+// cloudflare.env.cmd 的旧 API Token（只有 DNS/Zone 权限），会覆盖 OAuth 并导致
+// "No access to the specified service"，这里显式移除让 wrangler 走 OAuth。
+const childEnv = { ...process.env }
+delete childEnv.CLOUDFLARE_API_TOKEN
+delete childEnv.CLOUDFLARE_ACCOUNT_ID
+const result = spawnSync(process.execPath, args, { stdio: 'inherit', cwd: root, env: childEnv })
 process.exit(result.status ?? 1)

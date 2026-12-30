@@ -106,7 +106,7 @@ public/                   验证文件、ads.txt、favicon、og、pdfjs、ofd wo
 - 生产 Worker：`fapiaobox-site`（`cloudflare.config.ts`），路由 `fapiaoxiazi.com/*` 通过 `worker.triggers` 声明；`www.fapiaoxiazi.com` 与旧域 `fapiaobox.download` 的 301 仍由原 Redirect Rules 处理
 - D1 绑定 `fapiaobox-stats`；生产库已执行 `migrations/0001` 至 `0004`
 - Worker 密钥：`ADMIN_USER`、`ADMIN_PASSWORD_HASH`、`ADMIN_SESSION_SECRET` 已写入；首次创建 Worker 用 `npx cf deploy --prebuilt --secrets-file <JSON文件>`（用 JSON，不要用 dotenv，`$` 会被展开导致密码哈希损坏）；本地 `.dev.vars` 只放开发测试值，不上传生产
-- 发布：`npm run deploy:cf`（构建后 `npx cf deploy --prebuilt`）；`npx cf deploy --prebuilt --dry-run` 可先检查
+- 发布：`npm run deploy:cf`（构建后 `npx cf deploy --prebuilt`）；`npx cf deploy --prebuilt --dry-run` 可先检查。发版流程若 `cf deploy` 失败会回退 `scripts/deploy-worker.mjs`（wrangler OAuth）：脚本会清掉 `cloudflare.env.cmd` 带进来的旧 `CLOUDFLARE_API_TOKEN`，否则报 `No access to the specified service`
 - 旧 Cloudflare Pages 项目 `fapiaobox` 暂留作回滚；`functions/` 目录也先保留。**观察窗口：2026-12-29 切流至 2026-01-05**；到期确认无需回滚后，再停用 Pages 项目、删除 `functions/` 并清理 README/脚本中的旧 Pages 部署说明。旧 Pages 配置 `wrangler.toml` 已于 2026-12-30 删除（移除后 `npm run build` 与 `wrangler d1 execute --remote` 均验证正常）
 - 回滚：删除 `fapiaoxiazi.com/*` 的 Worker Route（Cloudflare Dashboard 或 API），流量会回到旧 Pages；如旧 Pages 自定义域已先移除，再挂回 `fapiaoxiazi.com`
 - 线上验证：`npm run verify:urls`（64/64）、逐页比对生产与 `workers.dev`、`/merge/`、`/xml/`、`/admin/` 登录冒烟；如切流前 Cloudflare 边缘缓存了旧 HTML，对受影响页面用 `Cache-Control: no-cache` 请求触发回源刷新（OAuth 无整站 purge 权限时可用此法）
