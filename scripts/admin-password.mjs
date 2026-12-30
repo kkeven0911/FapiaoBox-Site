@@ -3,7 +3,7 @@
  * 生成后台登录用的密码哈希与随机会话密钥，并给出设置 Cloudflare 环境变量的命令。
  * 用法：node scripts/admin-password.mjs
  *
- * 密码哈希格式：pbkdf2_sha256$<迭代次数>$<salt>$<hash>，与 functions/_lib/admin-auth.js 一致。
+ * 密码哈希格式：pbkdf2_sha256$<迭代次数>$<salt>$<hash>，与 src/lib/admin-auth.ts 一致。
  */
 import crypto from 'node:crypto'
 import readline from 'node:readline'
